@@ -107,7 +107,7 @@ function showHubs(){
  list.scrollTop=0
 }
 for(const [key,name] of [['airlines','美国航司'],['ports','机场航显']]){
- const b=document.createElement('button');b.textContent=name+' · '+hubs.filter(h=>h.airline===(key==='airlines')).reduce((n,h)=>n+Object.keys(variants[h.code]).length,0);
+ const b=document.createElement('button');b.dataset.section=key;b.textContent=name+' · '+hubs.filter(h=>h.airline===(key==='airlines')).reduce((n,h)=>n+Object.keys(variants[h.code]).length,0);
  b.onclick=()=>{section=key;$('findAirport').value='';all('#regions button').forEach(a=>a.setAttribute('aria-pressed',a===b));showHubs()};
  $('regions').append(b)
 }

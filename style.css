@@ -592,3 +592,7 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #export i{display:none}
  header:has(#returnToBoard:not([hidden])) #jump{display:none}
 }
+@media(max-width:425px){
+ .filters{flex-wrap:wrap}
+ #regions button{white-space:nowrap}
+}

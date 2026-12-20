@@ -18,7 +18,7 @@ jobs:
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
       - run: google-chrome --version
       - run: CHROME_CHANNEL=chrome node tests/browser.cjs
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist
@@ -36,5 +36,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deployment

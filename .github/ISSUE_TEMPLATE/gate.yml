@@ -12,7 +12,7 @@ body:
   - type: input
     id: airport
     attributes:
-      label: 出发机场 IATA / Departure airport
+      label: 出发机场 IATA / 出發機場 / Departure airport
       placeholder: HKG
     validations:
       required: true
@@ -27,7 +27,7 @@ body:
     id: evidence
     attributes:
       label: 现场线索 / 現場線索 / Evidence
-      description: 写下航班号、目的地、屏幕所在位置、语言轮播和登机状态。说明如何确认出发机场。未知项可留空。 Include the flight, destination, location, language cycle, boarding phase and how you confirmed the departure airport.
+      description: 写下航班号、目的地、屏幕所在位置、语言轮播和登机状态。说明如何确认出发机场。未知项可留空。請註明航班、目的地、語言、登機狀態和出發機場的判斷依據。 Include the flight, destination, location, language cycle, boarding phase and how you confirmed the departure airport.
     validations:
       required: true
   - type: input
@@ -39,8 +39,8 @@ body:
     attributes:
       label: 照片使用范围 / 相片使用範圍 / Photo use
       options:
-        - 仅供参考，不转载 / Reference only
-        - 已有公开许可，下方提供链接 / Public license linked below
+        - 仅供参考，不转载 / 僅供參考 / Reference only
+        - 已有公开许可，下方提供链接 / 附公開授權 / Public license linked below
     validations:
       required: true
   - type: input

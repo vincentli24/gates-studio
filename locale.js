@@ -43,8 +43,8 @@ function applyLanguage(){
   if(a)opt.text=code+' · '+airlineName(code,a)+(locale==='en'?'':'  '+a.en)
  }
  for(const opt of $('ratio').options)opt.text=opt.value+'  '+t(formats[opt.value][2]);
- for(const [i,b] of all('#regions button').entries()){
-  const name=i?'机场航显':'美国航司';
+ for(const b of all('#regions button')){
+  const name=b.dataset.section==='ports'?'机场航显':'美国航司';
   b.textContent=t(name)+' · '+b.textContent.split(' · ').pop()
  }
  for(const [key,b] of railButtons){
