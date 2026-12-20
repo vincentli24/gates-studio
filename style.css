@@ -78,6 +78,7 @@ h1{font-size:clamp(28px,2.6vw,52px);line-height:1.05;font-weight:550;letter-spac
 #pickHub{white-space:nowrap;font-size:14px;padding:0 14px;min-height:42px;color:#f3f3f3;border:1px solid #414246;border-radius:9px;background:linear-gradient(160deg,#28292c,#1b1c1f);gap:9px}
 #pickHub:hover{border-color:#8a8b8d}
 kbd{font:12px/18px var(--mono);padding:0 5px;border:1px solid #515257;border-radius:4px;color:#ccc;margin-left:3px}
+#previewDock{display:contents}
 .stage{position:relative;min-width:0;min-height:0;margin:clamp(25px,3.6vh,68px) var(--pad) 24px;display:flex;align-items:center;justify-content:center}
 #drawing{position:relative;flex:none;box-shadow:0 15px 60px #0006,0 0 0 1px #ffffff18}
 canvas{width:100%;height:100%;display:block;user-select:none}
@@ -255,8 +256,7 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 .frameLabel{display:grid;grid-template-columns:1fr auto}
 .frameLabel output{color:#fff}
 .frameLabel input[type=range]{grid-column:1/-1;appearance:auto;padding:0;height:32px;accent-color:white;cursor:pointer;background:transparent;border:0}
-#returnToBoard{display:flex;align-items:center;font-size:13px;animation:rise .2s;position:absolute;right:var(--pad);bottom:5px;height:34px}
-#pocket{height:30px;width:53px}
+#returnToBoard{display:none}
 #fields.paired{grid-template-columns:repeat(8,minmax(0,1fr))}
 #fields.paired>:not(.full,.wideRow){grid-column:span 4}
 #fields.paired>#english{grid-column:span 5}
@@ -265,7 +265,6 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #groupKeys button{flex-basis:22px}
 #groupKeys button:last-child{flex-basis:55px}
 #groupKeys [value=Priority]{flex-basis:58px}
-@media(min-width:981px){#returnToBoard{position:fixed;bottom:14px;right:18px;padding:9px 15px;background:#191a1c;box-shadow:0 1px 8px #0009;border:1px solid #444;height:50px;border-radius:10px}}
 @media(max-height:830px) and (min-width:981px){
  :root{--head:66px}.brand svg{width:76px}
  section{padding-top:20px}.stage{margin-block:23px 16px}.toolbar{height:50px}
@@ -324,10 +323,27 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
  header.scrolled{background:#0c0d0fed;backdrop-filter:blur(14px);box-shadow:0 1px 0 #ffffff16}
  header{display:flex;padding-top:env(safe-area-inset-top);height:calc(var(--head) + env(safe-area-inset-top))}
  #mode{display:none}
- header:has(#returnToBoard:not([hidden])) .brand{display:none}
- #returnToBoard{order:-1;position:static;color:#eee;height:46px}
- article:not(.big),article.poster:not(.big){height:auto;grid-template-rows:auto auto auto;grid-template-columns:minmax(0,1fr)}
- article:not(.big) .stage{margin-block:clamp(24px,7.1vw,35px) 10px;height:min(calc((100vw - 2 * var(--pad)) / var(--aspect,1.78)),max(240px,46svh))}
+ #returnToBoard{display:flex;gap:4px;align-items:center}
+ #inspect,#jump{width:44px;height:44px;border-radius:10px;font-size:20px}
+ #inspect:hover,#jump:hover{background:#ffffff0e}
+ /* Keep the original canvas in the workspace scroll flow through the last field. */
+ article:not(.big){display:contents;overflow:visible}
+ #workspace{--preview-top:calc(68px + env(safe-area-inset-top));--preview-limit:min(35svh,340px)}
+ article:not(.big) #previewDock{
+  display:block;position:sticky;top:var(--preview-top);z-index:3;
+  padding:18px var(--pad);flex:none;overflow-anchor:none;background:var(--base);
+  border-bottom:1px solid var(--line);box-shadow:0 5px 12px #0002
+ }
+ article:not(.big) .stage{
+  margin:0;height:min(calc((100vw - 2 * var(--pad)) / var(--aspect,1.78)),var(--preview-limit))
+ }
+ #workspace :is(aside,.toolbar,.deck) :is(input,textarea,select,button){
+  scroll-margin-block:calc(var(--preview-top) + var(--preview-height,30svh) + 10px) 18px
+ }
+ :root.keyboard header{visibility:hidden}
+ :root.keyboard #workspace{--preview-top:var(--keyboard-top);--preview-limit:var(--keyboard-limit)}
+ :root.keyboard #previewDock{padding-block:10px}
+ :root.keyboard aside{padding-bottom:calc(55svh + env(safe-area-inset-bottom))}
  .corners{inset:-7px;color:#68696d}.corners b{width:6px;height:6px}
  .zoom{order:3}.zoom #scale,.zoom #fit,.zoom #out,.zoom #in{display:none}
  .big .zoom #scale,.big .zoom #out,.big .zoom #in{display:flex}
@@ -378,20 +394,15 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 @media(max-height:750px){#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:clamp(76px,calc(100dvh - 551px),155px);padding:6px}#frameDialog .head{margin-bottom:10px}#sceneControls{margin-top:11px}.framePreview{height:21dvh}#sceneControls{gap:7px 20px}.frameSize{margin:7px 0 10px}}
 
 @media(max-width:980px){
- #returnToBoard{font-size:13px;gap:7px;white-space:nowrap}
- #pocket{width:clamp(57px,19vw,86px);height:43px}
  header:has(#returnToBoard:not([hidden])){gap:10px}
  article.big{padding-bottom:env(safe-area-inset-bottom)}
  article.big .stage{margin:calc(12px + env(safe-area-inset-top)) 12px 8px}
  .big .zoom{gap:12px}
  .big .zoom button{width:44px}
 }
-@media(max-width:365px){#returnToBoard{gap:0}}
-
-#inspect{position:relative;min-height:44px}
-#inspect i{position:absolute;right:-4px;bottom:0;background:#24262b;border:1px solid #53555a;padding:3px;border-radius:5px}
-#inspect svg{width:11px;height:11px}
-#jump{font-size:20px;min-width:32px;min-height:44px}
+@media(max-width:365px){
+ header:has(#returnToBoard:not([hidden])) .brand{display:none}
+}
 #chooseAir{width:100%;gap:10px;padding:0 12px;height:43px;background:#202125;color:white;border-radius:8px;border:1px solid #38393e;font-size:16px;justify-content:flex-start}
 #chooseAir:hover{border-color:#84878d}
 #chooseAir span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -491,6 +502,8 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  .poster #tiles{display:none}
  @media(max-height:480px){
   :root{--head:68px}
+  #workspace{--preview-limit:29svh}
+  article:not(.big) #previewDock{padding-block:12px}
   .brand svg{width:78px}
   .workhead{padding-block:12px;gap:10px}
   #tiles{font-size:30px}
@@ -542,7 +555,6 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
   text-align:right;text-align-last:right;min-width:0;color:var(--fg);font-size:16px;line-height:1.4;
   background:transparent;box-shadow:none;border:0;border-radius:0;padding:0;min-height:40px;font-weight:500
  }
- #fields :is(input,select,textarea),#lang{scroll-margin-block:95px}
  #fields>:focus-within,.language:focus-within{border-color:#acafb7}
  #fields textarea{min-height:68px;line-height:1.55;resize:vertical}
  #fields select,#lang{padding-right:28px}

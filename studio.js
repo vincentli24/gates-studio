@@ -174,12 +174,6 @@ function refreshStudio(){
   queueMicrotask(()=>{queueDraft=false;if(!frameDialog.open)recordDraft()})
  }
 }
-function updatePocket(){
- const pocket=$('pocket'),pen=pocket.getContext('2d'),scale=Math.min(pocket.width/board.width,pocket.height/board.height);
- const w=board.width*scale,h=board.height*scale;
- pen.imageSmoothingQuality='high';pen.clearRect(0,0,pocket.width,pocket.height);
- pen.drawImage($('proof').width?$('proof'):board,(pocket.width-w)/2,(pocket.height-h)/2,w,h);
-}
 // Downsample once per edit at the actual display density. At zoom use the original.
 const proofSteps=[];
 function updateProof(){
@@ -201,7 +195,6 @@ function updateProof(){
 new ResizeObserver(updateProof).observe($('drawing'));
 function boardReady(){
  updateProof();
- if(mobile.matches)updatePocket();
  if(lastBoard===lastScene)return;
  lastBoard=lastScene;
  animatePart($('drawing'),[{opacity:.28,transform:'scale(.99) translateY(4px)'},{opacity:1,transform:'none'}],340)
@@ -274,7 +267,7 @@ const topbar=document.querySelector('header');
 function focusPreview(force=true){
  if(article.classList.contains('big'))return;
  const inset=parseFloat(getComputedStyle(topbar).paddingTop)||0;
- const top=mobile.matches?Math.max(0,article.getBoundingClientRect().top+scrollY-68-inset):0;
+ const top=mobile.matches?Math.max(0,$('workspace').getBoundingClientRect().top+scrollY-68-inset):0;
  // Keep the preview in view while trying templates, without replaying the masthead.
  if(force||scrollY>top||stage.getBoundingClientRect().bottom>innerHeight-12){
   window.scrollTo({top,behavior:motion()})
@@ -286,13 +279,50 @@ function backToPreview(){
  topbar.style.setProperty('--lift',delta+'px');
  topbar.style.setProperty('--logo-scale',Math.max(.65,1-delta/128));
  topbar.classList.toggle('scrolled',mobile.matches&&scrollY>90);
- $('returnToBoard').hidden=!mobile.matches||article.classList.contains('big')||stage.getBoundingClientRect().top>=height-delta-6
+ $('returnToBoard').hidden=!mobile.matches||article.classList.contains('big')||$('workspace').getBoundingClientRect().top>=height-delta-6
 }
 let scrollFrame=0;
 window.addEventListener('scroll',()=>{
  if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;backToPreview()})
 },{passive:true});
-window.addEventListener('resize',()=>{if(mobile.matches)updatePocket();backToPreview()});
+window.addEventListener('resize',backToPreview);
+const dock=$('previewDock'),viewport=window.visualViewport,root=document.documentElement;
+new ResizeObserver(()=>{
+ if(mobile.matches&&!article.classList.contains('big')){
+  $('workspace').style.setProperty('--preview-height',dock.offsetHeight+'px')
+ }
+}).observe(dock);
+// A software keyboard can move the visual viewport independently of document scroll.
+function activeField(){
+ const field=document.activeElement;
+ return mobile.matches&&field?.matches('aside input,aside textarea,aside select')?field:null
+}
+function revealField(){
+ const field=activeField();
+ if(!field||article.classList.contains('big')||document.querySelector('dialog[open]'))return;
+ const top=dock.getBoundingClientRect().bottom+12;
+ const bottom=(viewport?viewport.offsetTop+viewport.height:innerHeight)-16;
+ const r=field.getBoundingClientRect();
+ if(r.top<top||r.bottom>bottom){
+  window.scrollBy({top:r.top-top-Math.max(0,(bottom-top-r.height)/2),behavior:'instant'})
+ }
+}
+function fitKeyboard(){
+ const open=!!(activeField()&&viewport&&viewport.scale===1&&innerHeight-viewport.height>100);
+ root.classList.toggle('keyboard',open);
+ if(open){
+  root.style.setProperty('--keyboard-top',Math.max(0,viewport.offsetTop)+'px');
+  root.style.setProperty('--keyboard-limit',Math.round(viewport.height*.34)+'px')
+ }
+}
+function adjustEditor(){
+ fitKeyboard();requestAnimationFrame(revealField)
+}
+document.addEventListener('focusin',adjustEditor);
+document.addEventListener('focusout',()=>requestAnimationFrame(fitKeyboard));
+viewport?.addEventListener('resize',adjustEditor);
+viewport?.addEventListener('scroll',fitKeyboard);
+
 $('enterStudio').onclick=()=>{
  $('workspace').focus({preventScroll:true});
  focusPreview()

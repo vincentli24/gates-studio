@@ -22,8 +22,8 @@
   <select id="mobileMode" aria-label="切换创作模式"><option value="live">机场航显</option><option value="poster">旅行海报</option></select>
  </div>
  <div id="returnToBoard" hidden>
-  <button type="button" id="inspect" title="全屏查看，关闭后继续编辑" aria-label="全屏预览"><canvas id="pocket" width="288" height="162" aria-hidden="true"></canvas><i data-i="expand"></i></button>
-  <button type="button" id="jump" aria-label="回到预览" title="回到预览">↑</button>
+  <button type="button" id="inspect" title="全屏查看，关闭后继续编辑" aria-label="全屏预览"><i data-i="expand"></i></button>
+  <button type="button" id="jump" aria-label="回到工作区顶部" title="回到工作区顶部">↑</button>
  </div>
  <div class="actions">
   <label class="localeMenu" title="界面语言">
@@ -59,10 +59,10 @@
 </div>
 <main id="workspace" tabindex="-1">
  <article>
-  <div class="stage">
+  <div id="previewDock"><div class="stage">
    <div id="drawing"><canvas width="1920" height="1080" lang="zh-Hans" id="board" aria-label="航班信息图预览"></canvas><canvas id="proof" aria-hidden="true"></canvas><div class="corners" aria-hidden="true"><b></b><b></b><b></b><b></b></div></div>
    <div id="wait" role="status">正在载入预览…</div>
-  </div>
+  </div></div>
   <div class="toolbar">
    <div class="tools">
     <div class="select" id="layoutSwitch"><span class="rowLabel">屏幕款式</span><i data-i="layers"></i><select id="variant" aria-label="屏幕款式"></select></div>

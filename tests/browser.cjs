@@ -228,6 +228,39 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    }), 'Library at '+width);
    await page.click('#closeLibrary')
   }
+  // Keep the actual edited canvas visible, even at the end of a long form.
+  await page.setViewportSize({width:393,height:852});
+  await page.evaluate(()=>{window.scrollTo(0,document.documentElement.scrollHeight)});
+  await page.waitForFunction(()=>!$('returnToBoard').hidden);
+  const position=await page.evaluate(()=>scrollY);
+  await page.click('#inspect');
+  await page.waitForSelector('article.big');
+  await page.click('#expand');
+  await page.waitForFunction(y=>Math.abs(scrollY-y)<2,position);
+  const before=await page.evaluate(()=>$('proof').toDataURL());
+  await page.fill('#gate','Z99');
+  await page.waitForFunction(prev=>!$('export').disabled&&$('proof').toDataURL()!==prev,before);
+  const pinned=()=>{
+   const r=$('drawing').getBoundingClientRect(),bar=$('previewDock').getBoundingClientRect();
+   return r.top>=0&&r.bottom<=innerHeight*.53&&Math.abs(bar.top-68)<2&&r.width>300
+  };
+  await page.waitForFunction(pinned);
+  await page.evaluate(()=>{
+   const v=window.visualViewport;
+   Object.defineProperty(v,'height',{configurable:true,value:400});
+   Object.defineProperty(v,'offsetTop',{configurable:true,value:24});
+   v.dispatchEvent(new Event('resize'))
+  });
+  await page.waitForFunction(()=>{
+   const r=$('drawing').getBoundingClientRect(),g=$('gate').getBoundingClientRect();
+   return r.top>=24&&r.bottom<g.top&&g.bottom<=424&&r.height>100
+  });
+  await page.evaluate(()=>{
+   const v=window.visualViewport;
+   delete v.height;delete v.offsetTop;v.dispatchEvent(new Event('resize'));
+   $('gate').blur();window.scrollTo(0,document.documentElement.scrollHeight)
+  });
+  await page.waitForFunction(pinned);
   await page.setViewportSize({width:1280,height:850});
   await page.waitForFunction(()=>document.querySelector('header').contains($('uiLocale'))&&document.querySelector('.workhead').contains($('pickHub')));
   assert.equal(await page.inputValue('#flight'),flight);
