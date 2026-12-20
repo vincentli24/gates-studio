@@ -180,7 +180,8 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   assert.equal(await page.inputValue('#cn'),'紐約');
   assert.deepEqual(await page.evaluate(()=>Object.values(variants).flatMap(Object.values).filter(s=>!messages.en[s]||!messages['zh-Hant'][s])),[]);
   const table=await page.evaluate(()=>hubs.flatMap(h=>Object.keys(variants[h.code]).map((id,i)=>[h.code,id,i])));
-  assert(table.length>=80);
+  assert(table.length>=81);
+  assert(table.some(([k,s])=>k==='as'&&s==='upgrades'));
   for(const [k,s,index] of table){
    const jpg=await page.evaluate(async([k,s])=>{
     changeTheme(k,true,s);
@@ -202,6 +203,8 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
      if(label&&$('currentName').dataset.terminal!==label)throw Error('Wrong terminal label '+s);
      if(model!=='HKG1'&&!getComputedStyle($('hero'),'::before').backgroundImage.includes(media[key].slice(-80)))throw Error('Hero image '+key)
     }
+    if(k==='aa'&&s==='standard'&&$('group').value!=='4')throw Error('Default AA group');
+    if(k==='as'&&s==='standard'&&$('groupKeys').querySelector('[aria-pressed=true]')?.textContent!=='PRI')throw Error('Default AS group');
     if(k==='SZX'){
      const p=(x,y)=>board.getContext('2d').getImageData(x,y,1,1).data;
      if($('gate').value!=='05'||eraFor(k,s)!=='history'||p(10,10)[3]||p(1460,355)[3]||p(1460,640)[3]!==255)throw Error('SZX stepped sign');
@@ -239,6 +242,60 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     fs.writeFileSync(folder+k+(index?'-'+s:'')+'.jpg',Buffer.from(jpg,'base64'))
    }
   }
+  assert.deepEqual(await page.locator('#mount option').evaluateAll(opts=>opts.map(o=>o.value)),['auto','side','twin','floor','hanging']);
+  await page.evaluate(async()=>{
+   changeTheme('as',true,'standard');
+   const deadline=performance.now()+7000;
+   while($('export').disabled){
+    if(performance.now()>deadline)throw Error('AS asset timeout');
+    await new Promise(resolve=>setTimeout(resolve,35))
+   }
+   const c=board.getContext('2d'),draw=c.fillText;
+   const words=()=>{
+    const labels=[];
+    try{
+     c.fillText=function(value,...args){labels.push(value);return draw.call(this,value,...args)};
+     render()
+    }finally{c.fillText=draw}
+    return labels
+   };
+   const text=words();
+   if(!['Priority','PRI','First Class & Titanium'].every(t=>text.includes(t))||$('seatsField').hidden)throw Error('Default AS priority');
+   if(carriers.AS.mark&&!(images.asGate?.width>3*images.asGate?.height&&images.markOneworld))throw Error('Missing AS single line wordmark');
+   $('seats').value='Priority guests';
+   if(!words().includes('Priority guests'))throw Error('AS priority caption');
+   $('status').value='closed';
+   if(!words().includes('Boarding door closed.')||!$('groupField').hidden||!$('seatsField').hidden)throw Error('AS gate closed');
+   changeTheme('as',true,'upgrades');
+   $('names').value='Yu/A 9C\nKim/H';
+   const list=words();
+   if(!['Upgrade Requests','Yu/A','9C','Kim/H'].every(t=>list.includes(t))||$('listField').hidden)throw Error('AS upgrade list');
+   const draft=snapshotDraft(),key=shotId('upgrades');
+   draft.shots=[[key,{...frameFor('upgrades'),pick:'4:5',view:'solid',mount:'desk',coverage:82}]];
+   restoreDraft(draft);
+   if(shots.get(key).mount!=='auto'||shots.get(key).coverage!==82)throw Error('Former mount lost framing');
+   shots.delete(key);
+   // Both imprint variants must keep the same position for the credit and rule.
+   const test=document.createElement('canvas');test.width=1140;test.height=128;
+   const pen=test.getContext('2d',{willReadFrequently:true});
+   const strip=layout=>{
+    pen.clearRect(0,0,1140,128);
+    drawStamp(pen,'black',1140,46,'SEA → ANC','AS 109   ·   N18','14  /  18',layout);
+    // Compare the ink bounds, independent of subpixel antialiasing.
+    const data=pen.getImageData(949,0,191,128).data;
+    return [[0,25],[25,191]].map(([first,last])=>{
+     let left=last,right=0,top=128,bottom=0;
+     for(let x=first;x<last;x++)for(let y=0;y<128;y++){
+      if(data[4*(191*y+x)+3]<32)continue;
+      left=Math.min(x,left);right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(y,bottom)
+     }
+     if(left>right||Math.abs(top+bottom-127)>2)throw Error('Empty or off-center credit rail');
+     return [left,right,top,bottom]
+    }).flat()
+   };
+   const a=strip('classic'),b=strip('route');
+   if(a.some((v,i)=>Math.abs(v-b[i])>1))throw Error('Misaligned credit')
+  });
   // The Taoyuan symbol belongs to the automatic A6 cabinet only.
   if(site){
    await page.evaluate(()=>{changeTheme('TPE',true);render()});
@@ -279,67 +336,78 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    await page.waitForFunction(()=>!$('export').disabled);
    await page.click('#export');
    const styles=await page.locator('#stampButtons button').evaluateAll(buttons=>buttons.map(b=>b.dataset.mode));
-   assert.deepEqual(styles,['white','black','lightInk','darkInk','minimal','ticket','film','blueprint']);
+   assert.deepEqual(styles,['white','black','lightInk','darkInk']);
    const fingerprints=new Set();
-   for(const mode of styles.filter(m=>!m.endsWith("Ink"))){
-    await page.click('[data-mode='+mode+']');
-    if(mode==='white'){
-     await page.fill('#stampRoute','HKG → HND');
-     await page.fill('#stampCredit','@Studio');
+   const layouts=await page.locator('#stampLayouts button').evaluateAll(buttons=>buttons.map(b=>b.dataset.layout));
+   assert.deepEqual(layouts,['classic','route']);
+   for(const layout of layouts){
+    await page.click('[data-layout='+layout+']');
+    assert.equal(await page.getAttribute('[data-layout='+layout+']','aria-pressed'),'true');
+    if(layout==='route'){
+     assert.equal(await page.inputValue('#stampRoute'),'HKG → HND');
+     assert.equal(await page.inputValue('#stampCredit'),'@Studio');
     }
-    for(const fit of [false,true]){
-     await page.setChecked('#stampFit',fit);
-     await page.waitForSelector('#save[href]');
-     const signature=await page.evaluate(async({mode,fit})=>{
-      const img=$('exportProof').querySelector('img');await img.decode();
-      const w=board.width,h=board.height,bar=stampHeight(w,h);
-      if(img.naturalWidth!==w||img.naturalHeight!==(fit?h:h+bar))throw Error('Wrong size '+mode);
-      if($('stampRoute').value!=='HKG → HND'||$('stampCredit').value!=='@Studio')throw Error('Lost edits');
-      if(!$('save').download.includes('-'+mode+'-'))throw Error('Incorrect filename');
-      if(dialog.scrollWidth>dialog.clientWidth+1)throw Error('Export overflow');
-      if($('stampZoom').hidden!==(img.naturalHeight<=w))throw Error('Wrong detail state');
-      const crop=document.createElement('canvas');crop.width=180;crop.height=24;
-      crop.getContext('2d').drawImage(img,0,img.naturalHeight-bar,w,bar,0,0,180,24);
-      return crop.toDataURL()
-     },{mode,fit});
-     if(!fit)fingerprints.add(signature)
+    for(const mode of styles.filter(m=>!m.endsWith("Ink"))){
+     await page.click('[data-mode='+mode+']');
+     if(mode==='white'){
+      await page.fill('#stampRoute','HKG → HND');
+      await page.fill('#stampCredit','@Studio');
+     }
+     for(const fit of [false,true]){
+      await page.setChecked('#stampFit',fit);
+      await page.waitForSelector('#save[href]');
+      const signature=await page.evaluate(async({mode,fit})=>{
+       const img=$('exportProof').querySelector('img');await img.decode();
+       const w=board.width,h=board.height,bar=stampHeight(w,h);
+       if(img.naturalWidth!==w||img.naturalHeight!==(fit?h:h+bar))throw Error('Wrong size '+mode);
+       if($('stampRoute').value!=='HKG → HND'||$('stampCredit').value!=='@Studio')throw Error('Lost edits');
+       if(!$('save').download.includes('-'+mode+'-'))throw Error('Incorrect filename');
+       if(dialog.scrollWidth>dialog.clientWidth+1)throw Error('Export overflow');
+       if($('stampZoom').hidden!==(img.naturalHeight<=w))throw Error('Wrong detail state');
+       const crop=document.createElement('canvas');crop.width=180;crop.height=24;
+       crop.getContext('2d').drawImage(img,0,img.naturalHeight-bar,w,bar,0,0,180,24);
+       return crop.toDataURL()
+      },{mode,fit});
+      if(!fit)fingerprints.add(signature)
+     }
+    }
+    for(const mode of ['lightInk','darkInk']){
+     await page.click('[data-mode='+mode+']');
+     assert(await page.locator('#inkOpacity').isVisible());
+     assert(await page.locator('#stampFit').isHidden());
+     const samples=[];
+     for(const pct of [20,100]){
+      await page.fill('#inkOpacity',String(pct));
+      await page.waitForSelector('#save[href]');
+      assert.equal(await page.innerText('#inkValue'),pct+'%');
+      samples.push(await page.evaluate(async()=>{
+       const img=$('exportProof').querySelector('img');await img.decode();
+       const w=board.width,h=board.height;
+       if(img.naturalWidth!==w||img.naturalHeight!==h)throw Error('Overlay changed dimensions');
+       if(dialog.scrollWidth>dialog.clientWidth+1)throw Error('Overlay overflow');
+       const bar=overlayHeight(w,h),can=document.createElement('canvas');
+       can.width=w;can.height=h;
+       const pen=can.getContext('2d',{willReadFrequently:true});
+       pen.drawImage(board,0,0);
+       const before=pen.getImageData(0,0,w,h).data;
+       pen.drawImage(img,0,0);
+       const after=pen.getImageData(0,0,w,h).data;
+       let pixels=0,contrast=0;
+       for(let i=0;i<after.length;i+=4){
+        const delta=Math.abs(after[i]-before[i]);
+        if(!delta)continue;
+        if(i<4*w*(h-bar))throw Error('Changed image above overlay');
+        pixels++;contrast+=delta
+       }
+       if(!pixels||pixels>w*bar*.45)throw Error('Expected ink on a transparent background');
+       return contrast
+      }))
+     }
+     assert(samples[1]>samples[0]*2);
     }
    }
-   assert.equal(fingerprints.size,6);
-   for(const mode of ['lightInk','darkInk']){
-    await page.click('[data-mode='+mode+']');
-    assert(await page.locator('#inkOpacity').isVisible());
-    assert(await page.locator('#stampFit').isHidden());
-    const samples=[];
-    for(const pct of [20,100]){
-     await page.fill('#inkOpacity',String(pct));
-     await page.waitForSelector('#save[href]');
-     assert.equal(await page.innerText('#inkValue'),pct+'%');
-     samples.push(await page.evaluate(async()=>{
-      const img=$('exportProof').querySelector('img');await img.decode();
-      const w=board.width,h=board.height;
-      if(img.naturalWidth!==w||img.naturalHeight!==h)throw Error('Overlay changed dimensions');
-      if(dialog.scrollWidth>dialog.clientWidth+1)throw Error('Overlay overflow');
-      const bar=overlayHeight(w,h),can=document.createElement('canvas');
-      can.width=w;can.height=h;
-      const pen=can.getContext('2d',{willReadFrequently:true});
-      pen.drawImage(board,0,0);
-      const before=pen.getImageData(0,0,w,h).data;
-      pen.drawImage(img,0,0);
-      const after=pen.getImageData(0,0,w,h).data;
-      let pixels=0,contrast=0;
-      for(let i=0;i<after.length;i+=4){
-       const delta=Math.abs(after[i]-before[i]);
-       if(!delta)continue;
-       if(i<4*w*(h-bar))throw Error('Changed image above overlay');
-       pixels++;contrast+=delta
-      }
-      if(!pixels||pixels>w*bar*.45)throw Error('Expected ink on a transparent background');
-      return contrast
-     }))
-    }
-    assert(samples[1]>samples[0]*2);
-   }
+   assert.equal(fingerprints.size,4);
+   await page.click('[data-layout=classic]');
    await page.click('[data-mode=white]');
    assert(await page.isChecked('#stampFit'));
 
@@ -663,6 +731,6 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.setViewportSize({width:1280,height:850});
   await page.waitForFunction(()=>document.querySelector('header').contains($('uiLocale'))&&document.querySelector('.workhead').contains($('pickHub')));
   assert.equal(await page.inputValue('#flight'),flight);
-  assert.deepEqual(errors,[]);console.log(table.length+' templates, terminal scene selection, offline assets, eight watermark styles and PNG exports passed')
+  assert.deepEqual(errors,[]);console.log(table.length+' templates, terminal scene selection, offline assets, two watermark layouts in four finishes and PNG exports passed')
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

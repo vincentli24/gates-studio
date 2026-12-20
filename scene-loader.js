@@ -68,6 +68,10 @@ function ensureScene(style,shot,w,h){
  if(live){
   if(byCode[theme].airline||theme==='hk')identity(theme.toUpperCase());
   if(theme==='dl')keys.add('dlMono');
+  if(theme==='as'&&style!=='legacy'){
+   if(media.asGate)keys.add('asGate');
+   if(media.markOneworld)keys.add('markOneworld')
+  }
   if(theme==='DEN')identity('UA');
   if(theme==='LAX'&&['lax134','lax148'].includes(style)&&$('laxView').value==='wall'&&media.airportLAX)keys.add('airportLAX');
   if(theme==='PHX'&&style==='local'&&media.airportPHX)keys.add('airportPHX');

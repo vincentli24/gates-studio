@@ -12,7 +12,7 @@ function syncFrame(){
  $('sceneControls').hidden=!hasScene(activeStyle,working);
  const fixed=isTriptychStand(activeStyle)||shenzhenStand(activeStyle)||column;
  const cabinet=theme==='PVG'&&$('pvgView').value==='pair';
- $('mountField').hidden=fixed;
+ $('mountField').hidden=fixed||cabinet;
  $('modelField').hidden=working.view==='solid';
  $('sceneModel').value=working.model||'auto';
  $('addTerminal').hidden=!$('sceneControls').hidden;
@@ -23,8 +23,7 @@ function syncFrame(){
  }
  document.querySelector('.sceneNote span').textContent=t(working.view==='solid'||$('sceneControls').hidden?
   '自定义画幅保留航显原比例':'场景基于建筑特征建模，实际登机口可能有差异。');
- for(const opt of $('mount').options)opt.hidden=cabinet&&!['auto','desk'].includes(opt.value);
- $('mount').value=cabinet&&working.mount!=='desk'?'auto':working.mount||'auto';
+ $('mount').value=cabinet?'auto':working.mount||'auto';
  $('sceneView').value=working.view||'hall';
  $('sceneSolid').value=working.solid||'#16181c';
  $('sceneSolid').hidden=working.view!=='solid';

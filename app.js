@@ -70,7 +70,7 @@ const liveDefaults={
  aa:['aa','AA 217','D31','10:45','波士顿','Boston, MA','BOS','IB 4419','10:05','10:18','Boeing 737-800',''],
  as:['as','AS 1022','D11','08:30','纽约','New York Kennedy','JFK','SQ 1626','07:50','08:02','Airbus A321','']
 };
-const variants={hk:{pillar:'一体式立柱',face:'整柱正面',balloon:'气球三字码',tower:'闸口特写',bare:'独立屏幕',counter:'柜台横屏'},ua:{group:'分组登机屏',back:'登机口背屏'},dl:{destination:'目的地大字屏',dark:'航班信息屏',zoneNow:'红色分区屏',zone:'绿色分区 · 2016'},aa:{standard:'分组登机屏',info:'航班详情屏'},as:{standard:'分组登机屏',legacy:'经典登机屏'}};
+const variants={hk:{pillar:'一体式立柱',face:'整柱正面',balloon:'气球三字码',tower:'闸口特写',bare:'独立屏幕',counter:'柜台横屏'},ua:{group:'分组登机屏',back:'登机口背屏'},dl:{destination:'目的地大字屏',dark:'航班信息屏',zoneNow:'红色分区屏',zone:'绿色分区 · 2016'},aa:{standard:'分组登机屏',info:'航班详情屏'},as:{standard:'分组登机屏',upgrades:'升舱名单屏',legacy:'经典登机屏'}};
 const liveKeys=['air','flight','gate','time','cn','en','airport','share','boarding','now','aircraft','next'];
 let live=true;
 variants.ua.queue='分栏候补屏';variants.aa.older='经典候补屏';variants.dl.navy='蓝色门牌屏';
@@ -119,6 +119,13 @@ function configureFields(reset=false){
  if(live&&theme==='PVG')Object.assign(data,{pvgViaZh:'',pvgViaEn:'',pvgLater:'',pvgProgress:'35'});
  if(live&&theme==='TFU')Object.assign(data,{closeMins:'15',tfuNotice:'Please check your carry-on baggage before boarding. Additional baggage may require another security check.'});
  if(live&&theme==='YNJ')Object.assign(data,{status:changed.has('status')?$('status').value:'custom',zhstatus:'在此候机',enstatus:'Board Here'});
+ if(live&&theme==='as'){
+  const upgrades=style==='upgrades';
+  const example=upgrades?['as','AS 109','N18','19:00','安克雷奇','Anchorage','ANC','FI 7601','18:25','18:28','Boeing 737-900','']:liveDefaults.as;
+  liveKeys.forEach((id,i)=>{if(id!=='air')data[id]=example[i]});
+  data.seats='First Class & Titanium';
+  if(upgrades)data.names='Lin/A\nKim/H\nWu/L\nMor/T\nFox/J\nTan/M 9C\nLee/P\nBak/D\nCho/E'
+ }
  if(live&&theme==='dl')Object.assign(data,deltaExample(style));
  for(const [id,val] of Object.entries(data))if(reset||!changed.has(id))$(id).value=val;
  if(!reset&&changed.has('flight')&&!changed.has('share'))$('share').value='';
@@ -150,9 +157,9 @@ const airportCodes={'tokyo haneda':'HND','东京羽田':'HND','東京羽田':'HN
 function codeFor(value){const t=value.trim();return airportCodes[t.toLowerCase()]||t.match(/(?:^|\()([a-z]{3})(?:$|\))/i)?.[1].toUpperCase()||''}
 function groupSetup(k){
  const groups=k==='as'?['Priority','A','B','C','D','E','F']:Array.from({length:k==='dl'?8:k==='aa'?9:6},(_,i)=>String(i+1));
- const items=Object.fromEntries(groups.map(v=>[v,v==='Priority'?v:(k==='dl'?'Zone ':'Group ')+v]));
+ const items=Object.fromEntries(groups.map(v=>[v,v==='Priority'?'PRI': (k==='dl'?'Zone ':'Group ')+v]));
  $('group').replaceChildren();options('group',{...items,custom:t('自定义…')});
- const def=({ua:'1',dl:'2',aa:'6',as:'B'})[k]||'1';
+ const def=({ua:'1',dl:'2',aa:'4',as:'Priority'})[k]||'1';
  $('group').value=def;
  $('groupProgress').replaceChildren();
  options('groupProgress',k==='as'?Object.fromEntries(groups.map((v,i)=>[v,t('开放至')+' '+items[v]])):items);
@@ -631,7 +638,7 @@ const designSources=[
  ['美联航','https://www.joannimal.com/work/united-airlines'],
  ['达美 2016','https://news.delta.com/media/image/1026'],
  ['美国航空','https://www.thepointymiles.com/posts/american-airlines-boeing-737-800-first-class-review-from-miami-to-boston'],
- ['阿拉斯加航空','https://news.alaskaair.com/alaska-airlines/group-boarding/']];
+ ['阿拉斯加航空','https://www.flyertalk.com/forum/alaska-airlines-atmos-rewards/2103279-new-boarding-process-group-pri-ority-f-100k.html']];
 const links=arr=>arr.map(([k,url])=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+k+'</a>').join(' · ');
 const dialog=$('dialog');
 function modal(title,content){
@@ -643,7 +650,7 @@ $('help').onclick=()=>modal('使用说明',
  '<p><b>机场航显</b><br>点「换模板」或按 T，按机场、航司或航班号搜索，点缩略图直接使用。找不到专用模板时，可输入出发机场三字码，选择通用航显。点「随机」试试其他模板。</p>'+
  '<p><b>界面语言</b><br>顶部菜单切换编辑器语言。屏幕语言单独设置，部分机场模板固定使用当地文字。航班、天气和时间均为手动填写的示例。</p>'+
  '<p><b>航空公司</b><br>点航司名称可按代码、简称或全名搜索。航司专用模板固定品牌。首都机场下一航班可填「13:05 CA1533 上海虹桥」。</p>'+
- '<p><b>导出</b><br>选择画幅可调整背景、支架和位置。选择透明白字或透明黑字可直接叠印在图片下方，并调节不透明度。六款底栏水印可勾选留边保持原尺寸。手机上可长按图片保存。</p>'+
+ '<p><b>导出</b><br>选择画幅可调整背景、支架和位置。水印可选经典或航线排版。透明黑白字可调整不透明度，黑白底栏可留边保持原尺寸。手机上可长按图片保存。</p>'+
  '<p><b>投稿与纠错</b><br>'+links([['GitHub','https://github.com/vincentli24/gates-studio'],['登机口参考','https://github.com/vincentli24/gates-studio/issues/new?template=gate.yml'],['报告问题','https://github.com/vincentli24/gates-studio/issues/new?template=correction.md']])+'</p>'+
  '<p><b>版式参考</b><br>'+links(designSources)+'</p><p><b>开源版</b><br>图片在本机生成。候机厅用 Blender 建模，部分背景由 AI 生成。航司标志仅供识别，权利归各自所有者。素材来源包括 Soaring Symbols、Kiwi.com 和 Aviasales。A350 模型来自 Flightradar24（GPLv2）。本工具与机场及航司无隶属关系。</p>');
 $('reset').onclick=()=>{

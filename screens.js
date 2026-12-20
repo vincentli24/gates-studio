@@ -21,9 +21,11 @@ function updateFields(style,language){
  $('airportField').hidden=pillar?!usesBalloons():!us||theme==='as'||style==='zone';
  $('airportLabel').textContent=t(pillar?'机场三字码':'机场代码');
  $('balloonField').classList.toggle('full',pillar&&!usesBalloons());
- $('timeField').hidden=us&&theme==='as'&&['boarding','final'].includes($('status').value);
+ const closedAS=live&&theme==='as'&&style!=='legacy'&&$('status').value==='closed';
+ const upgrades=live&&style==='upgrades'&&['boarding','final'].includes($('status').value);
+ $('timeField').hidden=closedAS||us&&theme==='as'&&['boarding','final'].includes($('status').value);
  $('arrivalField').hidden=!us||theme!=='aa';
- $('groupField').hidden=!us||back;
+ $('groupField').hidden=!us||back||closedAS;
  $('nowField').hidden=!us;
  $('boardingField').hidden=!us||theme!=='ua';
  $('aircraftField').hidden=!us||theme!=='as';
@@ -38,11 +40,12 @@ function updateFields(style,language){
  $('nextTitle').textContent=t(has('ICN')?'上排航班（时间 航班号 目的地）':'下一航班（选填）');
  $('lineTitle').textContent=t(style==='rows'?'右侧排队号（如 B 1–30）':'下一组（选填）');
  $('localGroupField').hidden=!local||!byCode[theme].group;
- $('listField').hidden=!(live&&['queue','older','hback'].includes(style)||has('PHX'));
- $('listName').textContent=t(has('PHX')?'后续航班（每行一班）':'候补名单（每行一项，建议用缩写）');
+ $('listField').hidden=!(upgrades||live&&['queue','older','hback'].includes(style)||has('PHX'));
+ $('listName').textContent=t(upgrades?'升舱名单（每行一组缩写，可附座位号，如 Lin/A 9C）':has('PHX')?'后续航班（每行一班）':'候补名单（每行一项，建议用缩写）');
  $('dateField').hidden=!has('PHX','B6','HA');
  $('durationField').hidden=!has('B6');
- $('seatsField').hidden=!(has('HND','LHR','HA')||style==='sky'&&live);
+ const priorityNote=live&&theme==='as'&&style==='standard'&&$('group').value==='Priority'&&$('status').value==='boarding';
+ $('seatsField').hidden=!(priorityNote||has('HND','LHR','HA')||style==='sky'&&live);
  if(local){
   $('lineField').hidden=style!=='rows';
   $('mainFlight').classList.toggle('full',theme==='HA'||theme==='B6'&&style!=='hback');
@@ -151,7 +154,7 @@ function screen(d,style,val){
  if(theme==='ua')united(data);
  if(theme==='dl')deltaAir(data);
  if(theme==='aa')american(data);
- if(as)alaska(data);
+ if(as)alaska(data,val);
 }
 function clock12(time){
  if(!validTime(time))return time;
@@ -324,34 +327,89 @@ function united(d){
  }
  symbolText(d.next?'✈  Next departure: '+d.next:'✈  Thank you for flying with us!',28,652,23,1144)
 }
-function alaska(d){
+// Both current AS layouts share the same wordmark and bottom rail.
+function alaskaDot(x,y,r,open,outline=false){
+ const color=open?(outline?'#1979b5':'#00a77e'):'#cd1850';
+ ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+ ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);
+ if(outline){ctx.strokeStyle=color;ctx.lineWidth=.18;ctx.stroke()}
+ else{ctx.fillStyle=color;ctx.fill()}
+ ctx.strokeStyle=outline?color:white;ctx.lineWidth=.235;
+ ctx.beginPath();
+ if(open){ctx.moveTo(-.49,-.03);ctx.lineTo(-.1,.39);ctx.lineTo(.51,-.4)}
+ else{ctx.moveTo(-.54,0);ctx.lineTo(.54,0)}
+ ctx.stroke();ctx.restore()
+}
+function alaskaList(d,index,names){
+ const closed=d.state==='closed',ink='#101c38';
+ block(33,225,248,357,10,'#ecf0f9');
+ type(closed?'Door Closed':d.custom?d.title:d.state==='final'?'Final Call':'Now Boarding',60,263,26,206,550,ink);
+ ['Priority','A','B','C','D','E','F'].forEach((group,i)=>{
+  const y=305+42*i;
+  alaskaDot(71,y,13.5,i<=index);type(group,108,y,29,160,500,ink)
+ });
+ if(closed){
+  type('Boarding door closed.',443,357,58,716,600,ink);
+  type('Please see us for reaccommodation.',443,416,36,725,450,'#084e94');
+  return
+ }
+ type('Upgrade Requests',331,252,32,812,550,ink);
+ const rows=names.split('\n');
+ for(let i=0;i<15;i++){
+  const row=i%5,x=332+Math.floor(i/5)*281,y=310+row*45;
+  if(row%2===0)rect('#eef4fa',x,y-21,276,42);
+  const match=/^(.+?)\s+(\d{1,2}[A-Z])$/i.exec(rows[i]||'');
+  if(match){
+   alaskaDot(x+23,y,11,true,true);
+   type(match[2].toUpperCase(),x+218,y,29,53,550,ink,'right')
+  }else type(String(i+31),x+41,y,29,40,600,'#7598bc','right');
+  type(match?match[1]:rows[i],x+55,y,30,match?96:199,500,ink)
+ }
+ for(const [x,copy,outline] of [[348,'First Class seat assigned',false],[826,'Premium Class seat assigned',true]]){
+  alaskaDot(x,539,8,true,outline);type(copy,x+27,539,18,299,600,ink)
+ }
+ type('When you receive a seat, please see a customer service agent for your boarding pass.',335,570,16,815,500,ink)
+}
+function alaska(d,val){
  const old=d.style==='legacy',dark='#14283b',green='#428710',board=d.state==='boarding',final=d.state==='final';
- rect('#fcfcff',0,0,1200,675);rect(old?'#004659':'#053b7a',0,0,1200,199);
+ rect('#fcfcff',0,0,1200,675);rect(old?'#004659':'#073c91',0,0,1200,199);
  if(old){
   signTitle(d.en,52,83,83,759,56,650);type('Nonstop service',52,163,27,600,600);
   type('Flight',1148,36,27,215,550,white,'right');type(d.number,1148,97,82,275,650,white,'right');type(d.share,1148,164,28,325,550,white,'right')
  }else{
-  signTitle(d.en,52,d.share?52:63,75,742,d.share?43:54,650);type('Flight '+d.number,52,d.share?124:146,50,702,600);light(d.share,52,172,25,670);logo(d,1148,99,299,'right')
+  const x=d.share?30:62;
+  signTitle(d.en,x,d.share?53:71,d.share?81:73,767,42,650);
+  type('Flight '+d.number,x,d.share?134:135,d.share?66:46,741,600);
+  type(d.share,x,185,20,735,500);
+  const mark=images.asGate;
+  if(mark)ctx.drawImage(mark,1200-x-332,d.share?52:60,332,332*mark.height/mark.width);
+  else type('Alaska',1200-x,104,78,332,650,white,'right')
  }
  const pri=d.group==='Priority',groups=old?['First Class','A','B','C','D','E']:['PRI','A','B','C','D','E','F'];
  const index=final?groups.length:board?(pri?0:groups.indexOf(d.group)):-1;
+ if(!old){
+  rect('#ecf0fa',0,604,W,71);
+  if(images.markOneworld)ctx.drawImage(images.markOneworld,54,626,25,25);
+  type('Current Time: '+d.now,244,640,22,292,500,dark,'center');
+  type('Aircraft: '+d.aircraft,641,640,22,442,500,dark,'center');
+  type('Gate: '+d.gate,1010,640,22,225,500,dark);
+  if(d.state==='closed'||d.style==='upgrades'&&(board||final))return alaskaList(d,index,val('names'))
+ }
  rule(444,271,2,275,'#a0a6ae');
- type(board?'Now boarding':d.e,52,339,44,365,550,['canceled','delayed'].includes(d.state)?'#b83723':green);
- type(board?(d.custom?d.title:pri?'Priority':'Group '+d.group):final?'All groups':d.departure.toUpperCase(),52,451,78,365,600,dark);
- if(pri&&board&&!d.custom)type('First Class & 100K',54,526,30,372,500,dark);
+ type(board?'Now boarding':d.e,52,327,40,365,550,['canceled','delayed'].includes(d.state)?'#b83723':old?green:'#007663');
+ type(board?(d.custom?d.title:pri?'Priority':'Group '+d.group):final?'All groups':d.departure.toUpperCase(),52,420,78,365,550,dark);
+ if(pri&&board&&!d.custom)type(old?'First Class & 100K':val('seats'),52,514,33,372,500,dark);
  const gap=(old?640:671)/groups.length;
  groups.forEach((g,i)=>{
   const cx=485+gap*(i+.5),cy=365,yes=i<=index,r=old?39:33;
-  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=yes?green:'#c82d17';ctx.fill();
-  ctx.strokeStyle=white;ctx.lineWidth=8;ctx.beginPath();
-  if(yes){ctx.moveTo(cx-18,cy);ctx.lineTo(cx-5,cy+13);ctx.lineTo(cx+18,cy-13)}
-  else{ctx.moveTo(cx-17,cy);ctx.lineTo(cx+17,cy)}
-  ctx.stroke();
+  alaskaDot(cx,cy,r,yes);
   if(g==='First Class'){type('First',cx,439,34,88,550,dark,'center');type('Class',cx,477,34,94,550,dark,'center')}
   else type(g,cx,454,42,gap-6,550,dark,'center')
  });
- rect('#ebeff5',0,617,W,58);
- light('Current Time: '+d.now.toUpperCase(),51,646,23,332,dark);light('Aircraft: '+d.aircraft,610,646,24,444,dark,'center');light('Gate: '+d.gate,1146,646,24,231,dark,'right')
+ if(old){
+  rect('#ebeff5',0,617,W,58);
+  light('Current Time: '+d.now.toUpperCase(),51,646,23,332,dark);light('Aircraft: '+d.aircraft,610,646,24,444,dark,'center');light('Gate: '+d.gate,1146,646,24,231,dark,'right')
+ }
 }
 function deltaCorner(){
  ctx.save();ctx.translate(1049,109);ctx.scale(1,-1);ctx.drawImage(images.dlIcon,0,0,114,91);ctx.restore()

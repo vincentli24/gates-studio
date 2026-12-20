@@ -1,4 +1,4 @@
-// The front display always remains orthographic, including over a modeled desk.
+// The front display always remains orthographic.
 function monitor(d,style,val,x,y,sw,sh,line){
  ctx.save();ctx.shadowColor='#010512a1';ctx.shadowBlur=sw*.041;ctx.shadowOffsetY=sw*.014;
  block(x-line*1.4,y-line*1.4,sw+line*2.8,sh+line*2.9,line*.72,'#070a0f');ctx.restore();
@@ -52,37 +52,6 @@ function standModel(kind,x,y,sw,sh,w,h,shot){
  }
  ctx.restore()
 }
-function boardingDesk(d,style,v,w,h,shot,cabinet){
- const [nw,nh]=screenSize(style);
- // A single monitor occupies one station of a shared, low counter.
- const ratio=nw/nh,signW=cabinet?620:Math.min(590,Math.max(425,ratio*196),ratio*469);
- const signH=signW/ratio,gap=cabinet?92:252,total=signH+gap+294;
- const scale=shot.coverage/100*Math.min(w/1040,h/total);
- const {x,y}=subjectPosition(shot,w,h,1040*scale,total*scale,true,0,cabinet?0:Math.min(signW,signH)*.026*scale);
- const cx=x+520*scale;
- lounge(w,h,shot,y+(total-3)*scale);
- contactShadow(cx,y+(signH+gap+291)*scale,930*scale,134*scale,shot);
- ctx.save();ctx.translate(cx,y);ctx.scale(scale,scale);
- const base=signH+gap;
- if(cabinet){
-  ctx.save();ctx.translate(-signW/2,0);ctx.scale(signW/1200,signW/1200);
-  pudongDisplay({...d,share:v('share')},v,(base+3)*1200/signW);ctx.restore()
- }else{
-  for(const side of [-1,1]){
-   const x=side*signW*.34;
-   supportBeam(x-6,signH-3,12,gap+6);
-   rect('#11141a',x-7,signH,14,18)
-  }
-  monitor(d,style,v,-signW/2,0,signW,signH,Math.min(signW,signH)*.018)
- }
-
- rect('#111419',-465,base+247,930,44);
- rect(grad(0,base,0,base+274,[[0,'#11141a'],[.17,'#363a42'],[1,'#272b32']]),-489,base+4,978,262);
- for(const x of [-164,164])rect('#191d23',x,base+18,2,248);
- rect('#434850',-500,base,1000,16);rect('#686e75',-500,base,1000,2);
- ctx.restore()
-}
-
 // The A6 identification is printed on the lower cabinet, outside the LCD.
 function taoyuanBadge(right,bottom,room,sw){
  const size=Math.min(sw*.108,room*.81);

@@ -182,7 +182,9 @@ def mainland(code):
                 column(wall,x,y,0,8.66,.34,40)
                 column(steel,x,y,5.72,.18,.41,40)
                 for k in SIDES:member(al,(x,y,5.76),(x+2.15*k,y,8.33),.19,.21)
-        return [(1.76,17,1.55,0,23),(2.68,17.45,1.51,-90,27),(6.62,33.55,1.7,-90,27)],'hills'
+        # Face the centre of the clear window bay. The row at Y=35 must
+        # stay outside the E06 stand's footprint, including portrait crops.
+        return [(1.76,17,1.55,0,23),(2.68,17.45,1.51,-90,27),(7.65,32.4,1.02,-90,29)],'hills'
     if code=='PVG1':
         import pudong
         return pudong.rooms()

@@ -93,7 +93,7 @@ function showGroups(){
   for(const opt of options){
    const b=document.createElement('button');b.type='button';b.value=opt.value;
    b.title=opt.text;b.setAttribute('aria-label',opt.text);
-   b.textContent=opt.value==='custom'?t('自定义'):opt.value;
+   b.textContent=opt.value==='custom'?t('自定义'):opt.value==='Priority'?opt.text:opt.value;
    b.onclick=()=>{
     $('group').value=opt.value;$('group').dispatchEvent(new Event('input',{bubbles:true}));
     if(opt.value==='custom'&&!$('groupNameField').hidden){$('groupName').focus();$('groupName').select()}
@@ -248,7 +248,9 @@ function restoreDraft(draft){
  const prev=theme;theme=draft.theme;
  if(live){
   lastLive=theme;
-  shots.clear();for(const [k,v] of draft.shots)shots.set(k,v);
+  const mounts=new Set([...$('mount').options].map(o=>o.value));
+  shots.clear();
+  for(const [k,v] of draft.shots)shots.set(k,mounts.has(v.mount)?v:{...v,mount:'auto'});
   groupDrafts.clear();for(const [k,v] of draft.groups)groupDrafts.set(k,v)
  }
  changed=new Set(draft.changed);manualFlight=draft.manualFlight;bg=draft.bg;autoPhoto=draft.autoPhoto;

@@ -471,6 +471,9 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 .stampHead{justify-content:space-between;margin:12px 0 9px}
 .stampHead button{font-size:12px;padding:0 12px;min-height:32px;border-radius:16px;background:#292a2d;color:#c8c9ce}
 .stampHead button[aria-pressed=true]{background:#f5f5f6;color:#161718}
+#stampLayouts{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 10px;padding:3px;background:#0e0f11;border-radius:11px}
+#stampLayouts button{min-height:38px;background:transparent;color:#aeb1b7;border-radius:8px;font-size:14px;font-weight:500}
+#stampLayouts button[aria-pressed=true]{background:#303136;color:white}
 #stampButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #stampButtons button{line-break:strict;border-radius:9px;background:#26272b;border:1.5px solid transparent;min-height:50px;padding:6px 4px;flex-direction:column;gap:6px;color:#d0d0d4;font-size:12px;line-height:1.25}
 #stampButtons button:hover{background:#313236}

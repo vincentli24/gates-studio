@@ -82,6 +82,10 @@ def install(assets, carriers):
                         art[prefix+code] = svg(archive,folder,variant,entry[variant])
                 if code in ('UA','AA','DL','AS','CX','WN','B6'):
                     art[code.lower()+'White'] = svg(archive,folder,'logo-dark',entry['logo'])
+                if code == 'AS':
+                    # Only the script wordmark sits in the blue gate header.
+                    # The lower AIRLINES line starts at y=40.6 in this pinned SVG.
+                    art['asGate'] = svg(archive,folder,'logo-dark',[-0.16,17.92,64.32,19.92])
             for name, folder, variant in [('Alliance','star-alliance','icon-dark'),('SkyTeam','skyteam','icon'),
                                            ('SkyTeamWhite','skyteam','icon-dark'),('Oneworld','oneworld','icon')]:
                 art['mark'+name] = svg(archive,'alliances/'+folder,variant,[0,0,24,24])

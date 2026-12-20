@@ -215,6 +215,9 @@ for key,(x,y,h,yaw,lens) in zip(('hall','gallery','apron'),views):
         sx,sy={'TFU127':(.067,.018),'TFU216':(-.176,-.089)}.get(model,(0,.092))
         camera.shift_x=sx if key=='hall' else 0
         camera.shift_y={'hall':sy,'gallery':.187,'apron':.195}[key]
+    elif model=='PEK3' and key=='apron':
+        # Shift the level lens instead of pitching up at the triptych.
+        camera.shift_y=.118
     elif model=='PVG1':
         # The two long views look in opposite directions along the same
         # pier. Shift away from the shops, keeping the face dead square.

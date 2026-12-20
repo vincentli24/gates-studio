@@ -162,7 +162,7 @@ function drawTower(d,close){
 // Ground plates have a clear foreground with no desks, window ledges or
 // queue barriers under the footprint. Suspended signs retain the high views.
 function floorScene(shot,style=$('variant').value){
- return isPillar(style)||isTriptychStand(style)||shenzhenStand(style)||shot.mount==='desk'||theme==='PVG'&&$('pvgView').value==='pair'||
+ return isPillar(style)||isTriptychStand(style)||shenzhenStand(style)||theme==='PVG'&&$('pvgView').value==='pair'||
   shot.mount==='floor'||shot.mount==='twin'||
   ((!shot.mount||shot.mount==='auto')&&(style==='sat1'||theme==='DEN'&&style==='local'||theme==='TPE'||hasFloorPost(style)))
 }
@@ -250,7 +250,7 @@ function lounge(w,h,shot,base){
  // A high view from the T2 mezzanine needs the seats in the foreground.
  // The Pudong cabinet continues below the image. Keep more roof above
  // it in landscape crops without changing floor contact for other stands.
- const pudongCabinet=theme==='PVG'&&$('pvgView').value==='pair'&&shot.mount!=='desk'&&key.startsWith('terminal-PVG1-');
+ const pudongCabinet=theme==='PVG'&&$('pvgView').value==='pair'&&key.startsWith('terminal-PVG1-');
  const down=pudongCabinet ? 0.27 : floor ? 1 : key==='terminal-TFU216-hall' ? 0.86 : 0;
  const span=crop/img.height,offset=(1-span)*down;
  const draw=source=>ctx.drawImage(source,0,offset*source.height,source.width,span*source.height,
@@ -337,8 +337,6 @@ function composeFrame(d,style,val,w,h,shot){
   contactShadow(x+sw/2,base,sw,sw*.38,shot);
   ctx.save();ctx.translate(x,y);ctx.scale(sw/W,sw/W);screen(d,style,val);ctx.restore();
   floorReflection(x,base,sw,sw*.5,shot)
- }else if(mount==='desk'&&!pillar&&!isTriptychStand(style)){
-  boardingDesk(d,style,val,w,h,shot,cabinet)
  }else if(cabinet){
   lounge(w,h,shot);
   const width=Math.min(w,h*16/9)*shot.coverage/100;
