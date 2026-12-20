@@ -40,6 +40,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    await page.selectOption('#uiLocale',language);
    assert.equal(await page.getAttribute('html','lang'),language);
    assert((await page.textContent('#export')).includes(label));
+   assert.equal(await page.getAttribute('#quickExport','aria-label'),label);
    assert.equal(await page.inputValue('#flight'),'CX 812');
    assert.equal(await page.inputValue('#cn'),'紐約');
    assert.equal(await page.inputValue('#lang'),'twBoth');
@@ -197,7 +198,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.evaluate(()=>changeTheme('ua',true));
   await page.waitForFunction(()=>!$('export').disabled);
   const flight=await page.inputValue('#flight');
-  for(const [width,height,language] of [[320,568,'en'],[393,852,'zh-Hans'],[430,932,'zh-Hant'],[844,390,'en'],[932,430,'zh-Hant']]){
+  for(const [width,height,language] of [[320,568,'en'],[393,680,'en'],[393,852,'zh-Hans'],[430,932,'zh-Hant'],[844,390,'en'],[932,430,'zh-Hant']]){
    await page.setViewportSize({width,height});
    await page.selectOption('#uiLocale',language);
    await page.evaluate(()=>window.scrollTo(0,0));
@@ -218,7 +219,17 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
      &&fields.length>5&&fields.every((r,i)=>r.width>innerWidth*.8&&(!i||r.top>=fields[i-1].bottom-1))
    }),language+' at '+width);
    await page.click('#enterStudio');
-   await page.waitForFunction(()=>Math.abs($('workspace').getBoundingClientRect().top-68)<2);
+   await page.waitForFunction(()=>Math.abs($('workspace').getBoundingClientRect().top)<2);
+   assert(await page.evaluate(()=>{
+    const box=id=>$(id).getBoundingClientRect();
+    const dock=box('previewDock'),r=box('drawing');
+    return document.querySelector('header').getBoundingClientRect().bottom<=0
+     &&Math.abs(dock.top)<2&&dock.height<=innerHeight*.32
+     &&['quickExport','inspect'].every(id=>{
+      const b=box(id);
+      return b.left>r.right&&b.right<=innerWidth&&b.top>=0&&b.bottom<=dock.bottom+1&&b.width>=44&&b.height>=44
+     })
+   }), 'Unobstructed editor at '+width+' × '+height);
    await page.click('#pickHub');
    assert(await page.evaluate(()=>{
     const [a,b]=$('airports').querySelectorAll('button');
@@ -231,7 +242,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   // Keep the actual edited canvas visible, even at the end of a long form.
   await page.setViewportSize({width:393,height:852});
   await page.evaluate(()=>{window.scrollTo(0,document.documentElement.scrollHeight)});
-  await page.waitForFunction(()=>!$('returnToBoard').hidden);
+  await page.waitForFunction(()=>Math.abs($('previewDock').getBoundingClientRect().top)<2);
   const position=await page.evaluate(()=>scrollY);
   await page.click('#inspect');
   await page.waitForSelector('article.big');
@@ -242,7 +253,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.waitForFunction(prev=>!$('export').disabled&&$('proof').toDataURL()!==prev,before);
   const pinned=()=>{
    const r=$('drawing').getBoundingClientRect(),bar=$('previewDock').getBoundingClientRect();
-   return r.top>=0&&r.bottom<=innerHeight*.53&&Math.abs(bar.top-68)<2&&r.width>300
+   return r.top>=0&&r.bottom<=bar.bottom&&bar.height<=innerHeight*.30&&Math.abs(bar.top)<2&&r.width>300
   };
   await page.waitForFunction(pinned);
   await page.evaluate(()=>{
@@ -253,7 +264,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   });
   await page.waitForFunction(()=>{
    const r=$('drawing').getBoundingClientRect(),g=$('gate').getBoundingClientRect();
-   return r.top>=24&&r.bottom<g.top&&g.bottom<=424&&r.height>100
+   return r.top>=24&&r.bottom<g.top&&g.bottom<=424&&r.height>100&&r.height<=120&&!$('previewActions').offsetHeight
   });
   await page.evaluate(()=>{
    const v=window.visualViewport;
@@ -261,6 +272,28 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    $('gate').blur();window.scrollTo(0,document.documentElement.scrollHeight)
   });
   await page.waitForFunction(pinned);
+  const atEnd=await page.evaluate(()=>scrollY);
+  await page.click('#quickExport');
+  await page.waitForSelector('#save[href]');
+  assert(await page.evaluate(()=>$('save').href.startsWith('data:image/png')));
+  await page.click('#close');
+  await page.waitForFunction(y=>Math.abs(scrollY-y)<2,atEnd);
+  await page.click('#jump');
+  await page.waitForFunction(()=>Math.abs($('workspace').getBoundingClientRect().top)<2);
+  // Changing the canvas's aspect ratio must not pull the hero back into the editor.
+  await page.selectOption('#mobileMode','poster');
+  await page.waitForFunction(()=>!live&&!$('export').disabled&&Math.abs($('workspace').getBoundingClientRect().top)<2);
+  assert(await page.evaluate(()=>document.querySelector('.toolbar').contains($('themes'))));
+  for(const ratio of ['4:1','9:16']){
+   await page.selectOption('#ratio',ratio);
+   await page.waitForFunction(()=>!$('quickExport').disabled);
+   assert(await page.evaluate(()=>{
+    const r=$('drawing').getBoundingClientRect(),dock=$('previewDock').getBoundingClientRect();
+    return Math.abs(dock.top)<2&&r.top>=0&&r.right<$('inspect').getBoundingClientRect().left&&r.bottom<=dock.bottom
+   }),ratio+' poster preview');
+  }
+  await page.selectOption('#mobileMode','live');
+  await page.waitForFunction(()=>live&&!$('export').disabled);
   await page.setViewportSize({width:1280,height:850});
   await page.waitForFunction(()=>document.querySelector('header').contains($('uiLocale'))&&document.querySelector('.workhead').contains($('pickHub')));
   assert.equal(await page.inputValue('#flight'),flight);

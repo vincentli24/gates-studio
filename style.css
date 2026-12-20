@@ -256,7 +256,7 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 .frameLabel{display:grid;grid-template-columns:1fr auto}
 .frameLabel output{color:#fff}
 .frameLabel input[type=range]{grid-column:1/-1;appearance:auto;padding:0;height:32px;accent-color:white;cursor:pointer;background:transparent;border:0}
-#returnToBoard{display:none}
+#previewActions{display:none}
 #fields.paired{grid-template-columns:repeat(8,minmax(0,1fr))}
 #fields.paired>:not(.full,.wideRow){grid-column:span 4}
 #fields.paired>#english{grid-column:span 5}
@@ -290,14 +290,14 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
   --head:clamp(84px,11.6svh,114px);--mode-height:54px;--panel:#18191c;--touch:48px;
   --pad:max(clamp(20px,6vw,48px),env(safe-area-inset-left),env(safe-area-inset-right))
  }
- header{padding-inline:var(--pad);position:sticky;top:0}
+ header{padding-top:env(safe-area-inset-top);height:calc(var(--head) + env(safe-area-inset-top));border-color:transparent}
  .actions{gap:5px}
  main{display:flex;flex-direction:column;height:auto}
  article{flex:none}
  #strip{padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
  .step{display:none}
  article.big{height:100dvh!important}
- aside{border-left:none;border-top:1px solid var(--line);overflow:visible;min-height:0;padding:0 var(--pad) calc(60px + env(safe-area-inset-bottom))}
+ aside{border-left:none;border-top:1px solid var(--line);overflow:visible;min-height:0;padding:0 var(--pad) max(48px,24px + env(safe-area-inset-bottom))}
  section h2{margin-bottom:17px}
  input,select,textarea{font-size:16px}
  .hero{
@@ -317,33 +317,37 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
   font-size:15px;font-weight:500;border-radius:24px;background:#ffffff12;border:1px solid #ffffff45
  }
  #enterStudio:active{background:#ffffff24}
- header{--lift:0px;--logo-scale:1;transform:translateY(calc(-1 * var(--lift)));border-color:transparent;background:transparent;transition:background .2s var(--ease)}
- header>*{translate:0 calc(var(--lift) * .5)}
- header .brand{transform:scale(var(--logo-scale));transform-origin:left center}
- header.scrolled{background:#0c0d0fed;backdrop-filter:blur(14px);box-shadow:0 1px 0 #ffffff16}
- header{display:flex;padding-top:env(safe-area-inset-top);height:calc(var(--head) + env(safe-area-inset-top))}
- #mode{display:none}
- #returnToBoard{display:flex;gap:4px;align-items:center}
- #inspect,#jump{width:44px;height:44px;border-radius:10px;font-size:20px}
- #inspect:hover,#jump:hover{background:#ffffff0e}
- /* Keep the original canvas in the workspace scroll flow through the last field. */
+ /* Only the live canvas sticks. The masthead scrolls with the terminal. */
  article:not(.big){display:contents;overflow:visible}
- #workspace{--preview-top:calc(68px + env(safe-area-inset-top));--preview-limit:min(35svh,340px)}
+ #workspace{--preview-top:0px;--preview-limit:min(25svh,290px);overflow-anchor:none}
  article:not(.big) #previewDock{
-  display:block;position:sticky;top:var(--preview-top);z-index:3;
-  padding:18px var(--pad);flex:none;overflow-anchor:none;background:var(--base);
-  border-bottom:1px solid var(--line);box-shadow:0 5px 12px #0002
+  --edge:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right));
+  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:16px;align-items:center;
+  position:sticky;top:var(--preview-top);z-index:3;flex:none;overflow-anchor:none;
+  padding:calc(13px + env(safe-area-inset-top)) var(--edge) 13px;
+  background:var(--base);border-bottom:1px solid var(--line);box-shadow:0 5px 12px #0002
  }
  article:not(.big) .stage{
-  margin:0;height:min(calc((100vw - 2 * var(--pad)) / var(--aspect,1.78)),var(--preview-limit))
+  /* Center narrow boards on the device, using the spare width beside the controls. */
+  margin:0 0 0 clamp(0px,100% - var(--preview-limit) * var(--aspect,1.78),60px);
+  height:clamp(92px,(100vw - 2 * var(--edge) - 60px) / var(--aspect,1.78),var(--preview-limit))
  }
+ article:not(.big) #previewActions{
+  display:flex;flex-direction:column;align-self:stretch;justify-content:center;gap:4px;container-type:size
+ }
+ #previewActions button{width:44px;height:44px;border-radius:50%;color:#d7d9df}
+ #previewActions button:enabled:active{transform:scale(.93);background:#ffffff18}
+ #previewActions #quickExport{background:var(--fg);color:var(--base)}
+ #previewActions svg{width:20px;height:20px}
+ @container (height < 140px){#jump{display:none}}
  #workspace :is(aside,.toolbar,.deck) :is(input,textarea,select,button){
   scroll-margin-block:calc(var(--preview-top) + var(--preview-height,30svh) + 10px) 18px
  }
- :root.keyboard header{visibility:hidden}
- :root.keyboard #workspace{--preview-top:var(--keyboard-top);--preview-limit:var(--keyboard-limit)}
- :root.keyboard #previewDock{padding-block:10px}
- :root.keyboard aside{padding-bottom:calc(55svh + env(safe-area-inset-bottom))}
+ :root.keyboard #workspace{--preview-top:var(--keyboard-top)}
+ :root.keyboard article:not(.big) #previewDock{grid-template-columns:1fr;padding-block:10px}
+ :root.keyboard article:not(.big) #previewActions{display:none}
+ :root.keyboard article:not(.big) .stage{margin:0;height:var(--keyboard-limit)}
+ :root.keyboard aside{padding-bottom:calc(var(--keyboard-inset) + 24px + env(safe-area-inset-bottom))}
  .corners{inset:-7px;color:#68696d}.corners b{width:6px;height:6px}
  .zoom{order:3}.zoom #scale,.zoom #fit,.zoom #out,.zoom #in{display:none}
  .big .zoom #scale,.big .zoom #out,.big .zoom #in{display:flex}
@@ -394,14 +398,10 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 @media(max-height:750px){#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:clamp(76px,calc(100dvh - 551px),155px);padding:6px}#frameDialog .head{margin-bottom:10px}#sceneControls{margin-top:11px}.framePreview{height:21dvh}#sceneControls{gap:7px 20px}.frameSize{margin:7px 0 10px}}
 
 @media(max-width:980px){
- header:has(#returnToBoard:not([hidden])){gap:10px}
  article.big{padding-bottom:env(safe-area-inset-bottom)}
  article.big .stage{margin:calc(12px + env(safe-area-inset-top)) 12px 8px}
  .big .zoom{gap:12px}
  .big .zoom button{width:44px}
-}
-@media(max-width:365px){
- header:has(#returnToBoard:not([hidden])) .brand{display:none}
 }
 #chooseAir{width:100%;gap:10px;padding:0 12px;height:43px;background:#202125;color:white;border-radius:8px;border:1px solid #38393e;font-size:16px;justify-content:flex-start}
 #chooseAir:hover{border-color:#84878d}
@@ -471,7 +471,7 @@ html:lang(en) #basis:before{display:none}
 html:lang(en) #stampDetails label{font-size:12px}
 html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","Microsoft JhengHei",sans-serif}
 
-/* On phones each area gets its own line. Only the brand and export stay pinned. */
+/* On phones each area gets its own line. */
 @media(max-width:980px){
  header{justify-content:space-between;gap:18px}
  .brand svg{width:clamp(84px,25vw,108px)}
@@ -502,20 +502,20 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  .poster #tiles{display:none}
  @media(max-height:480px){
   :root{--head:68px}
-  #workspace{--preview-limit:29svh}
-  article:not(.big) #previewDock{padding-block:12px}
+  article:not(.big) #previewDock{padding-block:10px}
   .brand svg{width:78px}
   .workhead{padding-block:12px;gap:10px}
   #tiles{font-size:30px}
   h1{font-size:30px}
  }
- #themes{justify-content:center;flex-wrap:wrap;gap:12px}
+ #themes{justify-content:center;flex-wrap:wrap;gap:12px;padding:4px 0 18px}
+ article.big #themes{display:none}
  #themes button{width:44px;height:44px}
  #themes{column-gap:clamp(9px,3vw,18px)}
  .toolbar{height:auto;padding:16px var(--pad) 6px;gap:12px;background:var(--base)}
- article:not(.big) .toolbar{display:grid;grid-template-columns:minmax(0,1fr) var(--touch);row-gap:0}
+ article:not(.big) .toolbar{display:grid;grid-template-columns:minmax(0,1fr);row-gap:0}
  .tools{display:contents}
- .toolbar .select,.geometry{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;border-top:1px solid var(--line);min-height:60px}
+ .toolbar .select,.geometry{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;border-top:1px solid var(--line);min-height:54px}
  .toolbar .select{order:1}
  .geometry{order:2}
  .geometry:has(#openRatio[hidden]){display:none}
@@ -525,12 +525,11 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  .toolbar .select:has(select:disabled) select{padding-right:0}
  #openRatio{gap:12px;padding-right:3px}
  #openRatio:before{display:none}
- article:not(.big) .zoom{grid-area:1/2;justify-content:flex-end;margin-bottom:18px}
+ article:not(.big) .zoom{display:none}
  article.big #hubArea{display:none}
- article.poster:not(.big) .zoom{grid-column:1/-1;justify-content:center}
  #pickHub,#expand{height:var(--touch);border:1px solid #ffffff29;border-radius:12px;background:#ffffff08;gap:10px}
  #pickHub{width:100%}
- #hubArea{margin-bottom:18px}
+ #hubArea{margin-bottom:14px}
  #expand{width:var(--touch)}
  .deck{padding:16px 0 18px}
  #strip{gap:20px}
@@ -555,6 +554,7 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
   text-align:right;text-align-last:right;min-width:0;color:var(--fg);font-size:16px;line-height:1.4;
   background:transparent;box-shadow:none;border:0;border-radius:0;padding:0;min-height:40px;font-weight:500
  }
+ .language{grid-template-columns:fit-content(35%) minmax(0,1fr);column-gap:12px}
  #fields>:focus-within,.language:focus-within{border-color:#acafb7}
  #fields textarea{min-height:68px;line-height:1.55;resize:vertical}
  #fields select,#lang{padding-right:28px}
@@ -577,10 +577,19 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #chooseAir span{white-space:normal}
  #fields #nowField input{padding-right:0}
  #fields #nowField button{grid-column:1/-1;display:flex;position:static;justify-self:end;height:40px;gap:6px}
+ #timeField .time{display:grid;justify-items:end}
+ #fields :is(input[type=time],input[type=date]){width:auto;max-width:100%;justify-self:end;font-variant-numeric:tabular-nums}
  #fields input::-webkit-date-and-time-value{text-align:right;margin-left:auto}
  #fields input::-webkit-datetime-edit{display:flex;justify-content:flex-end}
- #fields .status b{left:0}
- #fields .status select{padding-left:15px}
+ #fields .status b{left:-8px}
+ @supports(field-sizing:content){
+  #fields .status{justify-self:end;max-width:100%}
+  #fields .status b{left:0}
+  #fields .status select{field-sizing:content;width:auto;max-width:100%;padding-left:16px}
+ }
+ #fields :is(#localGroupField,#durationField,#aircraftField,#temperatureField,#skyZhField,#skyEnField,#groupNameField,#closeMinsField){
+  grid-template-columns:fit-content(48%) minmax(0,1fr);column-gap:14px
+ }
  #timeHint{grid-column:1/-1;text-align:right}
  #fields #groupField{gap:10px;padding-block:12px}
  #groupKeys{gap:7px;justify-content:flex-end}

@@ -351,7 +351,6 @@ function big(){
  document.body.style.overflow=active?'hidden':'';
  document.querySelector('aside').inert=active;document.querySelector('header').inert=active;$('hero').inert=active;zoom=1;layout();
  if(!active)window.scrollTo({top:returnScroll,behavior:'instant'});
- backToPreview();
  (active?$('expand'):returnFocus||$('expand')).focus({preventScroll:true});
 }
 $('expand').onclick=big;
@@ -629,7 +628,7 @@ $('reset').onclick=()=>{
  modal('重置当前模板？','<p>航班信息、背景和屏幕语言将恢复为示例，画幅保持不变。</p><button class="primary" id="confirm">确认重置</button>');
  $('confirm').onclick=()=>{changeTheme(theme,true);dialog.close();notice('已恢复示例')};
 };
-$('export').onclick=()=>{
+$('quickExport').onclick=$('export').onclick=()=>{
  const onlyCode=live&&$('variant').value==='balloon';
  const fields=$('mainFlight').hidden?[]:['flight'];if(!$('timeField').hidden)fields.push('time');if(!$('gateField').hidden)fields.push('gate');if(!$('carrier').hidden&&$('air').value==='other')fields.push('airname');
  function warn(id,str){notice(str);$(id).focus()}

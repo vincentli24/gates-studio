@@ -118,11 +118,11 @@ function pinEditTools(){
  const mode=document.querySelector('.mobileMode'),lang=document.querySelector('.localeMenu');
  if(mobile.matches){
   $('mobileSettings').append(mode,lang);
-  document.querySelector('.toolbar').prepend($('hubArea'))
+  document.querySelector('.toolbar').prepend($('hubArea'),$('themes'))
  }else{
-  $('returnToBoard').before(mode);
+  $('mode').after(mode);
   document.querySelector('.actions').prepend(lang);
-  $('themes').before($('hubArea'))
+  document.querySelector('.workhead').append($('hubArea'),$('themes'))
  }
 }
 mobile.addEventListener('change',pinEditTools);
@@ -263,29 +263,14 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();travel(e.shiftKey?1:-1)
  }
 });
-const topbar=document.querySelector('header');
 function focusPreview(force=true){
  if(article.classList.contains('big'))return;
- const inset=parseFloat(getComputedStyle(topbar).paddingTop)||0;
- const top=mobile.matches?Math.max(0,$('workspace').getBoundingClientRect().top+scrollY-68-inset):0;
+ const top=mobile.matches?Math.max(0,$('workspace').getBoundingClientRect().top+scrollY):0;
  // Keep the preview in view while trying templates, without replaying the masthead.
  if(force||scrollY>top||stage.getBoundingClientRect().bottom>innerHeight-12){
   window.scrollTo({top,behavior:motion()})
  }
 }
-function backToPreview(){
- const height=topbar.offsetHeight;
- const delta=mobile.matches?Math.min(Math.max(height-parseFloat(getComputedStyle(topbar).paddingTop)-68,0),Math.max(0,scrollY*.52)):0;
- topbar.style.setProperty('--lift',delta+'px');
- topbar.style.setProperty('--logo-scale',Math.max(.65,1-delta/128));
- topbar.classList.toggle('scrolled',mobile.matches&&scrollY>90);
- $('returnToBoard').hidden=!mobile.matches||article.classList.contains('big')||$('workspace').getBoundingClientRect().top>=height-delta-6
-}
-let scrollFrame=0;
-window.addEventListener('scroll',()=>{
- if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;backToPreview()})
-},{passive:true});
-window.addEventListener('resize',backToPreview);
 const dock=$('previewDock'),viewport=window.visualViewport,root=document.documentElement;
 new ResizeObserver(()=>{
  if(mobile.matches&&!article.classList.contains('big')){
@@ -312,7 +297,8 @@ function fitKeyboard(){
  root.classList.toggle('keyboard',open);
  if(open){
   root.style.setProperty('--keyboard-top',Math.max(0,viewport.offsetTop)+'px');
-  root.style.setProperty('--keyboard-limit',Math.round(viewport.height*.34)+'px')
+  root.style.setProperty('--keyboard-limit',Math.round(viewport.height*.29)+'px');
+  root.style.setProperty('--keyboard-inset',Math.ceil(innerHeight-viewport.height)+'px')
  }
 }
 function adjustEditor(){
@@ -320,7 +306,12 @@ function adjustEditor(){
 }
 document.addEventListener('focusin',adjustEditor);
 document.addEventListener('focusout',()=>requestAnimationFrame(fitKeyboard));
-viewport?.addEventListener('resize',adjustEditor);
+viewport?.addEventListener('resize',()=>{
+ // Don't pull a user back to an old input as the browser's toolbars slide away.
+ const wasOpen=root.classList.contains('keyboard');
+ fitKeyboard();
+ if(wasOpen||root.classList.contains('keyboard'))requestAnimationFrame(revealField)
+});
 viewport?.addEventListener('scroll',fitKeyboard);
 
 $('enterStudio').onclick=()=>{
@@ -329,4 +320,3 @@ $('enterStudio').onclick=()=>{
 };
 $('jump').onclick=()=>focusPreview();
 $('inspect').onclick=big;
-backToPreview();

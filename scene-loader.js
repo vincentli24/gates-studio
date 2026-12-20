@@ -65,7 +65,7 @@ function ensureScene(style,shot,w,h){
  const busy=tasks.length>0;
  $('frameSample').style.opacity=busy?'.25':'1';
  $('wait').hidden=!busy;$('drawing').setAttribute('aria-busy',busy);
- $('export').disabled=busy;
+ $('quickExport').disabled=$('export').disabled=busy;
  if(!busy)return true;
  $('wait').textContent=t('正在载入预览…');
  Promise.all(tasks).then(()=>{
