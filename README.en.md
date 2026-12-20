@@ -12,7 +12,9 @@ Create a gate display for a trip, edit the flight details and save a PNG. The ed
 
 Each new visit opens a matching display and terminal at one of 30 airports, chosen at random. Choose **Switch template** or press T to search by airport, terminal or flight number. Select a preview to start editing. **Shuffle** picks a different airport or airline from all 80 designs. With session storage enabled, reloading the same tab restores your edited display details and framing.
 
-Choose **Photo cover** in the workspace and select a local photo. Try **Blend**, **Window** or **Strip**. Drag the photo to adjust the crop or drag the sign to move it independently. **Terminal overlay** starts at 82%. In Blend, turn it up to reveal more of the roof or set it to 0% to hide the model. Export a 3:4 PNG at 1800 × 2400 by default or choose from four other ratios. Reselect your photo after reloading.
+Choose **Photo cover** and pick a local photo. Start with **Blend**, **Window** or **Strip**. Tap, drag or pinch in the preview. Use the tabs to select overlapping layers. Hide, fade or reorder the photo, terminal model, display, title and flight details independently. You can edit the title and flight details directly on the cover. Your photo stays on your device. Reselect it after reloading.
+
+Switch between 3:4, 2:3, 9:16, 4:5, 1:1 and 16:9 below the preview. Use the arrow keys for precise positioning or hold Shift to move 10 pixels at a time. **Terminal overlay** starts at 82%. Raise it to reveal more of the roof. The default export is an 1800 × 2400 PNG. Footer watermarks preserve the selected cover ratio by default.
 
 Open **Frame and background** and choose **Add airport scene** or a custom aspect ratio. Pick a terminal and camera from [46 architectural studies at 30 airports](docs/airport-models.md). Airport templates select a matching scene by default. The interiors are stylized and individual gates may vary. The home page follows the applied terminal and camera. For standalone screens and solid backgrounds it shows the departure concourse. See [gate photo notes](docs/airport-marks.md) for airport logo placement.
 

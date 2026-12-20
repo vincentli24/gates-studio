@@ -88,16 +88,47 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   assert.equal(await page.textContent('#mixValue'),'0%');
   assert(!looks.has(noTerminal));
   await page.click('#resetCover');
+  assert.equal(await page.inputValue('#terminalMix'),'82');
+  const coverTab=key=>page.click('#coverTabs [data-part="'+key+'"]');
+  const coverPixels=()=>page.evaluate(async()=>{
+   await new Promise(requestAnimationFrame);
+   return $('coverPreview').toDataURL('image/jpeg',.45)
+  });
+  const originalCover=await coverPixels();
+  for(const part of ['sign','photo','model','detail','title']){
+   await coverTab(part);await page.uncheck('#coverVisible');
+   assert.notEqual(await coverPixels(),originalCover,part);
+   await page.click('#coverUndo');assert.equal(await coverPixels(),originalCover,part);
+  }
+  await page.click('#coverRedo');assert(!await page.isChecked('#coverVisible'));
+  await page.click('#coverUndo');
+  await coverTab('model');await page.check('#fullModel');
+  assert.notEqual(await coverPixels(),originalCover);
+  await page.click('#layerUp');const raised=await coverPixels();
+  await page.click('#layerDown');assert.notEqual(await coverPixels(),raised);
+  await coverTab('layout');await page.click('#resetCover');
   await page.click('[data-look=window]');
+  await coverTab('title');
   await page.fill('#coverTitle','测试航班');
-  await page.selectOption('#coverRatio','9:16');
-  await page.click('#saveCover');await page.waitForSelector('#save[href]');
-  assert.match(await page.getAttribute('#save','download'),/PEK-cover-1350x2400\.png$/);
-  assert(await page.evaluate(async()=>{
-   const img=$('exportProof').querySelector('img');await img.decode();
-   return img.naturalWidth===1350&&img.naturalHeight===2400
-  }));
-  await page.click('#close');
+  await page.focus('#layerScale');await page.keyboard.press('ArrowLeft');
+  for(const [ratio,w,h] of [['9:16',1350,2400],['2:3',1600,2400],['3:4',1800,2400],['1:1',2160,2160],['4:5',1920,2400],['16:9',2560,1440]]){
+   await page.click('#coverRatio [data-ratio="'+ratio+'"]');
+   assert.equal(await page.inputValue('#coverTitle'),'测试航班');
+   assert.equal(await page.inputValue('#layerScale'),'99');
+   await page.click('#saveCover');await page.waitForSelector('#save[href]');
+   assert((await page.getAttribute('#save','download')).endsWith('PEK-cover-'+w+'x'+h+'.png'));
+   if(ratio==='2:3'){
+    await page.click('[data-mode=white]');
+    assert(await page.isChecked('#stampFit'));
+   }
+   assert.deepEqual(await page.evaluate(async()=>{
+    const img=$('exportProof').querySelector('img');await img.decode();
+    return [img.naturalWidth,img.naturalHeight]
+   }),[w,h],ratio);
+   if(ratio==='2:3')await page.click('[data-mode=off]');
+   await page.click('#close')
+  }
+  await coverTab('layout');
   await page.click('#removePhoto');await page.click('#closeCover');
   assert(await page.evaluate(()=>$('proof').toDataURL()===window.beforeCover));
   await page.click('#strip [aria-pressed=true]');

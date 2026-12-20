@@ -2,6 +2,10 @@
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 /*LOCALE*/
 const icons={
+ terminal:'M2 21h20M4 21V9l8-5 8 5v12M8 21V11h8v10M12 11v10',
+ type:'M4 8V4h16v4M12 4v16M8 20h8',
+ above:'M12 16V3m-5 5 5-5 5 5M4 20h16',
+ below:'M12 8v13m-5-5 5 5 5-5M4 4h16',
  move:'M12 2v20M2 12h20M8 6l4-4 4 4M6 8l-4 4 4 4M18 8l4 4-4 4M8 18l4 4 4-4',
  center:'M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 12h.01',
  magnet:'M4 4h5v9a3 3 0 1 0 6 0V4h5v9a8 8 0 0 1-16 0ZM4 8h5m6 0h5',

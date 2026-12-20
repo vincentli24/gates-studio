@@ -159,8 +159,8 @@ function drawStamp(c,mode,width,margin,route,meta,credit){
 const stampHeight=(w,h)=>Math.max(1,Math.round(Math.min(w*.126,h*.22)));
 const isOverlay=mode=>mode==='lightInk'||mode==='darkInk';
 const overlayHeight=(w,h)=>Math.max(1,Math.round(Math.min(w*.112,h*.16)));
-function printImprint(src,route,meta){
- const {mode,fit}=imprint;
+function printImprint(src,route,meta,fit=imprint.fit){
+ const {mode}=imprint;
  if(mode==='off')return src;
  const out=document.createElement('canvas'),c=out.getContext('2d');
  const {width:w,height:h}=src;
@@ -202,7 +202,7 @@ function showExport(prefix,source=board){
  '</div><a class="primary" id="save">下载 PNG</a><small class="saveNote">'+(touch?'也可以长按预览图保存到相册':'也可右键点击预览图另存为')+'</small></div>');
  const {route,meta}=imprintDefaults(),save=$('save');
  $('stampRoute').value=route;$('stampMeta').value=meta;
- $('stampCredit').value=imprint.credit;$('stampFit').checked=imprint.fit;
+ $('stampCredit').value=imprint.credit;$('stampFit').checked=source!==board||imprint.fit;
  $('inkOpacity').value=imprint.opacity;$('inkValue').textContent=imprint.opacity+'%';
  const buttons=all('.stampPanel [data-mode]');
  for(const sample of all('#stampButtons canvas')){
@@ -221,7 +221,7 @@ function showExport(prefix,source=board){
  function draw(){
   clearTimeout(pending);
   try{
-   const out=printImprint(src,$('stampRoute').value.trim(),$('stampMeta').value.trim());
+   const out=printImprint(src,$('stampRoute').value.trim(),$('stampMeta').value.trim(),$('stampFit').checked);
    const url=out.toDataURL('image/png');if(url==='data:,')throw Error('invalid size');
    const format=out.width+'x'+out.height;
    $('exportProofSize').textContent=out.width+' × '+out.height+' px   ·   PNG';
@@ -247,7 +247,7 @@ function showExport(prefix,source=board){
  }
  for(const b of buttons)b.onclick=()=>{imprint.mode=b.dataset.mode;update()};
  $('stampDetails').oninput=e=>{
-  imprint.credit=$('stampCredit').value;imprint.fit=$('stampFit').checked;
+  imprint.credit=$('stampCredit').value;if(source===board)imprint.fit=$('stampFit').checked;
   if(e.target.type==='checkbox')return draw();
   if(e.target.id==='inkOpacity'){
    imprint.opacity=Number(e.target.value);$('inkValue').textContent=imprint.opacity+'%'
