@@ -21,6 +21,10 @@ jobs:
       - run: python3 pack.py GatesStudio.html --marks
       - run: python3 tests/check.py
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - name: Install fonts for multilingual display previews
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-core
       - run: google-chrome --version
       - run: CHROME_CHANNEL=chrome node tests/browser.cjs --site-thumbs
       - run: python3 pack.py GatesStudio.html --marks --site-thumbs

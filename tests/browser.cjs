@@ -14,6 +14,19 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.goto(pathToFileURL('GatesStudio.html').href);
   await page.waitForFunction(()=>typeof ready!=='undefined'&&ready&&!$('export').disabled);
   const site=process.argv.includes('--site-thumbs');
+  // A missing fallback font draws identical boxes even when image export succeeds.
+  if(site||process.argv.includes('--thumbs')){
+   const missing=await page.evaluate(()=>{
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=72;
+    const pen=canvas.getContext('2d');pen.font='44px sans-serif';pen.textAlign='center';
+    function glyph(c){
+     pen.clearRect(0,0,72,72);pen.fillText(c,36,52);
+     return canvas.toDataURL()
+    }
+    return ['航班','東京','あい','서울','กข','دب'].filter(([a,b])=>glyph(a)===glyph(b))
+   });
+   assert.deepEqual(missing,[],'Missing thumbnail glyphs for '+missing.join(', ')+'. Install Noto CJK and Noto Core.');
+  }
   if(site){
    fs.mkdirSync('.marks-cache/thumbs',{recursive:true});
    const marks=await page.evaluate(async()=>{

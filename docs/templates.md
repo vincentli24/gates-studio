@@ -36,6 +36,8 @@ if (s === 'xyzmain') {
 
 浏览器测试需要 Node.js 22 和 Playwright。已经安装 Chrome 时可设置环境变量 `CHROME_CHANNEL=chrome`，跳过 Chromium 下载。
 
+生成缩略图时，Chrome 需要能显示中日韩文字、泰文和阿拉伯文。在 Ubuntu 上可安装 `fonts-noto-cjk` 和 `fonts-noto-core`。测试会绘制每种文字的样本，如果不同字符显示为相同的缺字方框，便会停止生成缩略图。
+
 ```sh
 python3 pack.py GatesStudio.html
 npm install --no-save --ignore-scripts playwright@1.56.1
