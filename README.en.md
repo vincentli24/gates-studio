@@ -8,7 +8,7 @@
 |---|---|---|
 | ![Balloon pillar](docs/HKG.jpg) | ![T3 triple display](docs/PEK.jpg) | ![T2 international](docs/HND.jpg) |
 
-Create a gate display for a trip, edit the flight details and save a PNG. The initial release contains 73 display variants plus a travel poster mode. Use the screen at its native aspect ratio or frame it against a charcoal terminal study or solid color. The optional export strip accepts your own caption.
+Create a gate display for a trip, edit the flight details and save a PNG. The initial release contains 73 display variants plus a travel poster mode. Use the screen at its native aspect ratio or frame it against a charcoal terminal study or solid color. Choose from [six optional watermarks](docs/watermarks.jpg) on export. White, Black, Minimal, Boarding pass, Film and Blueprint all support custom routes, flight details and credits. Enable margins to keep the original dimensions.
 
 Use the header menu to choose Simplified Chinese, Traditional Chinese or English. Universal displays and posters have their own language settings, including two bilingual combinations. Airport-specific designs retain local signage.
 

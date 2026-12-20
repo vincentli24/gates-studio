@@ -75,6 +75,45 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    assert(await page.evaluate(async()=>{const img=$('exportProof').querySelector('img');await img.decode();return img.naturalHeight===board.height&&img.naturalWidth===board.width}));
    await page.uncheck('#stampFit');await page.click('[data-mode=off]');await page.keyboard.press('Escape')
   }
-  assert.deepEqual(errors,[]);console.log(table.length+' templates, offline assets and PNG exports passed')
+  // Check every style against both a wide display and a portrait pillar.
+  for(const [key,width,language] of [['std',1280,'en'],['hk',320,'zh-Hant']]){
+   await page.setViewportSize({width,height:760});
+   await page.selectOption('#uiLocale',language);
+   await page.evaluate(k=>changeTheme(k,true),key);
+   await page.waitForFunction(()=>!$('export').disabled);
+   await page.click('#export');
+   const styles=await page.locator('#stampButtons button').evaluateAll(buttons=>buttons.map(b=>b.dataset.mode));
+   assert.deepEqual(styles,['white','black','minimal','ticket','film','blueprint']);
+   const fingerprints=new Set();
+   for(const mode of styles){
+    await page.click('[data-mode='+mode+']');
+    if(mode==='white'){
+     await page.fill('#stampRoute','HKG → HND');
+     await page.fill('#stampCredit','@Studio');
+    }
+    for(const fit of [false,true]){
+     await page.setChecked('#stampFit',fit);
+     await page.waitForSelector('#save[href]');
+     const signature=await page.evaluate(async({mode,fit})=>{
+      const img=$('exportProof').querySelector('img');await img.decode();
+      const w=board.width,h=board.height,bar=stampHeight(w,h);
+      if(img.naturalWidth!==w||img.naturalHeight!==(fit?h:h+bar))throw Error('Wrong size '+mode);
+      if($('stampRoute').value!=='HKG → HND'||$('stampCredit').value!=='@Studio')throw Error('Lost edits');
+      if(!$('save').download.includes('-'+mode+'-'))throw Error('Incorrect filename');
+      if(dialog.scrollWidth>dialog.clientWidth+1)throw Error('Export overflow');
+      if($('stampZoom').hidden!==(img.naturalHeight<=w))throw Error('Wrong detail state');
+      const crop=document.createElement('canvas');crop.width=180;crop.height=24;
+      crop.getContext('2d').drawImage(img,0,img.naturalHeight-bar,w,bar,0,0,180,24);
+      return crop.toDataURL()
+     },{mode,fit});
+     if(!fit)fingerprints.add(signature)
+    }
+   }
+   assert.equal(fingerprints.size,styles.length);
+   await page.uncheck('#stampFit');await page.click('[data-mode=off]');
+   assert(await page.evaluate(()=>$('save').href===board.toDataURL()&&$('stampZoom').hidden));
+   await page.keyboard.press('Escape')
+  }
+  assert.deepEqual(errors,[]);console.log(table.length+' templates, offline assets, six watermark styles and PNG exports passed')
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})
