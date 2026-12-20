@@ -54,7 +54,7 @@ node tests/browser.cjs
 
 ## 重渲染候机厅
 
-预渲染背景已经包含在 assets 中。只有更新模型时才需要 Blender（开发使用 5.3）和独立下载的 A350。下载前查看 [模型来源和许可](../models/README.md)。原文件由校验值固定；勿把下载的文件提交到仓库。
+新增机场时请同步登记航站楼与款式，并按[机场场景说明](airport-models.md)核对三个机位。以下命令适用于香港 T1。预渲染背景已经包含在 assets 中。只有更新模型时才需要 Blender（开发使用 5.3）和独立下载的 A350。下载前查看 [模型来源和许可](../models/README.md)。原文件由校验值固定；勿把下载的文件提交到仓库。
 
 ```sh
 python3 models/fetch.py

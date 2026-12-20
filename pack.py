@@ -50,6 +50,12 @@ def airport_data():
 
 presets,listing,art=airport_data()
 assets={p.stem:uri(p.read_bytes(),'jpeg') for p in sorted(Path('assets').glob('*.jpg'))}
+terminals=json.loads(read('models/terminals.json'))
+for model in terminals:
+    if model=='HKG1':continue
+    for lens in ('hall','gallery','apron'):
+        key=model+'-'+lens
+        assets['terminal-'+key]=uri(Path('assets/concourses',key+'.webp').read_bytes(),'webp')
 assets['pekClouds']=assets['sky']
 icao=json.loads(read('assets/icao.json'))
 carriers={}
@@ -93,6 +99,7 @@ source=source.replace('/*CATALOG*/','const carriers='+json.dumps(carriers,ensure
 source=source.replace('/*LIBRARY*/',sources('library','carrier-picker')).replace('/*SCREENS*/',sources('screens','framing','world','terminal-signs','capital','pudong','mounts','airport-signs'))
 source=source.replace('/*FRAME_EVENTS*/',sources('controls','imprint')).replace('/*ASSET_LOADER*/',sources('scene-loader','studio'))
 source=source.replace('/*AIRPORT_ART*/','\n'.join(art)).replace('/*AIRPORT_PRESETS*/',json.dumps(presets)).replace('/*AIRPORT_LIST*/',json.dumps(listing))
+source=source.replace('/*TERMINAL_MODELS*/',json.dumps(terminals,ensure_ascii=False))
 source=source.replace('</script','<\\/script')
 credits=read('assets/OFL.txt')+'\n'+read('assets/SOARING-LICENSE.txt')+'\n'+read('models/README.md')
 def build(media,font_url):
@@ -109,7 +116,7 @@ def store_asset(data,ext):
 paths={}
 for key,url in assets.items():
  kind,payload=url.split(',',1)
- ext={'image/svg+xml':'svg','image/jpeg':'jpg','image/png':'png'}[kind[5:].split(';')[0]]
+ ext={'image/svg+xml':'svg','image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[kind[5:].split(';')[0]]
  paths[key]=store_asset(base64.b64decode(payload),ext)
 font=Path('assets/PEK.woff2').read_bytes()
 font_url=store_asset(font,'woff2')
@@ -117,6 +124,6 @@ font_url=store_asset(font,'woff2')
 # Only retire the build outputs previously emitted by this content-addressed packer.
 used=set(paths.values())|{font_url}
 for f in (dist/'media').iterdir():
- if re.fullmatch(r'[a-f0-9]{20}\.(?:svg|jpg|png|woff2)',f.name) and 'media/'+f.name not in used:f.unlink()
+ if re.fullmatch(r'[a-f0-9]{20}\.(?:svg|jpg|webp|png|woff2)',f.name) and 'media/'+f.name not in used:f.unlink()
 if options.offline:
  Path(options.offline).write_text(build(assets,'data:font/woff2;base64,'+base64.b64encode(font).decode()))

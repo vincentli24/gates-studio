@@ -1,0 +1,154 @@
+"""Blender runner for the site-specific gate studies (metres, Z up).
+blender -b --factory-startup --disable-autoexec -t 7 --python-exit-code 1 \
+  -P model.py -- PEK3 1920 assets/concourses [optional.blend]
+"""
+import bpy, math, os, sys
+from mathutils import Vector as V
+from math import pi, sin, cos
+args=sys.argv[sys.argv.index('--')+1:]
+model=args[0]
+width=int(args[1]) if len(args)>1 else 1920
+folder=args[2] if len(args)>2 else 'assets/concourses'
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene=bpy.context.scene
+scene.render.engine='CYCLES'
+scene.cycles.use_denoising=True
+scene.render.resolution_x=width
+scene.render.resolution_percentage=100
+scene.view_settings.view_transform='Standard'
+# One taller negative per camera, shifted up/down at export time. All
+# three views share the same geometry and level reference plane.
+assert width%16==0
+scene.render.resolution_y=width*11//16
+scene.cycles.samples=2 if width>=1600 else 1
+scene.cycles.max_bounces=1
+scene.render.use_persistent_data=True
+scene.render.image_settings.file_format='WEBP'
+scene.render.image_settings.quality=88
+world=bpy.data.worlds.new('Night')
+scene.world=world
+world.color=(.009,.012,.019)
+
+# Clay study with ambient occlusion, directional shading and reflective floor.
+def finish(name,level,reflection=0,edge=0):
+    mat=bpy.data.materials.new(name)
+    mat.use_nodes=True
+    tree=mat.node_tree
+    tree.nodes.clear()
+    def node(t,*args):
+        n=tree.nodes.new('ShaderNode'+t)
+        for i,x in enumerate(args):
+            if isinstance(x,bpy.types.NodeSocket):tree.links.new(x,n.inputs[i])
+            else:n.inputs[i].default_value=x
+        return n
+    def op(kind,a,b):
+        n=node('Math',a,b)
+        n.operation=kind
+        return n.outputs[0]
+    normal=node('NewGeometry').outputs['Normal']
+    dot=node('VectorMath',normal,(-.44,-.63,.62))
+    dot.operation='DOT_PRODUCT'
+    ao=node('AmbientOcclusion')
+    ao.inputs['Distance'].default_value=1.7
+    ao.samples=2
+    shade=op('ADD',.70,op('MULTIPLY',dot.outputs['Value'],.32))
+    occlusion=op('ADD',.16,op('MULTIPLY',ao.outputs['AO'],.84))
+    value=op('MULTIPLY',op('MULTIPLY',occlusion,shade),level)
+    if edge:
+        wire=node('Wireframe',max(.48,width/2400))
+        wire.use_pixel_size=True
+        value=op('ADD',value,op('MULTIPLY',wire.outputs[0],edge))
+    if name=='Haze':
+        z=node('SeparateXYZ',node('NewGeometry').outputs['Position']).outputs[2]
+        value=op('MAXIMUM',.047,op('SUBTRACT',.32,op('MULTIPLY',z,.0027)))
+    # Separate pale edges from the graphite massing, including on small screens.
+    out=node('Emission',(.76,.86,1.0,1),value)
+    if reflection:
+        metal=node('BsdfAnisotropic')
+        metal.inputs['Roughness'].default_value=.18
+        metal.inputs['Color'].default_value=(reflection,reflection,reflection,1)
+        out=node('AddShader',out.outputs[0],metal.outputs[0])
+    node('OutputMaterial',out.outputs[0])
+    mat.diffuse_color=(level*1.15,level*1.25,level*1.45,1)
+    return mat
+
+stone=finish('Satin granite',.032,.36)
+tile=finish('Porcelain',.025,.29)
+border=finish('Inlay',.004,.077)
+carpet=finish('Gate carpet',.009)
+joint=finish('Joints',.002)
+coffer=finish('Vault',.049)
+facet=finish('Vault return',.040)
+spar=finish('Roof structure',.096)
+al=finish('Aluminium',.08,edge=.008)
+steel=finish('Graphite',.013,edge=.005)
+wall=finish('Partitions',.035)
+seats=finish('Seats',.011)
+glass=finish('Walkway glass',.036,.28)
+diffuser=finish('Roof glazing',.24)
+strip=finish('Light slots',1.5)
+outside=finish('Curtain wall',.076)
+groups={}
+def mesh(mat,verts,faces):
+    vs,fs=groups.setdefault((part,mat),([],[]))
+    start=len(vs)
+    vs.extend(verts)
+    fs.extend(tuple(start+i for i in face) for face in faces)
+def face(mat,*vs):mesh(mat,vs,[tuple(range(len(vs)))])
+def member(mat,a,b,w,d):
+    a,b=V(a),V(b)
+    axis=(b-a).normalized()
+    u=axis.cross(V((0,0,1)) if abs(axis.z)<.99 else V((0,1,0))).normalized()
+    v=axis.cross(u)
+    mesh(mat,[p+u*(i*w/2)+v*(j*d/2) for p in (a,b) for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]],
+         [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
+def box(mat,x,y,z,w,d,h):member(mat,(x,y,z-h/2),(x,y,z+h/2),w,d)
+def column(mat,x,y,z,h,r,n=24):
+    mesh(mat,[(x+r*cos(2*pi*i/n),y+r*sin(2*pi*i/n),t) for t in (z,z+h) for i in range(n)],
+         [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]+[tuple(range(n-1,-1,-1)),tuple(range(n,n*2))])
+def triangle(a,b,c,mat,inset=.023):
+    ctr=(a+b+c)/3
+    face(mat,*[p.lerp(ctr,inset) for p in (a,b,c)])
+
+
+part='01  Envelope and ceiling'
+import concourses
+import floorplans
+concourses.build(model)
+part='02  Gate rooms and passenger routes'
+views,airfield=floorplans.build(model)
+part='03  Apron'
+floorplans.exterior(*airfield)
+for (label,m),(verts,faces) in groups.items():
+    collection=bpy.data.collections.get(label)
+    if collection is None:
+        collection=bpy.data.collections.new(label)
+        scene.collection.children.link(collection)
+    meshdata=bpy.data.meshes.new(m.name)
+    meshdata.from_pydata(verts,[],faces)
+    meshdata.update()
+    if label.startswith("09 "):
+        for poly in meshdata.polygons:poly.use_smooth=True
+    obj=bpy.data.objects.new(label+' / '+m.name,meshdata)
+    collection.objects.link(obj)
+    obj.data.materials.append(m)
+camera=bpy.data.cameras.new('Shifted architectural lens')
+cam=bpy.data.objects.new('Concourse view',camera)
+scene.collection.objects.link(cam)
+scene.camera=cam
+# Level one-point perspectives, perpendicular to the sign. Shift the
+# sensor vertically for hanging screens without tilting the window grid.
+camera.sensor_fit='VERTICAL'
+camera.sensor_height=36
+
+os.makedirs(folder,exist_ok=True)
+camera.shift_y=.0575*9/11
+for key,(x,y,h,yaw,lens) in zip(('hall','gallery','apron'),views):
+    cam.location=(x,y,h)
+    cam.rotation_euler=(pi/2,0,math.radians(yaw))
+    camera.lens=lens*9/11
+    scene.render.filepath=os.path.abspath(os.path.join(folder,model+'-'+key+'.webp'))
+    if key=='hall' and len(args)>3:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args[3]))
+    bpy.ops.render.render(write_still=True)

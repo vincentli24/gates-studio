@@ -1,6 +1,10 @@
 const frameDialog=$('frameDialog');
 const ratios=['native','1:1','3:4','4:5','9:16','16:9','2:1','other'];
 let lastShot,working,activeStyle,applied=false,sampleRequest=0;
+function modelLabel(id){
+ const [code,terminal]=terminalModels[id],airport=byCode[code==='HKG'?'hk':code];
+ return [code,terminal].filter(Boolean).join(' ')+' · '+(locale==='en'?airport.english:t(airport.name))
+}
 function syncFrame(){
  const native=working.pick==='native',exact=working.pick==='other';
  const column=isPillar(activeStyle);
@@ -9,8 +13,16 @@ function syncFrame(){
  const fixed=isTriptychStand(activeStyle)||column;
  const cabinet=theme==='PVG'&&$('pvgView').value==='pair';
  $('mountField').hidden=fixed;
- document.querySelector('.sceneNote span').textContent=t($('sceneControls').hidden?
-  (fixed?'选择其他画幅可调整机场背景':'选择其他画幅可调整支架与背景'):'自定义画幅保留航显原比例');
+ $('modelField').hidden=working.view==='solid';
+ $('sceneModel').value=working.model||'auto';
+ $('addTerminal').hidden=!$('sceneControls').hidden;
+ if(!$('addTerminal').hidden){
+  const img=$('airportExample'),url=media[loungeAsset(working)];
+  if(img.getAttribute('src')!==url)img.src=url;
+  $('exampleName').textContent=modelLabel(autoModel(activeStyle))+' · 4:5'
+ }
+ document.querySelector('.sceneNote span').textContent=t(working.view==='solid'||$('sceneControls').hidden?
+  '自定义画幅保留航显原比例':'场景基于建筑特征建模，实际登机口可能有差异。');
  for(const opt of $('mount').options)opt.hidden=cabinet&&!['auto','desk'].includes(opt.value);
  $('mount').value=cabinet&&working.mount!=='desk'?'auto':working.mount||'auto';
  $('sceneView').value=working.view||'hall';
@@ -52,11 +64,21 @@ for(const option of ratios){
 }
 $('openRatio').onclick=()=>{
  activeStyle=$('variant').value;lastShot=frameFor(activeStyle);working={...lastShot};applied=false;
+ const [code,terminal]=terminalModels[autoModel(activeStyle)];
+ $('sceneModel').replaceChildren(new Option(t(matchedModel(activeStyle)?'自动匹配':'默认场景')+' · '+[code,terminal].filter(Boolean).join(' '),'auto'),
+  ...Object.keys(terminalModels).map(id=>new Option(modelLabel(id),id)));
  $('frameX').value=working.ratio[0];$('frameY').value=working.ratio[1];
  $('frameOptions').firstElementChild.textContent=t('原生')+' '+ratioString(...screenSize(activeStyle));
  syncFrame();frameDialog.showModal();
+ document.querySelector('.frameSettings').scrollTop=0;
 };
 $('frameX').oninput=$('frameY').oninput=syncFrame;
+$('addTerminal').onclick=()=>{
+ working.pick='4:5';working.ratio=[4,5];syncFrame();
+ $('sceneModel').focus({preventScroll:true});
+ if(matchMedia('(max-width:980px)').matches)$('modelField').scrollIntoView({block:'start'})
+};
+$('sceneModel').onchange=()=>{working.model=$('sceneModel').value;syncFrame()};
 $('mount').onchange=()=>{working.mount=$('mount').value;syncFrame()};
 $('sceneView').onchange=()=>{working.view=$('sceneView').value;syncFrame()};
 $('sceneSolid').oninput=()=>{working.solid=$('sceneSolid').value;syncFrame()};

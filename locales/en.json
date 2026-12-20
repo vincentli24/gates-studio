@@ -439,5 +439,13 @@
   "水印细节预览": "Watermark detail",
   "透明白字": "White ink",
   "透明黑字": "Black ink",
-  "水印不透明度": "Watermark opacity"
+  "水印不透明度": "Watermark opacity",
+  "加入机场场景": "Add airport scene",
+  "机场与航站楼": "Airport and terminal",
+  "默认场景": "Default",
+  "自动匹配": "Auto",
+  "航站楼主廊": "Concourse",
+  "登机口前": "Boarding area",
+  "窗边 · 机坪方向": "Apron side",
+  "场景基于建筑特征建模，实际登机口可能有差异。": "Models are stylized. Actual gates may vary."
 }

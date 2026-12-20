@@ -1,10 +1,24 @@
 // Load only resources that the current canvas needs. Neither the logo catalog
 // nor the backgrounds should delay the first preview.
 const loadingAssets=new Map();
+// Avoid retaining a decoded 10 MB buffer for every concourse visited.
+const recentTerminals=new Set();
+function rememberTerminal(key){
+ recentTerminals.delete(key);
+ recentTerminals.add(key);
+ if(recentTerminals.size>4){
+  const oldest=recentTerminals.values().next().value;
+  recentTerminals.delete(oldest);
+  delete images[oldest]
+ }
+}
 let pendingFrame=0,pekFont,pekReady=false;
 function fetchSceneAsset(key){
  if(!loadingAssets.has(key)){
-  const task=loadImage(media[key]).catch(()=>loadImage(media[key])).catch(()=>{throw new Error(key)}).then(img=>{images[key]=img}).finally(()=>loadingAssets.delete(key));
+  const task=loadImage(media[key]).catch(()=>loadImage(media[key])).catch(()=>{throw new Error(key)}).then(img=>{
+   images[key]=img;
+   if(key.startsWith('terminal-'))rememberTerminal(key)
+  }).finally(()=>loadingAssets.delete(key));
   loadingAssets.set(key,task)
  }
  return loadingAssets.get(key)

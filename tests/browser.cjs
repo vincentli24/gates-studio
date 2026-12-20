@@ -175,8 +175,15 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   }
   // Each view has a level, floor-visible render and a higher framing.
   await page.evaluate(async()=>{
-   for(const [key,id,mount,ground] of [['hk','pillar','auto',true],['PEK','triple','auto',true],
-    ['BKK','sat1','auto',true],['HND','hnd72','hanging',false]]){
+   for(const {code,airline} of hubs){
+    if(airline||code==='std')continue;
+    const expected=Object.keys(variants[code]).sort();
+    const entries=Object.values(terminalModels).filter(e=>e[0]===(code==='hk'?'HKG':code));
+    const actual=entries.flatMap(e=>e[2]).sort();
+    if(actual.join()!==expected.join())throw Error(code+' models '+actual+' vs '+expected)
+   }
+   for(const [key,id,mount,ground,model] of [['hk','pillar','auto',true,'HKG1'],['PEK','triple','auto',true,'PEK3'],
+    ['BKK','sat1','auto',true,'BKKS1'],['HND','hnd72','hanging',false,'HND2']]){
     changeTheme(key,true);$('variant').value=id;configureFields(true);
     for(const view of ['hall','apron','gallery']){
      const shot={...frameDefaults(id),view,mount,pick:'1:1',ratio:[1,1],coverage:78};
@@ -186,14 +193,43 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
       if(performance.now()>until)throw Error(key+' '+view+' timed out');
       await new Promise(resolve=>setTimeout(resolve,35))
      }
-     const expected=(ground?'terminal-floor-':'terminal-')+view;
+     const expected=(model==='HKG1'?(ground?'terminal-floor-':'terminal-'):'terminal-'+model+'-')+view;
      const img=images[expected];
-     if(loungeAsset(shot)!==expected||!img||img.width*9!==img.height*16)throw Error(expected);
+     if(loungeAsset(shot)!==expected||!img||img.width*(model==='HKG1'?9:11)!==img.height*16)throw Error(expected);
      if(ground&&floorTop(1000,370,shot)+370<826)throw Error('Footprint above floor');
     }
     shots.delete(shotId(id))
    }
   });
+  // No destination match. Manually selected terminals belong to a shot
+  // and cancelling the editor must not overwrite it.
+  await page.evaluate(()=>{
+   changeTheme('std',true);$('origin').value='PVG';$('airport').value='HND';
+   if(autoModel()!=='PVG1')throw Error('Match the origin only');
+   $('origin').value='XXX';
+   if(matchedModel())throw Error('Unexpected airport');
+   changeTheme('HND',true);$('variant').value='hnd72';configureFields(true);render()
+  });
+  await page.waitForFunction(()=>!$('export').disabled);
+  await page.click('#openRatio');
+  await page.click('#addTerminal');
+  assert.equal(await page.inputValue('#sceneModel'),'auto');
+  assert.equal(await page.locator('#sceneModel option').count(),await page.evaluate(()=>Object.keys(terminalModels).length+1));
+  await page.selectOption('#sceneModel','PEK2');
+  await page.selectOption('#sceneView','solid');
+  assert(await page.isHidden('#sceneModel'));
+  await page.selectOption('#sceneView','hall');
+  await page.waitForFunction(()=>!!images['terminal-PEK2-hall']&&!$('export').disabled);
+  await page.click('#frameApply');
+  await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled&&board.width===2304);
+  await page.click('#openRatio');
+  assert.equal(await page.inputValue('#sceneModel'),'PEK2');
+  await page.click('#resetScene');
+  assert.equal(await page.inputValue('#sceneModel'),'auto');
+  await page.click('#frameCancel');
+  await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled);
+  assert.equal(await page.evaluate(()=>loungeAsset(frameFor('hnd72'))),'terminal-PEK2-hall');
+  await page.evaluate(()=>shots.delete(shotId('hnd72')));
   // The phone header, display settings and form should never share a crowded row.
   await page.evaluate(()=>changeTheme('ua',true));
   await page.waitForFunction(()=>!$('export').disabled);
@@ -297,6 +333,6 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.setViewportSize({width:1280,height:850});
   await page.waitForFunction(()=>document.querySelector('header').contains($('uiLocale'))&&document.querySelector('.workhead').contains($('pickHub')));
   assert.equal(await page.inputValue('#flight'),flight);
-  assert.deepEqual(errors,[]);console.log(table.length+' templates, six concourse views, offline assets, eight watermark styles and PNG exports passed')
+  assert.deepEqual(errors,[]);console.log(table.length+' templates, terminal scene selection, offline assets, eight watermark styles and PNG exports passed')
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

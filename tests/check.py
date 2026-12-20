@@ -23,6 +23,13 @@ for view in ('hall','gallery','apron'):
         key=prefix+view
         assert web[key].endswith('.jpg')
         assert Path('assets',key+'.jpg').read_bytes()==Path('dist',web[key]).read_bytes()
+terminals=json.loads(Path('models/terminals.json').read_text())
+plates={k+'-'+v for k in terminals if k!='HKG1' for v in ('hall','gallery','apron')}
+assert {p.stem for p in Path('assets/concourses').glob('*.webp')}==plates
+assert len({web['terminal-'+p] for p in plates})==len(plates)
+for name in plates:
+    path=Path('dist',web['terminal-'+name])
+    assert path.suffix=='.webp' and path.read_bytes()[8:12]==b'WEBP',name
 for p in Path('airports').glob('*/airport.json'):
     data=json.loads(p.read_text())
     for i,entry in enumerate(data['variants']):

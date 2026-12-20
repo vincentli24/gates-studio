@@ -375,16 +375,22 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 
 #proof{position:absolute;inset:0;pointer-events:none}
 .stage[data-zoom=yes] #proof{display:none}
+#addTerminal{margin-top:18px;width:100%;background:#ffffff06;border:1px solid var(--line);border-radius:12px;gap:14px;padding:9px 14px 9px 9px;text-align:left}
+#addTerminal:hover{background:#ffffff0c}
+#addTerminal img{object-fit:cover;width:29%;aspect-ratio:1.6;border-radius:6px}
+#addTerminal b{font-size:15px;font-weight:600}
+#addTerminal small{display:block;margin-top:5px;color:#b3b4b9;font-size:12px}
+#addTerminal i{margin-left:auto;flex:none}
 #frameDialog{width:min(540px,95vw);max-height:94dvh;overscroll-behavior:contain}
 #sceneControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}
-#mountField{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px}
-#mountField .select{flex:1}
+#modelField,#mountField{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px}
+#modelField .select,#mountField .select{flex:1;min-width:0}
 #sceneViewRow{grid-column:1/-1;display:flex;align-items:center;gap:18px}
 #sceneViewRow .select{flex:1;min-width:0}
 #sceneSolid{width:52px;height:40px;cursor:pointer;padding:3px}
 #sceneSolid::-webkit-color-swatch-wrapper{padding:0}
 #sceneSolid::-webkit-color-swatch{border:1px solid #ffffff35;border-radius:5px}
-#mount{margin:0;height:39px;font-size:14px}
+#sceneModel,#mount{margin:0;min-width:0;text-overflow:ellipsis;height:39px;font-size:14px}
 #pvgLaterField small{font-size:12px;line-height:1.5;color:#999ca5}
 #placementLabel{grid-column:2;align-self:center;display:flex;flex-direction:row;gap:9px;align-items:center;justify-content:space-between}
 #placementLabel .select{flex:1;max-width:110px;min-width:0}
@@ -393,7 +399,7 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 .frameLabel output{font:13px ui-monospace,monospace}
 .frameLabel input{height:23px;margin:0;accent-color:#eee}
 .sceneNote{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9fa1aa;min-height:32px;margin-top:6px}
-#resetScene{font-size:13px;color:#eee;min-height:34px}
+#resetScene{flex:none;font-size:13px;color:#eee;min-height:34px}
 #frameApply{margin-top:8px;position:sticky;bottom:0;box-shadow:0 8px 0 7px #18181a}
 @media(max-height:750px){#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:clamp(76px,calc(100dvh - 551px),155px);padding:6px}#frameDialog .head{margin-bottom:10px}#sceneControls{margin-top:11px}.framePreview{height:21dvh}#sceneControls{gap:7px 20px}.frameSize{margin:7px 0 10px}}
 
@@ -669,7 +675,7 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #exact{margin-top:18px}
  #sceneControls{grid-template-columns:minmax(0,1fr);margin-top:26px;gap:22px}
  #sceneControls label{font-size:15px;line-height:1.5}
- #sceneViewRow,#mountField,#placementLabel{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;grid-column:1}
+ #modelField,#sceneViewRow,#mountField,#placementLabel{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;grid-column:1}
  #sceneViewRow:has(#sceneSolid:not([hidden])){grid-template-columns:minmax(0,1fr) 54px}
  #sceneViewRow label{grid-column:1/-1}
  #sceneSolid{height:48px}
@@ -711,4 +717,23 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  }
  dialog[open]{scroll-padding-top:64px}
  #airports button:not(.fallback){grid-template-columns:145px minmax(0,1fr)}
+}
+
+/* Keep the full proof visible while changing airports or adjusting the lens. */
+@media(min-width:981px){
+ #frameDialog[open]{
+  width:min(1024px,94vw);height:clamp(460px,76dvh,670px);max-height:94dvh;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(425px,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;column-gap:28px;overflow:hidden
+ }
+ #frameDialog .head{grid-column:1/-1;margin-bottom:18px}
+ #frameDialog .framePreview,#frameDialog:has(#sceneControls:not([hidden])) .framePreview{
+  height:auto;min-height:0;grid-template-columns:minmax(0,1fr);padding:14px
+ }
+ #frameSize{grid-area:3/1;align-self:center;margin:12px 0 0}
+ #frameDialog .frameSettings{grid-area:2/2;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 5px 7px 2px}
+ #frameApply{grid-area:3/2;position:static;box-shadow:none;margin:12px 4px 0 2px}
+ #sceneControls label,#sceneViewRow .select select{font-size:14px}
+ #sceneControls select{height:40px;margin:0}
+ .sceneNote{gap:14px;line-height:1.5}
 }

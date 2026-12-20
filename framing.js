@@ -5,7 +5,12 @@ function shotId(style){return theme+'-'+style}
 function isTriptychStand(style){return style==='triple'&&$('tripleView').value==='stand'}
 function hasFloorPost(style=$('variant').value){return theme==='PEK'&&style==='t3'||theme==='std'}
 function frameDefaults(style=$('variant').value){
- return {coverage:style==='t3'||style==='vertical'?78:style==='triple'?92:90,placement:0,brightness:63,blur:0,view:'hall',solid:'#16181c',mount:'auto'}
+ // Large square signs can hide the entire room, especially in portrait.
+ const coverage=style==='triple'?92:style==='t3'||style==='vertical'?78:
+  ({BKK:style==='sat1'?86:78,LHR:style==='lhr2'?86:73,SIN:style==='sin3'||style==='sin4'?71:81,
+    MAD:72,CDG:77,PEK:80,PVG:82,LAX:69,TPE:76,PHX:77,DEN:85,DEL:73,DOH:79,
+    YNJ:72,ICN:86,JFK:78,NRT:85,BCN:83,FCO:82})[theme]||90;
+ return {model:'auto',coverage,placement:0,brightness:63,blur:0,view:preferredView(style),solid:'#16181c',mount:'auto'}
 }
 function frameFor(style){
  return shots.get(shotId(style))||{pick:'native',ratio:[4,5],...frameDefaults(style)}
@@ -156,12 +161,34 @@ function drawTower(d,close){
 // Ground plates have a clear foreground with no desks, window ledges or
 // queue barriers under the footprint. Suspended signs retain the high views.
 function floorScene(shot,style=$('variant').value){
- return isPillar(style)||isTriptychStand(style)||shot.mount==='desk'||
+ return isPillar(style)||isTriptychStand(style)||shot.mount==='desk'||theme==='PVG'&&$('pvgView').value==='pair'||
   shot.mount==='floor'||shot.mount==='twin'||
-  ((!shot.mount||shot.mount==='auto')&&(style==='sat1'||hasFloorPost(style)))
+  ((!shot.mount||shot.mount==='auto')&&(style==='sat1'||theme==='DEN'&&style==='local'||theme==='TPE'||hasFloorPost(style)))
+}
+// Match the departure terminal only. A destination code cannot identify
+// the building someone is departing from. Explicit choices belong to a shot.
+const terminalModels=/*TERMINAL_MODELS*/;
+function matchedModel(style=$('variant').value){
+ const home=theme==='std'?$('origin').value.trim().toUpperCase():theme==='hk'?'HKG':theme;
+ return Object.keys(terminalModels).find(id=>{
+  const [code,,styles]=terminalModels[id];
+  return code===home&&(theme==='std'||styles.includes(style))
+ })
+}
+function autoModel(style=$('variant').value){
+ return matchedModel(style)||'HKG1'
+}
+function preferredView(style){
+ if(theme==='PEK')return style==='t2'?'gallery':'apron';
+ if(style==='icn2')return 'hall';
+ if(['HND','FCO','TPE','ICN','JFK','PHX','YNJ'].includes(theme))return 'gallery';
+ if(theme==='DEN')return 'apron';
+ return 'hall'
 }
 function loungeAsset(shot){
  const view=['apron','gallery'].includes(shot.view)?shot.view:'hall';
+ const model=shot.model&&Object.hasOwn(terminalModels,shot.model)?shot.model:autoModel();
+ if(model!=='HKG1')return 'terminal-'+model+'-'+view;
  return (floorScene(shot)?'terminal-floor-':'terminal-')+view
 }
 // Keep the usual center alignment until shrinking a sign would place its
@@ -210,9 +237,13 @@ function lounge(w,h,shot){
  const img=images[loungeAsset(shot)];
  // Keep the principal point on the centerline, even in portrait crops.
  // Crop extra height around the floor or ceiling on panoramic canvases.
- const side=Math.max(w,h*img.width/img.height),height=side*img.height/img.width;
- const anchor=floorScene(shot) ? .743 : .32;
- ctx.drawImage(terminalImage(img,shot.blur),(w-side)/2,(h-height)*anchor,side,height);
+ // Portrait crops keep the taller sensor so we see the ceiling around
+ // the sign. Wider frames shift the crop towards the floor or ceiling.
+ const source=terminalImage(img,shot.blur),floor=floorScene(shot);
+ const crop=Math.min(source.height,source.width/Math.min(16/9,w/h));
+ const side=Math.max(w,h*source.width/crop),height=side*crop/source.width;
+ ctx.drawImage(source,0,floor?source.height-crop:0,source.width,crop,
+  (w-side)/2,(h-height)*(floor?.743:.32),side,height);
  const shade=ctx.createRadialGradient(w*.42,h*.51,Math.min(w,h)*.10,w*.5,h*.5,Math.hypot(w,h)*.55);
  shade.addColorStop(0,'#05102304');shade.addColorStop(.68,'#050c171e');shade.addColorStop(1,'#0306126b');
  rect(shade,0,0,w,h);
@@ -305,11 +336,14 @@ function composeFrame(d,style,val,w,h,shot){
   if(freestanding)contactShadow(x+sw/2,base,sw+line*2.8,sw*.42,shot);
   else if(mount==='side'||mount==='twin')standModel(mount,x,y,sw,sh,w,h,shot);
   else if(mount==='floor')floorPost(x+sw/2,y+sh,Math.min(sw,sh),h);
-  else for(const center of [x+sw*.22,x+sw*.78]){
+  else if(shot.mount!=='auto'||!airportFitting(style,x,y,sw,sh,w,h,line,shot))for(const center of [x+sw*.22,x+sw*.78]){
    rect(grad(center-line,0,center+line,0,[[0,'#121821'],[.26,'#59606b'],[.6,'#292e36'],[1,'#0d1015']]),center-line,-1,line*2,y+2);
    rect('#16191d',center-1.6*line,y-3*line,line*3.2,line*3)
   }
-  monitor(d,style,val,x,y,sw,sh,line);
+  if(shot.mount==='auto'&&isFacade(style)){
+   ctx.save();ctx.beginPath();ctx.rect(x,y,sw,sh);ctx.clip();
+   ctx.translate(x,y);ctx.scale(sw/W,sw/W);screen(d,style,val);ctx.restore()
+  }else monitor(d,style,val,x,y,sw,sh,line);
   if(freestanding)floorReflection(x-line,base,sw+line*2,sw*.59,shot)
  }
  ctx.restore()

@@ -1,0 +1,59 @@
+# 机场场景与参考
+
+编辑器的「画幅与背景」可以调用 23 座机场的 36 组建筑场景。每组有主廊、登机口前、机坪方向三个机位。机场航显跟随所选款式，通用航显按出发地匹配。一个机场有多座航站楼时，通用航显先取登记表中的首项。没有出发机场信息的航司模板或未收录的机场默认用香港 T1。下拉菜单可自行指定。
+
+这些场景是为平面航显设计的深色建筑灰模。以下列出建模时选取的特征和对应的公开资料。建筑项目资料用于判断结构与空间，登机口照片用于判断局部的安装和排布。各机位的距离、高度、柜台数量、窗外景观和飞机停位均为构图推演。公开资料不保证覆盖该航站楼的所有机位，也不能据此推断登机口的实时样貌。
+
+| 场景 | 模型编号 | 画面取舍 | 参考 |
+|---|---|---|---|
+| 香港 T1 | `HKG1` | 三角顶板、采光带、步道和整柱 | [登机口 33](https://www.flyertalk.com/forum/united-airlines-mileageplus/2204796-ua-inaugural-26-october-2025-lax-hkg-bkk-2.html) |
+| 北京首都 T3 | `PEK3` | 翼形条顶、三角采光口、交叉撑和 E 区窗前空地 | [archdaily.com](https://www.archdaily.com/1339/beijing-airport-foster-partners) |
+| 北京首都 T2 | `PEK2` | 低顶和拱顶参考不同登机区，连接关系为推演 | [08 口](https://www.sohu.com/a/882184223_115865) · [18 口](https://i.carnoc.com/detail/603659) · [bcia.com.cn](https://www.bcia.com.cn/kgxwxqy/10274/10274_dda41ae1dd2f41069c37dab7bc7fa46b.html) |
+| 上海浦东 T1 | `PVG1` | 斜幕墙、吊杆阵列、柜台门柱与廊桥的相对位置 | [18 口](https://news.carnoc.com/list/639/639472.html) · [archdaily.com](https://www.archdaily.com/403804/shanghai-pudong-international-airport-paul-andreu) |
+| 成都天府 | `TFU` | 弧顶、侧边排椅、门号下方支柱与玻璃通道 | [deco.cscec.com](https://deco.cscec.com/xwzx/gsxx/202101/3260888.html) |
+| 延吉 | `YNJ` | 7 号口方格侧窗、长条顶板和玻璃门。主廊与远山为推演 | [7 号口](https://note.com/jakuemon_onoe/n/nc5321655d762) |
+| 羽田 T1 | `HND1` | 圆形顶灯、国内线柜台与方柱 | [kantantabi.com](https://kantantabi.com/airways/howtogetonair/jal-2209jl125/) |
+| 羽田 T2 | `HND2` | 72 口的黑色吊架、浅弧顶和相邻工位 | [trafficnews.jp](https://trafficnews.jp/post/94883) |
+| 羽田 T3 | `HND3` | 110、114 口的玻璃立面、读卡机与排队通道 | [tokyo-haneda.com](https://www.tokyo-haneda.com/site_resource/service/pdf/barrier-free_initiatives_hnd_airport_story_for_terminal3.pdf#page=91) |
+| 成田 T1 | `NRT1` | 卫星厅的桁架、斜向玻璃骨架、候机座席 | [rikei-miler.com](https://rikei-miler.com/travel/analounge-saterite5-narita/) |
+| 成田 T2 | `NRT2` | 分段梁、长灯槽与靠窗座席 | [panasonic.net](https://panasonic.net/electricworks/lighting/en_ph/case/narita/) |
+| 成田 T3 | `NRT3` | 跑道引导线、裸露钢构和下挂条灯 | [architecturaldigest.com](https://www.architecturaldigest.com/story/narita-airport-terminal-3-running-track) |
+| 仁川 T1 | `ICN1` | 曲面顶和带斜撑的窗前登机区 | [fentress-studios.com](https://fentress-studios.com/project/icn-passenger-terminal/) |
+| 仁川 T2 | `ICN2` | 起伏的长条吊顶、中央采光带和绿岛 | [grimshaw.global](https://grimshaw.global/projects/aviation/incheon-airport/) |
+| 桃园 T1 A 区 | `TPE1` | 上翘屋面、斜柱与门侧立屏。候机区位置为推演 | [archdaily.com](https://www.archdaily.com/771071/regeneration-of-taoyuan-international-airport-terminal-1-norihiko-dan-and-associates) |
+| 樟宜 T1 | `SIN1` | 波形灯带和玻璃隔开的候机室 | [talearchitects.com.sg](https://talearchitects.com.sg/portfolio/changi-airport-terminal-1-transit-east/) |
+| 樟宜 T2 | `SIN2` | 起伏的格栅顶、种植区和独立门廊 | [passengerterminaltoday.com](https://www.passengerterminaltoday.com/features/exclusive-feature-how-does-changi-airports-revamped-t2-redefine-the-airport-experience.html) |
+| 樟宜 T3 | `SIN3` | 不同倾角的采光板、玻璃门厅和整面 B4 柱板 | [som.com](https://www.som.com/projects/changi-international-airport--terminal-3/) |
+| 樟宜 T4 | `SIN4` | 花瓣吊顶、双层空间与自助闸机 | [changiairport.com](https://www.changiairport.com/en/corporate/our-media-hub/publications/changi-journeys/2022/five-fascinating-facts-that-you-may-not-know-about-terminal-4.html) |
+| 曼谷 D 区 | `BKK` | 膜面与采光段交替的拱肋、步道和下行扶梯入口。下层省略 | [kone.cz](https://www.kone.cz/Images/planning-guide-kone-escalators-and-autowalks_tcm191-19920.pdf#page=37) |
+| 曼谷 SAT-1 | `BKKS1` | 树状支柱、网架、倾斜玻璃和独立竖屏 | [airport-technology.com](https://www.airport-technology.com/projects/suvarnabhumi-international-airport-sat-1-thailand/) |
+| 孟买 T2 | `BOM2` | 展开式柱首、菱形顶格与座席岛。柱首参考公共大厅 | [som.com](https://www.som.com/projects/chhatrapati-shivaji-international-airport--terminal-2/) |
+| 德里 T3 | `DEL3` | 拱形桁架、铺地圆纹与步道 | [dicksonrothschild.com.au](https://dicksonrothschild.com.au/projects/project.php?id=170) |
+| 多哈 C 区 | `DOH` | 波浪剖面、双步道与深色柱面 | [hok.com](https://www.hok.com/projects/view/hamad-international-airport-passenger-terminal-complex/) |
+| 洛杉矶 TBIT | `LAX` | 侧向高窗、错层拱顶与墙上四联屏 | [archdaily.com](https://www.archdaily.com/445554/TOM-BRADLEY-INTERNATIONAL-TERMINAL-FENTRESS-ARCHITECTS) |
+| 丹佛 B 区 | `DEN` | 西侧扩建段的通透端景、长桌与金属落地机柜 | [wsarchitect.com](https://wsarchitect.com/dia-concourse-b-west-expansion/) |
+| 凤凰城 T3 F 区 | `PHX` | 平顶、短叉柱、窗前座席与内嵌竖屏 | [skyharbor.com](https://www.skyharbor.com/media/52vgt02n/terminal-3-north-concourse-media-kit.pdf#page=2) |
+| 纽约肯尼迪 T1 | `JFK1` | 旧航站楼的低顶候机区与横梁。布局为历史情景推演 | [gettyimages.dk](https://www.gettyimages.dk/detail/news-photo/inside-the-gate-hall-area-of-terminal-1-waiting-rooms-gates-news-photo/1190471682) |
+| 希思罗 T2 | `LHR2` | 连续起伏屋面、树状柱与步道 | [thedesignsolution.co.uk](https://thedesignsolution.co.uk/projects/heathrow-airport-t2/) |
+| 希思罗 T3 | `LHR3` | 较低的分区吊顶和木饰面登机单元。门厅布局为推演 | [pharoscontrols.com](https://www.pharoscontrols.com/solutions/showcase/heathrow-airport-terminal-3/) |
+| 希思罗 T5 | `LHR5` | 长跨斜撑、夹层步道与竖屏侧翼 | [yumpu.com](https://www.yumpu.com/en/document/view/10908414/terminal-5-london-heathrow-arup) |
+| 戴高乐 2F | `CDG2F` | 玻璃指廊、连续弧肋、两侧扇形座椅 | [elioth.com](https://elioth.com/en/paris-charles-de-gaulle-airport/) |
+| 戴高乐 2E L 区 | `CDG2E` | S3 卫星厅条栅顶、分区候机座席。按 L 区构图 | [parisaeroport.fr](https://www.parisaeroport.fr/docs/default-source/groupe-fichiers/finance/relations-investisseurs/r%C3%A9gulation/2011-2015/annexe-consultation-public-document-2011-2015-economic-regulation-agreement.pdf#page=6) |
+| 马德里 T4S | `MAD4S` | 波浪格栅、圆形天窗与分叉柱 | [rshp.com](https://rshp.com/projects/transport/terminal-4-barajas-airport/) |
+| 巴塞罗那 T1 | `BCN1` | 浅弧屋面、成对登机口、细圆柱与长窗带 | [archilovers.com](https://www.archilovers.com/projects/20770/terminal-1-at-barcelona-airport.html) |
+| 罗马 E 区 | `FCOE` | 带状天窗、横向灯栅和分流闸机 | [ioroma.info](https://ioroma.info/wp-content/uploads/2024/07/Quaderno_3s-2022_ITA_web-rev2.pdf#page=93) |
+
+## 复现与修改
+
+[登记表](../models/terminals.json) 中每项依次为出发机场、航站楼或指廊名、适用航显款式。香港使用原有的 [terminal.py](../terminal.py)，其余场景由 [concourses.py](../concourses.py) 生成屋面、幕墙与结构，由 [floorplans.py](../floorplans.py) 布置人流空间、设备、外景与三个相机。单把座椅、闸机、航空器、材质等可复用。建筑、立面与客流布局按场景分别配置。
+
+网页按需加载已渲染的静帧。原始模型修改需要 Blender 和 [单独下载的飞机模型](../models/README.md)。在项目根目录运行以下命令可以重建北京首都 T3，并把首个机位的可编辑场景保存到本地。其余两台相机的位置和焦距见布局函数的返回值。
+
+```sh
+python3 models/fetch.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- PEK3 1920 assets/concourses models/PEK3.blend
+python3 pack.py GatesStudio.html
+python3 tests/check.py
+```
+
+相机保持水平，画幅以中心线裁切。新增场景使用 1920 × 1320 的母版，竖幅保留上下余量，横幅根据落地和吊装取不同的垂直范围。[支架绘制](../mounts.js) 在合成阶段执行，原生裸屏可单独导出。提交时请包括建模脚本、登记项、三个 WebP 机位和相关资料链接。参考照片、原始航空器文件和本地工作文件留在仓库之外。
