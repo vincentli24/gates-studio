@@ -62,6 +62,12 @@
 - [深度生成](../depth.py) 使用同一套 Blender 网格、镜头和移轴参数从每个像素发射一条射线，记录首个表面的相机轴向深度 Z，单位为米。灰度值为 255 × min(1, 1.5 / Z)。PNG 的 camera 文本块保存地平线和地面投影系数。香港的吊装与落地镜头使用不同移轴，各有三张图，其余 45 组各三张，共 141 张。
 - [浏览器合成](../depth.js) 对地面支架按画幅反算焦平面，吊装屏按显示大小估计焦距对应的物距。每个像素的虚化半径随光圈强度及 |1 − 对焦距离 / Z| 变化。多级滤波近似离焦，屏幕和支架独立绘制。单层深度无法重建被遮挡的物体和镜面倒影中的距离。
 
+## 模型辅助线
+
+在「画幅与背景」中调整「模型辅助线」。默认强度为 60%，调到 0% 可关闭。首页跟随已应用的设置。纯色背景和原生裸屏没有辅助线。
+
+[线框渲染脚本](../wireframe.py) 在 Blender 中沿可见三角面生成网格，随距离增加和构件变细降低亮度。141 个机场机位和香港首页的独立竖版机位各有一张配套的 WebP。浏览器在景深计算前合成建筑和线框，最后绘制支架与航显。更改几何或相机时需同步更新对应的线框和深度图。
+
 ## 复现与修改
 
 [登记表](../models/terminals.json) 中每项依次为出发机场、航站楼或指廊名、适用航显款式。香港使用原有的 [terminal.py](../terminal.py)，多数场景由 [concourses.py](../concourses.py) 生成屋面、幕墙与结构，由 [floorplans.py](../floorplans.py) 布置人流空间、设备、外景与三个相机。天府的四组场景由 [tianfu.py](../tianfu.py) 和 [tianfu_piers.py](../tianfu_piers.py) 单独生成。天府各处导向牌仅保留未贴图的牌体、边框与支撑件。大兴、白云、萧山、法兰克福、迪拜和吉隆坡各自的屋面、候机区与相机定义见 [gate_rooms.py](../gate_rooms.py)。将下方命令中的 PEK3 改为 SZX3、TFU、TFU114、TFU127 或 TFU216 即可重建对应场景。单把座椅、闸机、航空器、材质等可复用。建筑、立面与客流布局按场景分别配置。
@@ -73,7 +79,10 @@ python3 models/fetch.py
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- HGH4 800 assets --bridge
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- PEK3 1920 assets/concourses models/PEK3.blend
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- PEK3 960 assets/depth --depth
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- PEK3 1600 assets/lines --lines
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P terminal.py -- 960 floor-hall assets/depth/floor-hall.png --depth
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P terminal.py -- 2048 floor-hall assets/lines/floor-hall.webp --lines
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P terminal.py -- 1080 hero assets/lines/hero.webp --lines
 python3 pack.py GatesStudio.html
 python3 tests/check.py
 ```

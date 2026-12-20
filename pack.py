@@ -58,8 +58,10 @@ for model in terminals:
         assets['terminal-'+key]=uri(Path('assets/concourses',key+'.webp').read_bytes(),'webp')
 cameras={}
 for key in list(assets):
-    if key.startswith('terminal-') and key!='terminal-hero':
+    if key.startswith('terminal-'):
         name=key.removeprefix('terminal-')
+        assets['wire-'+name]=uri(Path('assets/lines',name+'.webp').read_bytes(),'webp')
+        if name=='hero':continue
         raw=Path('assets/depth',name+'.png').read_bytes()
         # Each camera's level horizon and floor projection travel with its PNG.
         calibration=re.search(rb'tEXtcamera\x00(\[[0-9., ]+\])',raw)
@@ -115,6 +117,7 @@ source=source.replace('</script','<\\/script')
 credits=read('assets/OFL.txt')+'\n'+read('assets/SOARING-LICENSE.txt')+'\n'+read('models/README.md')
 def build(media,font_url):
  style=Path('style.css').read_text().replace('/*HALL*/',media['terminal-hall']).replace('/*PORTRAIT*/',media['terminal-hero']).replace('data:font/woff2;base64,/*PEK_FONT*/',font_url)
+ style=style.replace('/*HALL_LINES*/',media['wire-hall']).replace('/*PORTRAIT_LINES*/',media['wire-hero'])
  return Path('index.html').read_text().replace('<!--WORDMARK-->',Path('assets/gates-studio.svg').read_text()).replace('<!--COMPACT-->',Path('assets/gates-studio-compact.svg').read_text()).replace('/*STYLES*/',style).replace('<!--CREDITS-->','<!--\n'+credits+'\n-->').replace('/*SOURCE*/','const media='+json.dumps(media)+';\n'+source)
 
 dist=Path('dist')

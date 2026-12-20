@@ -30,6 +30,18 @@ plates={k+'-'+v for k in terminals if k!='HKG1' for v in ('hall','gallery','apro
 assert {p.stem for p in Path('assets/concourses').glob('*.webp')}==plates
 assert len({web['terminal-'+p] for p in plates})==len(plates)
 depths=plates|{prefix+v for prefix in ('','floor-') for v in ('hall','gallery','apron')}
+lines=depths|{'hero'}
+assert {p.stem for p in Path('assets/lines').glob('*.webp')}==lines
+assert {key[5:] for key in web if key.startswith('wire-')}==lines
+for name in lines:
+    raw=Path('dist',web['wire-'+name]).read_bytes()
+    assert raw==Path('assets/lines',name+'.webp').read_bytes()
+    assert raw[8:12]==b'WEBP' and raw[12:16] in (b'VP8X',b'VP8 '),name
+    if raw[12:16]==b'VP8X':
+        w,h=(1+int.from_bytes(raw[i:i+3],'little') for i in (24,27))
+    else:
+        w,h=struct.unpack('<HH',raw[26:30])
+    assert (w,h)==((1600,1100) if name in plates else (1080,2160) if name=='hero' else (2048,1152)),name
 assert {p.stem for p in Path('assets/depth').glob('*.png')}==depths
 assert {key[6:] for key in web if key.startswith('depth-')}==depths
 for name in depths:

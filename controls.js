@@ -28,10 +28,12 @@ function syncFrame(){
  $('sceneView').value=working.view||'hall';
  $('sceneSolid').value=working.solid||'#16181c';
  $('sceneSolid').hidden=working.view!=='solid';
- $('sceneLight').parentElement.hidden=$('sceneBlur').parentElement.hidden=working.view==='solid';
- $('sceneBlur').value=working.blur||0;
- $('blurValue').textContent=working.blur?working.blur+'%':(locale==='en'?'Off':t('关闭'));
- $('sceneBlur').setAttribute('aria-valuetext',$('blurValue').textContent);
+ $('sceneLight').parentElement.hidden=$('sceneBlur').parentElement.hidden=$('wireField').hidden=working.view==='solid';
+ for(const [control,out,amount] of [['sceneBlur','blurValue',working.blur],['sceneWire','wireValue',working.wire]]){
+  $(control).value=amount||0;
+  $(out).textContent=amount?amount+'%':(locale==='en'?'Off':t('关闭'));
+  $(control).setAttribute('aria-valuetext',$(out).textContent)
+ }
  $('sceneLight').value=working.brightness;
  $('lightValue').textContent=working.brightness+'%';
  $('resetScene').hidden=$('sceneControls').hidden;
@@ -87,6 +89,7 @@ $('mount').onchange=()=>{working.mount=$('mount').value;syncFrame()};
 $('sceneView').onchange=()=>{working.view=$('sceneView').value;syncFrame()};
 $('sceneSolid').oninput=()=>{working.solid=$('sceneSolid').value;syncFrame()};
 $('sceneBlur').oninput=()=>{working.blur=+$('sceneBlur').value;syncFrame()};
+$('sceneWire').oninput=()=>{working.wire=+$('sceneWire').value;syncFrame()};
 $('sceneLight').oninput=()=>{working.brightness=+$('sceneLight').value;syncFrame()};
 $('resetScene').onclick=()=>{Object.assign(working,frameDefaults());syncFrame()};
 $('coverage').oninput=()=>{working.coverage=Number($('coverage').value);syncFrame()};

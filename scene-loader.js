@@ -10,6 +10,7 @@ function rememberTerminal(key){
   const oldest=recentTerminals.values().next().value;
   recentTerminals.delete(oldest);
   delete images[oldest];
+  delete images[wireKey(oldest)];
   delete images[depthKey(oldest)]
  }
 }
@@ -19,6 +20,7 @@ function fetchSceneAsset(key){
   const task=loadImage(media[key]).catch(()=>loadImage(media[key])).catch(()=>{throw new Error(key)}).then(img=>{
    images[key]=img;
    if(key.startsWith('terminal-'))rememberTerminal(key);
+   if(key.startsWith('wire-'))rememberTerminal('terminal-'+key.slice(5));
    if(key.startsWith('depth-'))rememberTerminal('terminal-'+key.slice(6))
   }).finally(()=>loadingAssets.delete(key));
   loadingAssets.set(key,task)
@@ -27,21 +29,26 @@ function fetchSceneAsset(key){
 }
 // Share pending loads with the canvas, but never block PNG export on decoration.
 let heroTarget;
-async function syncHero(key){
+async function syncHero(key,wire){
+ const hero=$('hero');
+ hero.style.setProperty('--wire-opacity',wire/100);
  if(key===heroTarget)return;
  heroTarget=key;
- const hero=$('hero');
  if(key!=='terminal-hall'&&!images[key]){
   try{await fetchSceneAsset(key)}
   catch{
-   if(heroTarget===key){heroTarget=null;hero.style.removeProperty('--scene');delete hero.dataset.scene}
+   if(heroTarget===key){heroTarget=null;hero.style.removeProperty('--scene');hero.style.removeProperty('--wire');delete hero.dataset.scene}
    return
   }
  }
  if(key!==heroTarget)return;
  // Hong Kong's dedicated portrait is framed for narrow screens.
- if(key==='terminal-hall')hero.style.removeProperty('--scene');
- else hero.style.setProperty('--scene','url("'+media[key]+'")');
+ if(key==='terminal-hall'){
+  hero.style.removeProperty('--scene');hero.style.removeProperty('--wire')
+ }else{
+  hero.style.setProperty('--scene','url("'+media[key]+'")');
+  hero.style.setProperty('--wire','url("'+media[wireKey(key)]+'")')
+ }
  hero.dataset.scene=key
 }
 function ensureScene(style,shot,w,h){
@@ -101,6 +108,7 @@ function ensureScene(style,shot,w,h){
   if(shot.view!=='solid'&&hasScene(style,shot)){
    const scene=loungeAsset(shot,style);
    keys.add(scene);
+   if(shot.wire)keys.add(wireKey(scene));
    if(shot.blur>0)keys.add(depthKey(scene))
   }
  }else if(media[bg])keys.add(bg);

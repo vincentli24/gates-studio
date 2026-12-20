@@ -11,7 +11,7 @@ function frameDefaults(style=$('variant').value){
   ({BKK:style==='sat1'?86:78,LHR:style==='lhr2'?86:73,SIN:style==='sin3'||style==='sin4'?71:81,
     PKX:69,CAN:86,HGH:82,DXB:70,FRA:71,KUL:74,MAD:72,CDG:77,PEK:style==='t2'?72:80,PVG:$('pvgView').value==='pair'?70:82,TFU:view==='hall'?62:73,LAX:69,TPE:70,PHX:77,DEN:85,DEL:73,DOH:79,
     SZX:shenzhenStand(style)?83:74,YNJ:72,ICN:86,JFK:78,NRT:85,BCN:83,FCO:82})[theme]||90;
- return {model:'auto',coverage,posX:null,posY:null,brightness:63,blur:0,view,solid:'#16181c',mount:'auto'}
+ return {model:'auto',coverage,posX:null,posY:null,brightness:63,wire:60,blur:0,view,solid:'#16181c',mount:'auto'}
 }
 function frameFor(style){
  return shots.get(shotId(style))||{pick:'native',ratio:[4,5],...frameDefaults(style)}
@@ -253,9 +253,10 @@ function lounge(w,h,shot,base){
  const draw=source=>ctx.drawImage(source,0,offset*source.height,source.width,span*source.height,
   (w-side)/2,top,side,height);
  draw(img);
+ drawWire(ctx,draw,key,shot.wire);
  if(shot.blur>0){
   const foot=floor?offset+span*((base??h*.94)-top)/height:null;
-  draw(depthOverlay(key,shot.blur,focusDistance(key,foot,shot)))
+  draw(depthOverlay(key,shot.blur,focusDistance(key,foot,shot),shot.wire))
  }
  const shade=ctx.createRadialGradient(w*.42,h*.51,Math.min(w,h)*.10,w*.5,h*.5,Math.hypot(w,h)*.55);
  shade.addColorStop(0,'#05102304');shade.addColorStop(.68,'#050c171e');shade.addColorStop(1,'#0306126b');

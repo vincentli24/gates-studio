@@ -355,12 +355,24 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.selectOption('#sceneView','solid');
   assert(await page.isHidden('#sceneModel'));
   assert(await page.isHidden('#sceneBlur'));
+  assert(await page.isHidden('#sceneWire'));
   await page.selectOption('#sceneView','hall');
-  await page.waitForFunction(()=>!!images['terminal-PEK2-hall']&&!$('export').disabled);
+  await page.waitForFunction(()=>!!images['wire-PEK2-hall']&&!$('export').disabled&&!sampleRequest);
+  assert.equal(await page.inputValue('#sceneWire'),'60');
+  const meshProof=()=>page.evaluate(()=>$('frameSample').toDataURL());
+  const withMesh=await meshProof();
+  await page.fill('#sceneWire','0');
+  await page.waitForFunction(()=>!sampleRequest);
+  assert(withMesh!==await meshProof(),'Line opacity must affect the background');
   assert.equal(await page.inputValue('#sceneBlur'),'0');
   assert(await page.evaluate(()=>!images['depth-PEK2-hall']));
   await page.fill('#sceneBlur','55');
   await page.waitForFunction(()=>lensCache?.amount===55&&!$('export').disabled);
+  const plainBlur=await meshProof();
+  await page.fill('#sceneWire','90');
+  await page.waitForFunction(()=>lensCache?.wire===90&&!sampleRequest);
+  assert(plainBlur!==await meshProof(),'The depth stack must reflect the mesh setting');
+  assert.equal(await page.getAttribute('#sceneWire','aria-valuetext'),'90%');
   assert.equal(await page.getAttribute('#sceneBlur','aria-valuetext'),'55%');
   assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-HND2-hall');
   // Move relative to the proof, including when it is letterboxed. The
@@ -397,6 +409,8 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.click('#frameApply');
   await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled&&board.width===2304);
   assert.equal(await page.evaluate(()=>frameFor('hnd72').blur),55);
+  assert.equal(await page.evaluate(()=>frameFor('hnd72').wire),90);
+  assert.equal(await page.evaluate(()=>getComputedStyle($('hero'),'::after').opacity),'0.9');
   assert.equal(await page.evaluate(()=>frameFor('hnd72').posX),2/3);
   await page.click('#undo');
   await page.waitForFunction(()=>frameFor('hnd72').pick==='native'&&!$('export').disabled);
@@ -410,9 +424,11 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   assert.equal(await page.evaluate(()=>sampleBounds.x),.5);
   assert.equal(await page.inputValue('#sceneModel'),'auto');
   assert.equal(await page.inputValue('#sceneBlur'),'0');
+  assert.equal(await page.inputValue('#sceneWire'),'60');
   await page.click('#frameCancel');
   await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled);
   assert.equal(await page.evaluate(()=>loungeAsset(frameFor('hnd72'))),'terminal-PEK2-hall');
+  assert.equal(await page.evaluate(()=>frameFor('hnd72').wire),90);
   assert.equal(await page.evaluate(()=>frameFor('hnd72').posX),2/3);
   assert.equal(await page.evaluate(()=>frameFor('hnd72').blur),55);
   assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-PEK2-hall');

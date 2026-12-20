@@ -12,15 +12,22 @@ body,h1,h2,p{margin:0}
  position:relative;isolation:isolate;display:grid;align-items:center;
  min-height:calc(var(--cover) - var(--head))
 }
-.hero:before{
+.hero:before,.hero:after{
  content:"";position:absolute;inset:calc(-1 * var(--head)) 0 0;pointer-events:none;z-index:-1;
- background:linear-gradient(180deg,#07090dc2,#080a0d55 48%,#08090cb8),var(--scene,var(--hall)) center 60%/cover;
- transition:background-image .35s var(--ease)
 }
-.hero[data-scene]:not([data-scene="terminal-hall"]):before{background-position:center,center 48%}
+.hero:before{
+ background:linear-gradient(180deg,#07090dc2,#080a0d55 48%,#08090cb8),var(--scene,var(--hall)) center var(--camera-y,60%)/cover
+}
+.hero:after{
+ background:var(--wire,var(--hall-lines)) center var(--camera-y,60%)/cover;
+ mix-blend-mode:screen;opacity:var(--wire-opacity,.6);
+ mask-image:linear-gradient(#0005,#000c 48%,#0005)
+}
+.hero{--hall-lines:url("/*HALL_LINES*/")}
+.hero[data-scene]:not([data-scene="terminal-hall"]){--camera-y:48%}
 /* Preserve the rows of roof apertures in a shallow desktop masthead. */
-.hero[data-scene^="terminal-PVG1-"]:not(.poster):before{background-position:center,center 27%}
-.hero[data-scene="terminal-PEK2-hall"]:not(.poster):before{background-position:center,center 21%}
+.hero[data-scene^="terminal-PVG1-"]:not(.poster){--camera-y:27%}
+.hero[data-scene="terminal-PEK2-hall"]:not(.poster){--camera-y:21%}
 #enterStudio{display:none}
 #workspace{background:var(--base);outline:none}
 .workhead{text-shadow:0 1px 5px #000b}
@@ -327,12 +334,14 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
   min-height:calc(100svh - var(--top));grid-template-rows:auto 1fr auto;
   padding-bottom:max(28px,5svh,env(safe-area-inset-bottom))
  }
+ .hero:before,.hero:after{top:calc(-1 * var(--top))}
  .hero:before{
-  top:calc(-1 * var(--top));
-  background:linear-gradient(#08090c9c,#0b0c1120 30%,#0c0d0f06 49%,#090b0f73 74%,#090b0fdf),var(--scene,url("/*PORTRAIT*/")) center/cover
+  background:linear-gradient(#08090c9c,#0b0c1120 30%,#0c0d0f06 49%,#090b0f73 74%,#090b0fdf),var(--scene,url("/*PORTRAIT*/")) center var(--camera-y,50%)/cover
  }
+ .hero:after{background:var(--wire,url("/*PORTRAIT_LINES*/")) center var(--camera-y,50%)/cover}
  @media(min-aspect-ratio:4/5){
   .hero:before{background-image:linear-gradient(#07090db5,#0b0c1147 48%,#090b0fd6),var(--scene,var(--hall))}
+  .hero:after{background-image:var(--wire,var(--hall-lines))}
  }
  #enterStudio{
   display:flex;justify-self:center;padding:0 23px;gap:16px;min-height:48px;
@@ -414,7 +423,7 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #sceneSolid::-webkit-color-swatch{border:1px solid #ffffff35;border-radius:5px}
 #sceneModel,#mount{margin:0;min-width:0;text-overflow:ellipsis;height:39px;font-size:14px}
 #pvgLaterField small,#szxLaterField small{font-size:12px;line-height:1.5;color:#999ca5}
-#coverageField{grid-column:1/-1}
+#coverageField,#wireField{grid-column:1/-1}
 .frameLabel output{font:13px ui-monospace,monospace}
 .frameLabel input{height:23px;margin:0;accent-color:#eee}
 .sceneNote{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9fa1aa;min-height:32px;margin-top:6px}

@@ -568,7 +568,7 @@ function render(candidate){
  if(!ready)return;
  const shot=sample?candidate:frameFor(style),[w,h]=live?outputSize(style,shot):formats[val('ratio')],cn=lang!=='en',en=lang!=='cn';
  if(!sample){
- syncHero(heroAsset(style,shot));
+ syncHero(heroAsset(style,shot),shot.wire);
  article.dataset.tall=h>=w?'yes':'no';
  article.style.setProperty('--aspect',w/h);
  $('openRatio').hidden=!live;

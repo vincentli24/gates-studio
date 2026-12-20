@@ -193,6 +193,10 @@ if '--bridge' in args[3:]:
 os.makedirs(folder,exist_ok=True)
 camera.shift_y=.0575*9/11
 depth_only = '--depth' in args[3:]
+lines_only = '--lines' in args[3:]
+if lines_only:
+    import wireframe
+    wireframe.prepare(scene)
 if depth_only:
     import depth
     tree = depth.geometry(groups)
@@ -214,6 +218,9 @@ for key,(x,y,h,yaw,lens) in zip(('hall','gallery','apron'),views):
         camera.shift_y={'hall':.178,'gallery':.183,'apron':.185}[key]
     elif study is not None:
         camera.shift_y=study.shifts[('hall','gallery','apron').index(key)]
+    if lines_only:
+        wireframe.write(scene,os.path.join(folder,model+'-'+key+'.webp'))
+        continue
     if depth_only:
         depth.write(scene, tree, os.path.join(folder, model+'-'+key+'.png'))
         continue

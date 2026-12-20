@@ -12,6 +12,8 @@ Create a gate display for a trip, edit the flight details and save a PNG. The ed
 
 Open **Frame and background** and choose **Add airport scene** or a custom aspect ratio. Pick a terminal and camera from [46 architectural studies at 30 airports](docs/airport-models.md). Airport templates select a matching scene by default. The interiors are stylized and individual gates may vary. The home page follows the applied terminal and camera. For standalone screens and solid backgrounds it shows the departure concourse. See [gate photo notes](docs/airport-marks.md) for airport logo placement.
 
+**Wireframe** shows the edges of the terminal mesh at 60% strength by default. Set it to 0% for a plain clay render. Apply the setting to update both the header and the exported image.
+
 Use **Depth of field** in an airport scene to soften the terminal with distance while keeping the display sharp. It starts off. Try 40% for a subtle effect.
 
 Drag the preview to position the display on a terminal or solid background. The display snaps to the center and thirds on each axis. Toggle **Snap** for free movement or choose **Center** to recenter it. Reduce **Display size** for more room. With the preview focused, use the arrow keys to move one output pixel at a time or hold Shift for ten. Choose **Apply** to keep the layout. Guides stay out of the PNG.

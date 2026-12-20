@@ -414,7 +414,11 @@ if portrait:
     camera.lens=12
     camera.shift_y=-.038
 cam.rotation_euler=(pi/2,0,yaw)
-if args[3:]==['--depth']:
+if args[3:]==['--lines']:
+    import wireframe
+    wireframe.prepare(scene)
+    wireframe.write(scene,args[2])
+elif args[3:]==['--depth']:
     import depth
     depth.write(scene,depth.geometry(groups),args[2])
 else:

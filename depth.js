@@ -2,6 +2,14 @@
 // the optical axis, not the distance to a sphere around the camera.
 const cameras=/*CAMERAS*/;
 const depthKey=key=>'depth-'+key.slice('terminal-'.length);
+const wireKey=key=>'wire-'+key.slice('terminal-'.length);
+// Composite before defocus so the same lens and crop affect both layers.
+function drawWire(pen,draw,key,wire){
+ if(!wire)return;
+ pen.save();pen.globalCompositeOperation='screen';pen.globalAlpha=wire/100;
+ draw(images[wireKey(key)]);
+ pen.restore()
+}
 function focusDistance(key,foot,shot){
  const [horizon,k]=cameras[key];
  // A suspended sign has no floor intersection. Estimate its distance from
@@ -31,7 +39,7 @@ function defocusPass(src,dst,w,h,step,vertical){
 }
 // Only one active camera needs a stack. Moving the slider reuses its levels.
 let lensCache;
-function depthStack(photo,depth){
+function depthStack(key,photo,depth,wire){
  const {width:w,height:h}=depth;
  const canvas=document.createElement('canvas');
  canvas.width=w;canvas.height=h;
@@ -40,13 +48,14 @@ function depthStack(photo,depth){
  c.drawImage(depth,0,0);
  const frame=c.getImageData(0,0,w,h);
  c.drawImage(photo,0,0,w,h);
+ drawWire(c,img=>c.drawImage(img,0,0,w,h),key,wire);
  const pixels=c.getImageData(0,0,w,h).data;
  for(let i=0;i<pixels.length;i+=4)pixels[i+3]=frame.data[i];
- return {canvas,c,photo,frame,levels:[pixels]}
+ return {canvas,c,photo,wire,frame,levels:[pixels]}
 }
-function depthOverlay(key,amount,focus){
+function depthOverlay(key,amount,focus,wire=0){
  const img=images[key];
- if(lensCache?.photo!==img)lensCache=depthStack(img,images[depthKey(key)]);
+ if(lensCache?.photo!==img||lensCache.wire!==wire)lensCache=depthStack(key,img,images[depthKey(key)],wire);
  const {canvas,c,frame,levels}=lensCache;
  focus=Math.round(focus*100)/100;
  if(lensCache.amount===amount&&lensCache.focus===focus)return canvas;
