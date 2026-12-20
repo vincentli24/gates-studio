@@ -9,7 +9,7 @@ from __main__ import (box, member, column, face, mesh, finish, steel, spar, ston
 # along the axis. The second value describes the passenger route through it.
 PIERS = {
     'HKG1': (92, (-1.34, 1.34)), 'PEK3': (84, (-4.1, 4.1)),
-    'PVG1': (84, (-5.9,)), 'BKK': (84, ()),
+    'BKK': (84, ()),
     'BKKS1': (84, (-1.6, 1.6)), 'CDG2E': (84, (-2.4,)),
     'MAD4S': (84, (0,)), 'BCN1': (84, (-4.5, 4.5)),
     'LHR2': (84, (1.55, 3.25)), 'LHR5': (84, ()),
@@ -90,7 +90,12 @@ def glazing(code):
 
 
 def build(code, groups, terrain):
-    end = through(code, groups) if code in PIERS else glazing(code)
+    if code=='PVG1':
+        # Both directions are modelled with the T1 cable net and gate bays.
+        end=162
+        box(finish('Far pier',.052),0,-97,7.5,65,.15,22)
+    else:
+        end = through(code, groups) if code in PIERS else glazing(code)
     # Separate runway, opposing buildings and skyline behind the open bays.
     rng = Random(code)
     haze = finish('Distant sky', .129)

@@ -122,26 +122,8 @@ def build(code):
             for sign in SIDES:member(al,(13.51,y,3.18+sign*3.03),(13.51,y+10,3.18-sign*3.03),.153,.17)
         piers(z,'round',13.21,12,.31)
     elif code=='PVG1':
-        # The hanging white compression members stop short of the floor.
-        def z(x,y):return 8.34-.012*x*x
-        canopy(z,24,42,lambda i,j:facet if i%2 else coffer)
-        for i in range(-56,57):rail(z,.25*i,.038,steel,.02)
-        for y in range(-8,70,4):
-            for i in range(-4,5):
-                x=i*2.92
-                h=z(x,y)
-                box(joint,x,y,h-.08,.76,.66,.098)
-                box(diffuser,x,y,h-.14,.52,.46,.025)
-                length=1.12+1.14*cos(x*.145)**2
-                column(spar,x,y,h-length,length-.11,.094,16)
-                column(al,x,y,h-length-.06,.09,.115,12)
-                if i<4:member(steel,(x,y,h-length),(x+2.92,y,z(x+2.92,y)-1.12-1.14*cos((x+2.92)*.145)**2),.081,.085)
-        facade(z,1.5,.32,'fin',5)
-        piers(z,'round',12.9,12,.44)
-        for s in SIDES:
-            for y in range(0,70,12):
-                member(steel,(s*12.9,y,3.95),(s*9,y+4,5.5),.21,.2)
-                member(steel,(s*12.9,y,3.95),(s*9,y-4,5.5),.21,.2)
+        import pudong
+        return pudong.envelope()
     elif code=='YNJ':
         # Gate 7. Joint lines run across the holdroom, alongside the light boxes.
         def z(x,y):return 3.68

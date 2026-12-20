@@ -9,7 +9,7 @@
 | 香港 T1 | `HKG1` | 三角顶板、采光带、步道和整柱 | [登机口 33](https://www.flyertalk.com/forum/united-airlines-mileageplus/2204796-ua-inaugural-26-october-2025-lax-hkg-bkk-2.html) |
 | 北京首都 T3 | `PEK3` | 翼形条顶、三角采光口、交叉撑和 E 区窗前空地 | [archdaily.com](https://www.archdaily.com/1339/beijing-airport-foster-partners) |
 | 北京首都 T2 | `PEK2` | 低顶和拱顶参考不同登机区，连接关系为推演 | [08 口](https://www.sohu.com/a/882184223_115865) · [18 口](https://i.carnoc.com/detail/603659) · [bcia.com.cn](https://www.bcia.com.cn/kgxwxqy/10274/10274_dda41ae1dd2f41069c37dab7bc7fa46b.html) |
-| 上海浦东 T1 | `PVG1` | 斜幕墙、吊杆阵列、柜台门柱与廊桥的相对位置 | [18 口](https://news.carnoc.com/list/639/639472.html) · [archdaily.com](https://www.archdaily.com/403804/shanghai-pudong-international-airport-paul-andreu) |
+| 上海浦东 T1 | `PVG1` | [登机廊模型](../pudong.py)按 R4 剖面区分高窗侧的弧形吊顶和下垂的黑色钢索。对照 17、18 号口和 208–211 方向来图，从两端沿廊拍摄，第三个机位朝机坪 | [一期钢结构图 4](https://ptmc.tongji.edu.cn/yyljs/article/pdf/200403006#page=3) · [吊顶方孔](https://news.sina.cn/2020-04-18/detail-iircuyvh8479353.d.html) · [16 号口](https://www.jakartapotato.com/2024/01/10/review-china-eastern-business-class-a330-pvg-hnd/) · [18 号口](https://news.carnoc.com/list/639/639472.html) |
 | 北京大兴 · A01 | `PKXA` | 采光井向两侧展开，候机区顶面压低，沿窗柱列逐渐收窄 | [首航登机口](https://finance.sina.com.cn/china/gncj/2019-09-25/doc-iicezzrq8360950.shtml) · [航站楼设计](https://www.zha.com/projects/architecture/beijing-daxing-international-airport) · [指廊照片](https://quirrow.wordpress.com/2025/05/26/beijing-daxing-pkx/) |
 | 广州白云 T2 · A165 | `CAN2` | 弧形夹层下方的格栅、双层顶棚和登机桥前的金属门框 | [2018 年双屏](https://commons.wikimedia.org/wiki/File:Guangzhou_Baiyun_International_Airport_Terminal_2_Boarding_Gate.jpg) · [国际出发区](https://commons.wikimedia.org/wiki/File:CAN_T2_international_departure_01.jpg) |
 | 杭州萧山 T4 · 467 | `HGH4` | 喇叭形柱顶接圆角三角天窗，候机区位于连廊下方。航显的廊桥画面使用单独渲染的固定机位 | [2024 年登机口](https://www.afpbb.com/articles/-/3528610) · [航站楼](https://hznews.hangzhou.com.cn/chengshi/content/2022-03/11/content_8195319.htm) · [机场导览](https://www.hzairport.cn/static/front/pdf/leave.pdf#page=2) |
@@ -54,7 +54,7 @@
 
 ## 主廊与景深
 
-[纵向远景](../sightlines.py) 将 21 组主廊原有的屋架、侧窗和柱列延伸到下一个区段。另 14 组沿端部屋面设置透空窗框。室外有单独的机坪、灯杆、建筑及天际线。远处的通道长度、连桥、塔台和山形为构图推演，不能用于判断真实航站楼的布局。
+[纵向远景](../sightlines.py) 将 20 组主廊原有的屋架、侧窗和柱列延伸到下一个区段。浦东 T1 单独向两个方向连续建模。另 14 组沿端部屋面设置透空窗框。室外有单独的机坪、灯杆、建筑及天际线。远处的通道长度、连桥、塔台和山形为构图推演，不能用于判断真实航站楼的布局。
 
 「景深虚化」默认关闭。加入机场场景后可从 35% 至 50% 开始调整。纯色背景不使用景深，首页保留完整的建筑细节。
 

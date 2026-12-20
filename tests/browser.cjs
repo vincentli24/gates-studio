@@ -228,7 +228,8 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     if(actual.join()!==expected.join())throw Error(code+' models '+actual+' vs '+expected)
    }
    for(const [key,id,mount,ground,model] of [['hk','pillar','auto',true,'HKG1'],['PEK','triple','auto',true,'PEK3'],
-    ['BKK','sat1','auto',true,'BKKS1'],['HND','hnd72','hanging',false,'HND2']]){
+    ['BKK','sat1','auto',true,'BKKS1'],['HND','hnd72','hanging',false,'HND2'],
+    ['PVG','local','auto',true,'PVG1']]){
     changeTheme(key,true);$('variant').value=id;configureFields(true);
     for(const view of ['hall','apron','gallery']){
      const shot={...frameDefaults(id),view,mount,pick:'1:1',ratio:[1,1],coverage:78};

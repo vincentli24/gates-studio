@@ -25,6 +25,9 @@ scene.cycles.samples=2 if width>=1600 else 1
 if width>=1600 and model in ('TFU127','TFU216'):
     # Resolve the fine mullions, floor reflections and ventilation blades.
     scene.cycles.samples=6
+if width>=1600 and model=='PVG1':
+    # Sub-pixel gaps between the soffit ribs and crossing cables.
+    scene.cycles.samples=12
 scene.cycles.max_bounces=1
 scene.render.use_persistent_data=True
 scene.render.image_settings.file_format='WEBP'
@@ -196,6 +199,11 @@ for key,(x,y,h,yaw,lens) in zip(('hall','gallery','apron'),views):
         sx,sy={'TFU127':(.067,.018),'TFU216':(-.176,-.089)}.get(model,(0,.092))
         camera.shift_x=sx if key=='hall' else 0
         camera.shift_y={'hall':sy,'gallery':.187,'apron':.195}[key]
+    elif model=='PVG1':
+        # The two long views look in opposite directions along the same
+        # pier. Shift away from the shops, keeping the face dead square.
+        camera.shift_x={'hall':.176,'gallery':-.103,'apron':0}[key]
+        camera.shift_y={'hall':.178,'gallery':.183,'apron':.185}[key]
     elif study is not None:
         camera.shift_y=study.shifts[('hall','gallery','apron').index(key)]
     if depth_only:

@@ -246,22 +246,8 @@ def mainland(code):
         for x in (2.54,2.65,-1.73):floor_lane(x,.088,steel)
         return [(-.87,33.46,1.61,0,22),(3.86,27.56,1.57,-90,27),(3.47,43.7,1.44,-90,23)],('plain',(34,31,.74))
     if code=='PVG1':
-        pavement(1.5)
-        # T1 black double-width gate monument; long planter at the sloped edge.
-        for y in (6,31,58):
-            jetway(y-3.55,2.92,3.48)
-            box(steel,11.07,y,1.14,.42,3.27,2.26)
-            desk(9.7,y,3.38)
-            for i in (-1,1):belt((9.11,y+i*1.91),(5.63,y+i*1.91))
-        for y in range(12,24):planter(12.2,y,.52,.77)
-        for y in (16,19,22,39,42,45,48):
-            bench(7.09,y,8,180)
-        for y in (8,22,36,50):shop(-8,y,7.6,9,3.48)
-        for x in (-1.8,1.8):floor_lane(x,.37,steel)
-        for y in (11,24,37,50):
-            column(wall,-2.65,y,0,3.1,.58,32)
-            column(spar,-2.65,y,3.09,.12,.6,32)
-        return [(.54,16,1.68,0,24),(4.68,30.6,1.63,-90,30),(8.55,18.8,1.51,-90,22)],('plain',(29,12,.31))
+        import pudong
+        return pudong.rooms()
     if code=='YNJ':
         pavement(.73,stone)
         wall_run(-2.65,8,48,3.67,facet)

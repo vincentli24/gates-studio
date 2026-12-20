@@ -18,6 +18,8 @@ body,h1,h2,p{margin:0}
  transition:background-image .35s var(--ease)
 }
 .hero[data-scene]:not([data-scene="terminal-hall"]):before{background-position:center,center 48%}
+/* Preserve the rows of roof apertures in a shallow desktop masthead. */
+.hero[data-scene^="terminal-PVG1-"]:not(.poster):before{background-position:center,center 27%}
 #enterStudio{display:none}
 #workspace{background:var(--base);outline:none}
 .workhead{text-shadow:0 1px 5px #000b}
