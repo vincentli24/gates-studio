@@ -22,6 +22,9 @@ scene.view_settings.view_transform='Standard'
 assert width%16==0
 scene.render.resolution_y=width*11//16
 scene.cycles.samples=2 if width>=1600 else 1
+if width>=1600 and model in ('TFU127','TFU216'):
+    # Resolve the fine mullions, floor reflections and ventilation blades.
+    scene.cycles.samples=6
 scene.cycles.max_bounces=1
 scene.render.use_persistent_data=True
 scene.render.image_settings.file_format='WEBP'
@@ -31,7 +34,7 @@ scene.world=world
 world.color=(.009,.012,.019)
 
 # Clay study with ambient occlusion, directional shading and reflective floor.
-def finish(name,level,reflection=0,edge=0):
+def finish(name,level,reflection=0,edge=0,roughness=.18):
     mat=bpy.data.materials.new(name)
     mat.use_nodes=True
     tree=mat.node_tree
@@ -66,7 +69,7 @@ def finish(name,level,reflection=0,edge=0):
     out=node('Emission',(.76,.86,1.0,1),value)
     if reflection:
         metal=node('BsdfAnisotropic')
-        metal.inputs['Roughness'].default_value=.18
+        metal.inputs['Roughness'].default_value=roughness
         metal.inputs['Color'].default_value=(reflection,reflection,reflection,1)
         out=node('AddShader',out.outputs[0],metal.outputs[0])
     node('OutputMaterial',out.outputs[0])
@@ -115,12 +118,21 @@ def triangle(a,b,c,mat,inset=.023):
 part='01  Envelope and ceiling'
 import concourses
 import floorplans
-concourses.build(model)
-part='02  Gate rooms and passenger routes'
-views,airfield=floorplans.build(model)
-part='02b  Concourse continuation'
-import sightlines
-sightlines.build(model,groups,airfield[0])
+if model.startswith('TFU'):
+    if model in ('TFU127','TFU216'):
+        import tianfu_piers as tianfu
+    else:
+        import tianfu
+    tianfu.envelope(model)
+    part='02  Gate rooms and passenger routes'
+    views,airfield=tianfu.rooms(model,groups)
+else:
+    concourses.build(model)
+    part='02  Gate rooms and passenger routes'
+    views,airfield=floorplans.build(model)
+    part='02b  Concourse continuation'
+    import sightlines
+    sightlines.build(model,groups,airfield[0])
 part='03  Apron'
 floorplans.exterior(*airfield)
 for (label,m),(verts,faces) in groups.items():
@@ -156,6 +168,12 @@ for key,(x,y,h,yaw,lens) in zip(('hall','gallery','apron'),views):
     cam.location=(x,y,h)
     cam.rotation_euler=(pi/2,0,math.radians(yaw))
     camera.lens=lens*9/11
+    # The TFU number box sits above eye level. Leave room beneath the
+    # centered face for doorways, readers or the aircraft on the apron.
+    if model.startswith('TFU'):
+        sx,sy={'TFU127':(.067,.018),'TFU216':(-.176,-.089)}.get(model,(0,.092))
+        camera.shift_x=sx if key=='hall' else 0
+        camera.shift_y={'hall':sy,'gallery':.187,'apron':.195}[key]
     if depth_only:
         depth.write(scene, tree, os.path.join(folder, model+'-'+key+'.png'))
         continue

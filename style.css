@@ -520,7 +520,7 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #viewRef:before{margin-right:12px}
  #attribution #basis{display:none}
  .hero:not(.poster) #currentName[data-terminal]:after{content:" · " attr(data-terminal)}
- html:lang(en) .hero:not(.poster) #attribution #basis{display:inline}
+ html:lang(en) .hero:not(.poster) #attribution #basis:not(.terminalLabel){display:inline}
  #viewRef{min-height:32px}
  .poster #tiles{display:none}
  @media(max-height:480px){

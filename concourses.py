@@ -142,17 +142,6 @@ def build(code):
             for y in range(0,70,12):
                 member(steel,(s*12.9,y,3.95),(s*9,y+4,5.5),.21,.2)
                 member(steel,(s*12.9,y,3.95),(s*9,y-4,5.5),.21,.2)
-    elif code=='TFU':
-        def z(x,y):return 8.7-.016*x*x+.45*cos(y*.34)*cos(x*.13)
-        canopy(z,28,42,lambda i,j:diffuser if 12<=i<16 else coffer)
-        for s in SIDES:
-            rail(z,s*2.11,.15,al)
-            rail(z,s*10.29,.065,strip)
-            for y in range(0,69,4):
-                for x in (4.5,8,12):
-                    column(diffuser,x*s,y,z(x*s,y)-.052,.08,.087,16)
-        facade(z,2.4,0,'fin',3)
-        piers(z,'fan',12.7,12,.39)
     elif code=='YNJ':
         # Gate 7. Joint lines run across the holdroom, alongside the light boxes.
         def z(x,y):return 3.68

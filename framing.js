@@ -6,11 +6,12 @@ function isTriptychStand(style){return style==='triple'&&$('tripleView').value==
 function hasFloorPost(style=$('variant').value){return theme==='PEK'&&style==='t3'||theme==='std'}
 function frameDefaults(style=$('variant').value){
  // Large square signs can hide the entire room, especially in portrait.
+ const view=preferredView(style);
  const coverage=style==='triple'?92:style==='t3'||style==='vertical'?78:
   ({BKK:style==='sat1'?86:78,LHR:style==='lhr2'?86:73,SIN:style==='sin3'||style==='sin4'?71:81,
-    MAD:72,CDG:77,PEK:80,PVG:82,LAX:69,TPE:70,PHX:77,DEN:85,DEL:73,DOH:79,
+    MAD:72,CDG:77,PEK:80,PVG:82,TFU:view==='hall'?62:73,LAX:69,TPE:70,PHX:77,DEN:85,DEL:73,DOH:79,
     YNJ:72,ICN:86,JFK:78,NRT:85,BCN:83,FCO:82})[theme]||90;
- return {model:'auto',coverage,posX:null,posY:null,brightness:63,blur:0,view:preferredView(style),solid:'#16181c',mount:'auto'}
+ return {model:'auto',coverage,posX:null,posY:null,brightness:63,blur:0,view,solid:'#16181c',mount:'auto'}
 }
 function frameFor(style){
  return shots.get(shotId(style))||{pick:'native',ratio:[4,5],...frameDefaults(style)}
@@ -170,6 +171,14 @@ function floorScene(shot,style=$('variant').value){
 const terminalModels=/*TERMINAL_MODELS*/;
 function matchedModel(style=$('variant').value){
  const home=theme==='std'?$('origin').value.trim().toUpperCase():theme==='hk'?'HKG':theme;
+ // The same face is used across Tianfu. The gate picks the departure
+ // concourse for both the airport template and the universal display.
+ if(home==='TFU'){
+  const gate=Number($('gate').value.trim().match(/^(\d{2,3})[A-Z]?$/i)?.[1]);
+  if(gate>=101&&gate<=118)return 'TFU114';
+  if(gate>=119&&gate<=145)return 'TFU127';
+  if(gate>=201&&gate<=252)return 'TFU216'
+ }
  return Object.keys(terminalModels).find(id=>{
   const [code,,styles]=terminalModels[id];
   return code===home&&(theme==='std'||styles.includes(style))
@@ -180,8 +189,9 @@ function autoModel(style=$('variant').value){
 }
 function preferredView(style){
  if(theme==='PEK')return style==='t2'?'gallery':'apron';
+ if(theme==='TFU'&&['TFU127','TFU216'].includes(matchedModel(style)))return 'hall';
  if(style==='icn2')return 'hall';
- if(['HND','FCO','TPE','ICN','JFK','PHX','YNJ'].includes(theme))return 'gallery';
+ if(['HND','FCO','TPE','ICN','JFK','PHX','YNJ','TFU'].includes(theme))return 'gallery';
  if(theme==='DEN')return 'apron';
  return 'hall'
 }
@@ -233,7 +243,9 @@ function lounge(w,h,shot,base){
  const crop=Math.min(img.height,img.width/Math.min(16/9,w/h));
  const side=Math.max(w,h*img.width/crop),height=side*crop/img.width;
  const top=(h-height)*(floor?.743:.32);
- const span=crop/img.height,offset=floor?1-span:0;
+ // A high view from the T2 mezzanine needs the seats in the foreground.
+ const down=floor?1:key==='terminal-TFU216-hall'?0.86:0;
+ const span=crop/img.height,offset=(1-span)*down;
  const draw=source=>ctx.drawImage(source,0,offset*source.height,source.width,span*source.height,
   (w-side)/2,top,side,height);
  draw(img);

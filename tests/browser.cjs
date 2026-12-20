@@ -246,6 +246,29 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     shots.delete(shotId(id))
    }
   });
+  // Match the TFU face by departure gate across T1 and T2.
+  await page.evaluate(()=>{
+   changeTheme('TFU',true);
+   const s=$('variant').value,shot={...frameDefaults(s),pick:'4:5',ratio:[4,5]};
+   if(shot.view!=='gallery'||$('gate').value!=='38')throw Error('TFU initial frame');
+   for(const [gate,model] of [['38','TFU'],['101','TFU114'],['114','TFU114'],['118A','TFU114'],['119','TFU127'],['127','TFU127'],['145b','TFU127'],
+                             ['201','TFU216'],['216','TFU216'],['252','TFU216'],['253','TFU'],['','TFU']]){
+    $('gate').value=gate;
+    if(autoModel()!==model||heroAsset(s,{pick:'native'})!=='terminal-'+model+'-hall')throw Error('TFU gate '+gate);
+    if(['TFU127','TFU216'].includes(model)&&frameDefaults(s).view!=='hall')throw Error('TFU pier framing '+gate);
+    for(const view of ['hall','gallery','apron']){
+     const key='terminal-'+model+'-'+view;
+     if(loungeAsset({...shot,view})!==key||!media[key]||!media[depthKey(key)])throw Error('TFU camera '+key)
+    }
+   }
+   if(loungeAsset({...shot,model:'TFU114'})!=='terminal-TFU114-gallery')throw Error('TFU manual selection');
+   changeTheme('std',true);
+   $('origin').value='tfu';$('gate').value='216';
+   if(autoModel()!=='TFU216')throw Error('TFU universal departure');
+   $('origin').value='HKG';$('airport').value='TFU';
+   if(autoModel()!=='HKG1')throw Error('TFU must not match destination');
+   changeTheme('TFU',true);render()
+  });
   // A synthetic resolution chart with equal texture on three planes. Moving
   // the focus should reverse which of the two far planes retains detail.
   assert(await page.evaluate(()=>{

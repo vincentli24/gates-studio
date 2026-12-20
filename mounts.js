@@ -106,10 +106,15 @@ function airportFitting(style,x,y,sw,sh,w,h,t,shot){
  const post=(at,width,top,bottom)=>rect(edge(at-width/2,width,metal),at-width/2,top,width,bottom-top);
  if(theme==='TFU'&&$('tfuView').value==='gate'){
   // Single mast behind the black number box, with the screen cantilevered to the left.
-  const at=x+sw*.887;
-  post(at,sw*.069,end-t,h);
-  rect('#11151a',at-sw*.039,end,sw*.078,sw*.038);
-  rect('#383d43',at-sw*.039,end+sw*.038,sw*.078,t*.52)
+  const at=x+sw*1387.5/1575,r=sw*.024;
+  post(at,sw*.078,end-t,h);
+  rect('#646972',at-sw*.031,end,sw*.062,h-end);
+  rect(grad(0,end,0,end+5*t,[[0,'#080a10d9'],[1,'#080a1000']]),at-sw*.039,end,sw*.078,5*t);
+  // Small camera fitted to the flat front below the number panel.
+  const cy=end+sw*.093;
+  ctx.fillStyle='#0d1015';ctx.beginPath();ctx.arc(at,cy,r,0,Math.PI);ctx.fill();
+  block(at-r*1.16,cy-r*.99,r*2.32,r*1.1,t*.5,edge(at-r,r*2,[[0,'#42464c'],[.46,'#b1b6c1'],[1,'#535863']]));
+  rect('#24282f',at-r*1.08,cy-r*.32,r*2.16,r*.094)
  }else if(theme==='DEN'&&style==='local'||theme==='TPE'){
   // Denver B has a flush steel pedestal. Taoyuan A rests on a wider shoe.
   const wide=theme==='TPE',body=sw+t*2.8;

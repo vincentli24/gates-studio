@@ -9,7 +9,7 @@ from __main__ import (box, member, column, face, mesh, finish, steel, spar, ston
 # along the axis. The second value describes the passenger route through it.
 PIERS = {
     'HKG1': (92, (-1.34, 1.34)), 'PEK3': (84, (-4.1, 4.1)),
-    'PVG1': (84, (-5.9,)), 'TFU': (84, (1.8,)), 'BKK': (84, ()),
+    'PVG1': (84, (-5.9,)), 'BKK': (84, ()),
     'BKKS1': (84, (-1.6, 1.6)), 'CDG2E': (84, (-2.4,)),
     'MAD4S': (84, (0,)), 'BCN1': (84, (-4.5, 4.5)),
     'LHR2': (84, (1.55, 3.25)), 'LHR5': (84, ()),

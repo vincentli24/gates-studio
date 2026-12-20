@@ -163,6 +163,8 @@ def exterior(field,parking):
         prev=1.4
         for y in range(-150,185,3):
             height=1.4
+            if field=='tianfu':
+                height=2.9+1.55*cos(y*.067)+.54*sin(y*.16)+rng.random()*.23
             if field in ('peaks','hills'):
                 f=.16 if field=='hills' else .05
                 height=6.3+(sin(y*f)+cos(y*f*2.33))* (2.7 if field=='hills' else 5)+rng.random()
@@ -174,6 +176,12 @@ def exterior(field,parking):
                 box(facet,93*s,i*3-63,h/2-4,6,rng.uniform(2,6),h)
         for y in range(-50,98,14):
             d=rng.uniform(3,7)
+            if field=='tianfu':
+                for j in range(5):
+                    box(al,86*s,y+2.6*j,-4.3,.2,2.4,.47)
+                column(steel,63*s,y,-5,9,.068,12)
+                box(spar,63*s,y,3.95,.21,.75,.22)
+                continue
             box(wall,72*s,y,d/2-5,11,13,d)
             box(al,72*s,y,d-5,11.8,13.3,.15)
             column(steel,s*59,y,-5,rng.uniform(11,14),.115,12)
@@ -186,7 +194,7 @@ def exterior(field,parking):
 
 
 def build(code):
-    if code in ('PEK3','PEK2','PVG1','TFU','YNJ'):return mainland(code)
+    if code in ('PEK3','PEK2','PVG1','YNJ'):return mainland(code)
     if code[:3] in ('MAD','BCN','CDG','LHR','FCO'):return europe(code)
     if code[:3] in ('HND','NRT','ICN','TPE'):return east(code)
     if code[:3] in ('DEN','PHX','LAX','JFK'):return usa(code)
@@ -254,20 +262,6 @@ def mainland(code):
             column(wall,-2.65,y,0,3.1,.58,32)
             column(spar,-2.65,y,3.09,.12,.6,32)
         return [(.54,16,1.68,0,24),(4.68,30.6,1.63,-90,30),(8.55,18.8,1.51,-90,22)],('plain',(29,12,.31))
-    if code=='TFU':
-        pavement(1.8)
-        for y in (8,27,48):
-            jetway(y,2.88,3.17,11.42,14)
-            desk(9.2,y+3.34,2.5)
-            belt((9.9,y-1.84),(7.26,y-1.84),(5.59,y-1.84))
-            belt((9.9,y+1.77),(5.59,y+1.77))
-            for i in SIDES:
-                box(steel,11.7,y+i*1.61,4.2,.078,.089,2.37)
-        for y in (14,17,20,35,38,41):bench(8,y,12,180)
-        for y in range(9,63,8):lounge(-5.35,y,1.72)
-        for x in (-9.46,-9,-8.75,2.05,2.32):floor_lane(x,.131,steel)
-        for y in (17,44):shop(-10,y,5.94,15,3.82)
-        return [(-1.9,18,1.44,0,21),(4.81,26.89,1.37,-90,33),(6.16,32.18,1.62,-90,29)],('hills',(35,37,-.36))
     if code=='YNJ':
         pavement(.73,stone)
         wall_run(-2.65,8,48,3.67,facet)
