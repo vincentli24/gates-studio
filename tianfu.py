@@ -150,7 +150,7 @@ def entrance(y,paired):
                 box(spar,u,v+side*1.077,1.36,.068,.074,2.72)
                 box(frame,u+.79,v+side*1.08,.23,1.7,.091,.46)
                 box(al,u+.79,v+side*1.024,.99,1.7,.06,.035)
-        box(frame,x+12.8,v,1.41,.25,2.3,2.84)
+        box(frame,x+12.8,v,2.79,.25,2.3,.12)
     for s in SIDES:
         for j in range(3):
             u=y+s*((2.46 if paired else 1.26)+j*1.15)
@@ -239,7 +239,6 @@ def rooms(code,groups):
                     if k in (0,14):box(spar,x,u,.165,1.1,.13,.047)
         for y in (18.25,43.47,66.71,89.92):marker(2.45,y)
         views=[(-.67,10.3,1.59,0,23),(-1.32,25.82,1.36,-90,29),(9.69,16.99,1.76,-90,31)]
-        parking=(29.9,17.75,-.49)
     else:
         # Lower pier with walk-through lanes, alternating seats and shop doors.
         for y in (2,26,50,74,98):
@@ -253,26 +252,11 @@ def rooms(code,groups):
         for y in (10,37,61,90):
             planter(-4.78,y,.48,.85)
         for y in (8,18.7,42.7,66.7,90.7):marker(.89,y)
-        views=[(-1.65,42.82,1.55,180,24),(.43,24.18,1.33,-90,29),(5.84,31.22,1.70,-90,30)]
-        parking=(35.8,29.55,.89)
+        views=[(-1.65,42.82,1.55,180,24),(.43,24.18,1.33,-90,29),(6.13,31.22,1.84,-90,30)]
 
     curve_pier(groups,upper)
 
-    # The apron is visible between the two bridge frames.
-    for a in (25,42,57,77,94):
-        for b in range(-15,105,8):
-            box(trim,a,b,-5.018,.11,4,.012)
-    for y in (8,16,34,44,52,60):
-        member(spar,(19,y,-5.012),(39,y+3.3,-5.012),.14,.018)
-    for y in (6.1,43.49):
-        for j in range(3):
-            v=y+j*2.11
-            box(al,33,v,-4.37,1.34,1.8,1.03)
-            box(steel,33,v,-4.83,1.49,1.88,.17)
-            for k in SIDES:
-                column(steel,32.51,v+k*.56,-5.019,.21,.13,12)
-
-    return views,('tianfu',parking)
+    return views,'tianfu'
 
 
 def curve_pier(groups,upper):
@@ -287,3 +271,10 @@ def curve_pier(groups,upper):
         return (a,b if upper else 52-b,z)
     for verts,_ in groups.values():
         verts[:]=[bend(*p) for p in verts]
+    import boarding_bridge
+    for y in (2,26,50,74,98):
+        x,v,_=bend(24.18,y,0)
+        boarding_bridge.register(x,v)
+        if upper:
+            # Both parallel queues open into a common transfer lobby.
+            box(frame,x,v,1.38,1.23,4.68,2.84)

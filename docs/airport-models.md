@@ -62,6 +62,21 @@
 - [深度生成](../depth.py) 使用同一套 Blender 网格、镜头和移轴参数从每个像素发射一条射线，记录首个表面的相机轴向深度 Z，单位为米。灰度值为 255 × min(1, 1.5 / Z)。PNG 的 camera 文本块保存地平线和地面投影系数。香港的吊装与落地镜头使用不同移轴，各有三张图，其余 45 组各三张，共 141 张。
 - [浏览器合成](../depth.js) 对地面支架按画幅反算焦平面，吊装屏按显示大小估计焦距对应的物距。每个像素的虚化半径随光圈强度及 |1 − 对焦距离 / Z| 变化。多级滤波近似离焦，屏幕和支架独立绘制。单层深度无法重建被遮挡的物体和镜面倒影中的距离。
 
+## 窗外机坪
+
+![从机坪看天府场景的 A350 左前舱门、折棚、升降柱与检修梯](boarding-bridge.jpg)
+
+上图用近景展示成都天府场景里的接机结构。编辑器从航站楼内取景，在「画面背景」中选择「窗边 · 机坪方向」即可看到廊桥。
+
+46 组场景中有 37 组停放 A350-900，9 组保留空机坪。机位与景观按航显构图设计。飞机与廊桥的位置、楼宇轮廓和塔台方位均为示意，不能据此判断某个登机口的实际停靠机型或操作条件。
+
+- [机位表](../stands.py) 记录机头坐标、机身朝向和固定桥出口。局部纵轴从机头指向机尾，负横轴为飞机左侧。对面窗格的机位也使用同一套机身坐标。
+- [登机桥](../boarding_bridge.py) 在固定桥末端布置转台，从转台向左前舱门伸展。接机口单独转向，伸缩通道下有升降柱和轮组。舱门纵向位置和门槛高度参考 [Airbus A350 机场规划资料](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2023-02/Airbus-Commercial-Aircraft-AC-A350-900-1000.pdf) 的 2-7-0 和 2-3-0 节，插画选取 6.82 米和 5.08 米。舱门高度会随载重变化。
+- 折棚按 [A350 停靠实拍](https://www.sfo777.com/content/air-france-a350-business-class-paris-denver) 和 [TK Elevator 接机口侧面](https://airportsolutions.tkelevator.com/global-en/products/passenger-boarding-bridges/) 建模。密封边沿机身弧度伸展。玻璃桥的侧面桁架、悬挂空调和风管参考[天府机场实拍](https://www.sohu.com/a/574271170_355475)，检修梯和线缆参考[实桥侧视图](https://www.airmarrel.com/partners/)。玻璃与封闭式桥身、附属设备及梯侧按构图选配。景深和辅助线穿透透明玻璃，保留远侧斜撑。
+- [机坪与远景](../apron.py) 用同一组坐标绘制引导线、机轮与发动机阴影。滑行道、远处机库和山脊分层布置，远景不加辅助线。更改机位后需重新生成受影响的三个视角、深度图与网格图。杭州另有航显内嵌的廊桥镜头。
+
+在下方渲染命令末尾加上 `--check-stand`，可以用模型网格验证接机口的密封边是否接触机身。检查会拦截门区之外的碰撞，以及金属桥体、航站楼等硬质构件穿入飞机的情况。
+
 ## 模型辅助线
 
 在「画幅与背景」中调整「模型辅助线」。默认强度为 60%，调到 0% 可关闭。首页跟随已应用的设置。纯色背景和原生裸屏没有辅助线。
@@ -77,7 +92,7 @@
 ```sh
 python3 models/fetch.py
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- HGH4 800 assets --bridge
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- PEK3 1920 assets/concourses models/PEK3.blend
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- PEK3 1920 assets/concourses models/PEK3.blend --check-stand
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- PEK3 960 assets/depth --depth
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- PEK3 1600 assets/lines --lines
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P terminal.py -- 960 floor-hall assets/depth/floor-hall.png --depth
@@ -87,4 +102,4 @@ python3 pack.py GatesStudio.html
 python3 tests/check.py
 ```
 
-相机保持水平，画幅以中心线裁切。新增场景使用 1920 × 1320 的母版和 960 × 660 的深度图，竖幅保留上下余量，横幅根据落地和吊装取不同的垂直范围。修改镜头或几何后须同步生成同机位深度图。香港使用 960 × 540，可将示例中的 floor-hall 换为 hall、gallery、apron、floor-gallery 或 floor-apron。[支架绘制](../mounts.js) 在合成阶段执行，原生裸屏可单独导出。提交时请包括建模脚本、登记项、三个 WebP 机位、配对深度图和相关资料链接。参考照片、原始航空器文件和本地工作文件留在仓库之外。
+相机保持水平，默认以中心线裁切。香港窗边落地屏在窄画幅中平移底图，避免立柱挡住驾驶舱。新增场景使用 1920 × 1320 的母版和 960 × 660 的深度图，竖幅保留上下余量，横幅根据落地和吊装取不同的垂直范围。修改镜头或几何后须同步生成同机位深度图。香港使用 960 × 540，可将示例中的 floor-hall 换为 hall、gallery、apron、floor-gallery 或 floor-apron。[支架绘制](../mounts.js) 在合成阶段执行，原生裸屏可单独导出。提交时请包括建模脚本、登记项、三个 WebP 机位、配对深度图和相关资料链接。参考照片、原始航空器文件和本地工作文件留在仓库之外。

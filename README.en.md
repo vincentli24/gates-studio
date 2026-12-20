@@ -12,6 +12,8 @@ Create a gate display for a trip, edit the flight details and save a PNG. The ed
 
 Open **Frame and background** and choose **Add airport scene** or a custom aspect ratio. Pick a terminal and camera from [46 architectural studies at 30 airports](docs/airport-models.md). Airport templates select a matching scene by default. The interiors are stylized and individual gates may vary. The home page follows the applied terminal and camera. For standalone screens and solid backgrounds it shows the departure concourse. See [gate photo notes](docs/airport-marks.md) for airport logo placement.
 
+Choose **Apron side** under **Background**. Try the Hong Kong T1 pillar in a 3:4 frame. At Chengdu Tianfu, drag the horizontal display up to leave space for the aircraft and boarding bridge. [Apron model notes](docs/airport-models.md#窗外机坪)
+
 **Wireframe** shows the edges of the terminal mesh at 60% strength by default. Set it to 0% for a plain clay render. Apply the setting to update both the header and the exported image.
 
 Use **Depth of field** in an airport scene to soften the terminal with distance while keeping the display sharp. It starts off. Try 40% for a subtle effect.

@@ -208,19 +208,7 @@ def sign(x,y,w,z):
 
 
 def ramp():
-    # The high camera looks down onto an apron road under the bridges.
-    for x in (15.36,19.85):
-        box(trim,x,44,-5.016,.086,86,.007)
-    for y in range(2,88,3):
-        box(trim,17.61,y,-5.016,.104,1.54,.007)
-    for y in (25,41,66):
-        for j in range(3):
-            v=y+j*1.91
-            box(steel,20.68,v,-4.603,1.16,1.72,.23)
-            box(al,20.68,v,-4.052,1.09,1.66,.908)
-            for s in SIDES:
-                member(steel,(20.07,v+s*.54,-4.799),(21.23,v+s*.54,-4.799),.32,.32)
-    for y in (29,50,74):
+    for y in (29,):
         column(facet,23,y,-5.018,5.04,.618,20)
         box(al,23,y,-.24,3,2.39,.47)
         if y==29:
@@ -288,7 +276,6 @@ def rooms(code,groups):
                 for z in (.5,1.03):
                     member(al,(x+side*.565,-1,2.73+z),(x+side*.565,8.69,.05+z),.079,.067)
         views=[(0,0,5.80,0,36),(-1.41,49.94,1.07,90,29),(-7.44,58.91,1.85,90,29)]
-        parking=(-32.5,58.33,pi-.74)
     else:
         bench(5.29,5.24,11,180)
         bench(5.29,7.66,11,180)
@@ -301,7 +288,6 @@ def rooms(code,groups):
         sign(-1.94,20.91,2.35,3.526)
         for y in (19.72,29.46,38.62):planter(-3.61,y,.43,.61)
         views=[(0,0,1.62,0,43),(4.6,51.06,1.44,-90,27),(12.52,60.94,1.79,-90,34)]
-        parking=(33.79,61.37,-.35)
     # Each pier bends in plan; the departure bays are kept straight.
     def locate(x,y,z):
         if day:
@@ -310,5 +296,9 @@ def rooms(code,groups):
             return (-x,y,z)
         x+=.0047*min(31,max(0,y-15))**2
         return (x,y,z)
+    import boarding_bridge
+    for y in (50,74):
+        x,v,_=locate(24.18,y,0)
+        boarding_bridge.register(x,v)
     for verts,_ in groups.values():verts[:]=[locate(*pt) for pt in verts]
-    return views,('tianfu',parking)
+    return views,'tianfu'

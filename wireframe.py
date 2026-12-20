@@ -50,7 +50,10 @@ def prepare(scene):
         if obj.type!='MESH':continue
         mesh=obj.data
         name=mesh.materials[0].name
-        if name not in ('Haze','Distant sky','Light slots','Roof glazing','Diffused daylight') and not name.startswith('Airframe ambient'):
+        if name=='Bridge glazing':
+            obj.hide_render=True
+            continue
+        if name not in ('Haze','Distant sky','Light slots','Roof glazing','Diffused daylight') and not name.startswith(('Airframe ambient','Distant ')):
             data=face_spans(mesh)
             mesh.attributes.new('line_span','FLOAT','FACE').data.foreach_set('value',data)
         mesh.materials[0]=lines

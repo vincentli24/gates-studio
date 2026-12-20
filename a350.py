@@ -10,7 +10,8 @@ def build(mesh,member,finish,origin,yaw):
     aft=V((cos(yaw),sin(yaw),0))
     right=V((-sin(yaw),cos(yaw),0))
     def pos(u,y,z):return V(origin)+u*aft+y*right+V((0,0,z))
-    body=finish('Airframe clay',.252)
+    body=finish('Airframe clay',.384)
+    fin=finish('Vertical stabilizer',.136)
     frame=finish('Surround',.043)
     window=finish('Glazing',.016)
     seam=finish('Joint relief',.125)
@@ -40,7 +41,10 @@ def build(mesh,member,finish,origin,yaw):
         def point(v):
             x,y,z=obj.matrix_world@v.co
             return pos(28.5-y,x+.25,z+1.78)
-        mesh(mat,[point(v) for v in obj.data.vertices],[p.vertices[:] for p in obj.data.polygons])
+        points=[point(v) for v in obj.data.vertices]
+        if mat==body and min(p.z for p in points)>origin[2]+7 and max(p.z for p in points)>origin[2]+14:
+            mat=fin
+        mesh(mat,points,[p.vertices[:] for p in obj.data.polygons])
     bpy.data.collections.remove(tmp)
     def rod(m,p,q,r):member(m,pos(*p),pos(*q),r,r)
     def tire(u,v,z,r,w):

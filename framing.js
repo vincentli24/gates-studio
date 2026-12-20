@@ -236,7 +236,7 @@ function subjectPosition(shot,w,h,sw,sh,grounded=false,padX=0,padY=0){
 function lounge(w,h,shot,base){
  if(shot.view==='solid'){rect(shot.solid||'#16181c',0,0,w,h);return}
  const key=loungeAsset(shot),img=images[key];
- // Keep the principal point on the centerline, even in portrait crops.
+ // Preserve the level perspective and only shift within the spare image area.
  // Crop extra height around the floor or ceiling on panoramic canvases.
  // Portrait crops keep the taller sensor so we see the ceiling around
  // the sign. Wider frames shift the crop towards the floor or ceiling.
@@ -244,6 +244,8 @@ function lounge(w,h,shot,base){
  const crop=Math.min(img.height,img.width/Math.min(16/9,w/h));
  const side=Math.max(w,h*img.width/crop),height=side*crop/img.width;
  const top=(h-height)*(floor?.743:.32);
+ // In portrait, the Hong Kong pillar otherwise cuts across the flight deck.
+ const shift=key==='terminal-floor-apron'?Math.min((side-w)/2,side*.034):0;
  // A high view from the T2 mezzanine needs the seats in the foreground.
  // The Pudong cabinet continues below the image. Keep more roof above
  // it in landscape crops without changing floor contact for other stands.
@@ -251,7 +253,7 @@ function lounge(w,h,shot,base){
  const down=pudongCabinet ? 0.27 : floor ? 1 : key==='terminal-TFU216-hall' ? 0.86 : 0;
  const span=crop/img.height,offset=(1-span)*down;
  const draw=source=>ctx.drawImage(source,0,offset*source.height,source.width,span*source.height,
-  (w-side)/2,top,side,height);
+  (w-side)/2+shift,top,side,height);
  draw(img);
  drawWire(ctx,draw,key,shot.wire);
  if(shot.blur>0){

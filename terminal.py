@@ -8,6 +8,7 @@ Optional following arguments: output jpg path, editable blend path.
 import bpy, math, os, sys
 from mathutils import Vector as V
 from math import pi, sin, cos
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 args=sys.argv[sys.argv.index('--')+1:]
 width=int(args[0])
 plate=args[1]
@@ -63,7 +64,7 @@ def finish(name,level,reflection=0,edge=0):
         value=op('ADD',value,op('MULTIPLY',wire.outputs[0],edge))
     if name=='Haze':
         z=node('SeparateXYZ',node('NewGeometry').outputs['Position']).outputs[2]
-        value=op('MAXIMUM',.047,op('SUBTRACT',.32,op('MULTIPLY',z,.0027)))
+        value=op('MAXIMUM',.038,op('SUBTRACT',.295,op('MULTIPLY',z,.00096)))
     # Separate pale edges from the graphite massing, including on small screens.
     out=node('Emission',(.76,.86,1.0,1),value)
     if reflection:
@@ -268,6 +269,7 @@ for s in (-1,1):
         box(al,x,y,.048,.82,.32,.096)
 
 part='07  Jetway vestibule, check desk and turnstiles'
+import boarding_bridge
 def gate(y):
     for x in (12.23,13.5,14.76,16.21,17.6):
         for k in (-1,1):box(steel,x,y+2.08*k,1.68,.14,.12,3.36)
@@ -283,10 +285,16 @@ def gate(y):
         box(wall,14.61,y+k*2.05,.51,5.22,.16,1.02)
         box(steel,12.21,y+1.75*k,1.4,.109,.57,2.8)
         box(diffuser,12.01,y+1.55*k,2.68,.06,.36,.11)
-    box(steel,17.44,y,1.64,.22,4.37,3.28)
-    box(glass,17.3,y,1.6,.09,3.26,2.87)
+    box(steel,17.44,y,3.12,.22,4.37,.33)
+    box(spar,17.98,y,3.01,.15,4.26,.78)
+    for sign in (-1,1):
+        box(spar,17.98,y+1.604*sign,1.32,.15,.99,2.66)
+        box(al,15,y+1.95*sign,1.07,5.82,.06,.06)
+        face(boarding_bridge.pane,(12.24,y+sign*2.08,1.01),(17.98,y+sign*2.08,1.01),
+             (17.98,y+sign*2.08,3.31),(12.24,y+sign*2.08,3.31))
     for j in range(3):
         box(strip,12.9+j*1.5,y,3.26,.14,2.96,.029)
+    boarding_bridge.register(18,y)
     # Two desks and a clear passage beside them.
     u=y-3.9
     box(steel,11.42,u,.125,.81,3.25,.24)
@@ -330,56 +338,14 @@ for j in (16,24):
     if view=='apron':continue
     bank(10.41,j,8)
 part='07b  Concourse continuation'
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import sightlines
 sightlines.build('HKG1',groups,'peaks')
 part='08  Airfield and distant silhouettes'
-sky=finish('Haze',.215)
-sunlit=finish('Fuselage',.17)
-dark=finish('Flight deck glass',.007)
-tarmac=finish('Ramp',.055)
-# Hold-down shadow under the parked widebody.
-for i in range(12):
-    f=i/11
-    shade=finish('Airframe ambient %02d'%i,.052-.028*f)
-    def ellipse(cx,cy,a,b):
-        for j in range(96):
-            u=a*cos(j*pi/48);v=b*sin(j*pi/48)
-            yield (cx+u*cos(.72)-v*sin(.72),cy+u*sin(.72)+v*cos(.72),-5.023+i*.0006)
-    face(shade,*ellipse(47.7,34.15,33-11*f,6.6-5*f))
-    face(shade,*ellipse(37.1,39.82,5.5-2*f,3.38-2.29*f))
-box(tarmac,79,25,-5.13,131,300,.18)
-box(sky,141,25,105,.4,1000,220)
-for i in range(-170,201):
-    def hill(y):return 3.5+sin(y*.124)*2.49+cos(y*.32)+cos(y*.73)*.41
-    face(wall,(108,i,-4),(108,i+1,-4),(108,i+1,hill(i+1)),(108,i,hill(i)))
-for y in range(-55,111,22):
-    column(steel,91,y,-5.1,14.1,.13)
-    box(spar,91,y,9,.32,2.43,.123)
-    for j in range(-2,3): box(diffuser,90.8,y+j*.47,9.04,.27,.37,.244)
-    box(wall,86,y,-1.6,10,15,5.15)
-    box(al,86,y,1.1,10,16,.4)
-# Service lanes and low baggage dollies beyond the nose.
-for sign in (-1,1):
-    member(al,(19,13+sign*.45,-5.01),(52,36+sign*.45,-5.01),.055,.014)
-for j in range(4):
-    x,y=31.7+j*2.84,7.3
-    box(steel,x,y,-4.49,2.51,1.65,.19)
-    for side in (-1,1):
-        for dx in (-.87,.87):
-            member(joint,(x+dx,y+side*.63,-4.78),(x+dx,y+side*.8,-4.78),.43,.43)
-    if j!=2:
-        box(wall,x,y,-3.64,2.25,1.58,1.56)
-        box(al,x,y,-2.83,2.32,1.65,.058)
-        box(steel,x,y+.806,-3.57,2.03,.02,1.19)
-for j in range(-29,78,6):
-    box(al,43,j,-5.013,51,.076,.014)
-    box(steel,18,j,-3.53,1.37,2.6,1.22)
-
-# Widebody at a single stand. Keep the adjacent lead-in clear of its span.
-part='09  A350-900'
-import a350
-a350.build(mesh,member,finish,(26.25,15.4,-5.02),.72)
+import apron
+apron.build('HKG1','peaks')
+if '--check-stand' in args[3:]:
+    apron.check_dock('HKG1',groups)
+    args.remove('--check-stand')
 
 for (label,m),(verts,faces) in groups.items():
     collection=bpy.data.collections.get(label)
@@ -389,7 +355,7 @@ for (label,m),(verts,faces) in groups.items():
     meshdata=bpy.data.meshes.new(m.name)
     meshdata.from_pydata(verts,[],faces)
     meshdata.update()
-    if label.startswith("09 "):
+    if m.name in ('Airframe clay', 'Glazing', 'Fan', 'Joint relief', 'Surround', 'Hub', 'Tire'):
         for poly in meshdata.polygons:poly.use_smooth=True
     obj=bpy.data.objects.new(label+' / '+m.name,meshdata)
     collection.objects.link(obj)

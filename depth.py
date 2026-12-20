@@ -10,7 +10,8 @@ from mathutils.bvhtree import BVHTree
 
 def geometry(groups):
     vertices, polygons = [], []
-    for vs, faces in groups.values():
+    for (_,mat), (vs,faces) in groups.items():
+        if mat.name=='Bridge glazing':continue
         offset = len(vertices)
         vertices.extend(vs)
         polygons.extend(tuple(i + offset for i in face) for face in faces)

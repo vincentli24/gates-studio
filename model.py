@@ -67,7 +67,7 @@ def finish(name,level,reflection=0,edge=0,roughness=.18):
         value=op('ADD',value,op('MULTIPLY',wire.outputs[0],edge))
     if name=='Haze':
         z=node('SeparateXYZ',node('NewGeometry').outputs['Position']).outputs[2]
-        value=op('MAXIMUM',.047,op('SUBTRACT',.32,op('MULTIPLY',z,.0027)))
+        value=op('MAXIMUM',.038,op('SUBTRACT',.295,op('MULTIPLY',z,.00096)))
     # Separate pale edges from the graphite massing, including on small screens.
     out=node('Emission',(.76,.86,1.0,1),value)
     if reflection:
@@ -129,7 +129,7 @@ if model.startswith('TFU'):
         import tianfu
     tianfu.envelope(model)
     part='02  Gate rooms and passenger routes'
-    views,airfield=tianfu.rooms(model,groups)
+    views,terrain=tianfu.rooms(model,groups)
 elif model in ('PEK2','SZX3'):
     if model=='SZX3':
         import baoan as study
@@ -137,22 +137,25 @@ elif model in ('PEK2','SZX3'):
         import capital_t2 as study
     study.ceiling()
     part='02  Gate rooms and passenger routes'
-    views,airfield=study.interiors()
+    views,terrain=study.interiors()
 elif model in ('PKXA','CAN2','HGH4','FRA1B','KULH','DXBB'):
     import gate_rooms
     study=gate_rooms.studies[model]
     study.ceiling()
     part='02  Gate rooms and passenger routes'
-    views,airfield=study.interiors()
+    views,terrain=study.interiors()
 else:
     concourses.build(model)
     part='02  Gate rooms and passenger routes'
-    views,airfield=floorplans.build(model)
+    views,terrain=floorplans.build(model)
     part='02b  Concourse continuation'
     import sightlines
-    sightlines.build(model,groups,airfield[0])
+    sightlines.build(model,groups,terrain)
 part='03  Apron'
-floorplans.exterior(*airfield)
+import apron
+apron.build(model,terrain)
+if '--check-stand' in args[3:]:
+    apron.check_dock(model,groups)
 for (label,m),(verts,faces) in groups.items():
     collection=bpy.data.collections.get(label)
     if collection is None:
@@ -161,7 +164,7 @@ for (label,m),(verts,faces) in groups.items():
     meshdata=bpy.data.meshes.new(m.name)
     meshdata.from_pydata(verts,[],faces)
     meshdata.update()
-    if label.startswith("09 "):
+    if m.name in ('Airframe clay', 'Glazing', 'Fan', 'Joint relief', 'Surround', 'Hub', 'Tire'):
         for poly in meshdata.polygons:poly.use_smooth=True
     obj=bpy.data.objects.new(label+' / '+m.name,meshdata)
     collection.objects.link(obj)
@@ -202,6 +205,7 @@ if depth_only:
     tree = depth.geometry(groups)
 for key,(x,y,h,yaw,lens) in zip(('hall','gallery','apron'),views):
     if '--hall' in args[3:] and key!='hall':continue
+    if '--apron' in args[3:] and key!='apron':continue
     cam.location=(x,y,h)
     cam.rotation_euler=(pi/2,0,math.radians(yaw))
     camera.lens=lens*9/11
