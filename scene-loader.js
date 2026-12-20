@@ -69,7 +69,7 @@ function ensureScene(style,shot,w,h){
   if(terminalSets[theme]){
    if(style==='hgh467')keys.add('hghBridge');
    if(style==='cana165'&&currentCarrier==='CZ'&&media.markSkyTeamWhite)keys.add('markSkyTeamWhite');
-   if(style==='frab28'&&media.markAlliance)keys.add('markAlliance');
+   if((style==='frab28'||style==='szx05'&&currentCarrier==='ZH')&&media.markAlliance)keys.add('markAlliance');
    if(style==='kulh'&&media.markOneworld)keys.add('markOneworld');
    if(['lhr2','sin1','sin2','sin3','bkk','sat1'].includes(style))keys.add('markAlliance');
    if(isHanedaIntl(style)||['nrt1','icn2','icn1','sat1','bkk','kulh'].includes(style))identity(flightCode($('share').value))

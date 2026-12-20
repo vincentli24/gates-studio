@@ -62,7 +62,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   assert.equal(await page.inputValue('#uiLocale'),'en');
   assert.deepEqual(await page.evaluate(()=>Object.values(variants).flatMap(Object.values).filter(s=>!messages.en[s]||!messages['zh-Hant'][s])),[]);
   const table=await page.evaluate(()=>hubs.flatMap(h=>Object.keys(variants[h.code]).map((id,i)=>[h.code,id,i])));
-  assert(table.length>=79);
+  assert(table.length>=80);
   for(const [k,s,index] of table){
    const jpg=await page.evaluate(async([k,s])=>{
     changeTheme(k,true);$('variant').value=s;configureFields(true);render();
@@ -83,6 +83,17 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
      }
      if(label&&$('currentName').dataset.terminal!==label)throw Error('Wrong terminal label '+s);
      if(model!=='HKG1'&&!getComputedStyle($('hero'),'::before').backgroundImage.includes(media[key].slice(-80)))throw Error('Hero image '+key)
+    }
+    if(k==='SZX'){
+     const p=(x,y)=>board.getContext('2d').getImageData(x,y,1,1).data;
+     if($('gate').value!=='05'||eraFor(k,s)!=='history'||p(10,10)[3]||p(1460,355)[3]||p(1460,640)[3]!==255)throw Error('SZX stepped sign');
+     if(p(312,804)[0]<230||p(1305,804)[0]>20)throw Error('SZX yellow and black panel');
+     if(carriers.ZH.mark&&!(images.wideZH&&images.markAlliance))throw Error('SZX airline or alliance missing');
+     if(!floorScene(frameDefaults(s),s)||$('szxLaterField').hidden)throw Error('SZX floor sign');
+     $('szxView').value='face';render();
+     if(board.width!==2560||board.height!==1440||!$('gateField').hidden||!$('szxLaterField').hidden)throw Error('SZX 16:9');
+     $('szxView').value='stand';render();
+     if(board.width!==1500||board.height!==2400||p(10,10)[3])throw Error('SZX native export')
     }
     if(k==='PHX'&&media.airportPHX){
      const pixel=(x,y)=>board.getContext('2d').getImageData(Math.round(x*board.width/1200),Math.round(y*board.width/1200),1,1).data[0];
@@ -274,12 +285,12 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   });
   // Each native face and its automatic background must agree on the origin.
   await page.evaluate(async()=>{
-   for(const [airport,model,ratio] of [['PKX','PKXA',16/9],['CAN','CAN2',4],
+   for(const [airport,model,ratio] of [['SZX','SZX3',5/8],['PKX','PKXA',16/9],['CAN','CAN2',4],
      ['HGH','HGH4',3.5],['FRA','FRA1B',16/9],['KUL','KULH',16/9],['DXB','DXBB',6/5]]){
     changeTheme(airport,true);
     const style=$('variant').value;
     if(autoModel()!==model||screenSize(style)[0]/screenSize(style)[1]!==ratio)throw Error(airport+' frame');
-    if(['PKX','CAN','HGH'].includes(airport)&&$('cnLabel').textContent!==t('目的地（中文）'))throw Error(airport+' language');
+    if(['PKX','CAN','HGH','SZX'].includes(airport)&&$('cnLabel').textContent!==t('目的地（中文）'))throw Error(airport+' language');
     for(const view of ['hall','gallery','apron']){
      const shot={...frameDefaults(style),pick:'4:5',ratio:[4,5],view};
      const key='terminal-'+model+'-'+view;

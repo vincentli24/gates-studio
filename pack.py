@@ -25,7 +25,7 @@ def text_art(text,icon=False,light=False):
 
 def airport_data():
     presets,listing,art,seen={},[],[],set()
-    fields=set('flight gate now time cn en share boarding status actual airport next date temperature seats localGroup jpCity krCity arCity skyZh forecast'.split())
+    fields=set('flight gate now time cn en share boarding status actual airport next date temperature seats localGroup jpCity krCity arCity skyZh forecast szxLater'.split())
     for folder in sorted(Path('airports').iterdir()):
         if not folder.is_dir():continue
         data=json.loads(read(folder/'airport.json'))

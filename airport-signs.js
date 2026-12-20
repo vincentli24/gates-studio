@@ -43,6 +43,6 @@ function airportSign(d,v){
   ctx.beginPath();ctx.arc(0,0,50,0,Math.PI*2);ctx.fillStyle='#191818';ctx.fill();
   ctx.fillStyle=white;ctx.fill(new Path2D('M-38 -5L-34 -7L-24 0L-9 -4L-25 -24L-17 -26L4 -9L27 -15Q39 -16 38 -9L-26 11H-32Z M-33 19H33V24H-33Z'));ctx.restore()
  };
- rect('#080a0f',0,0,1200,H);
+ if(!shenzhenStand(s))rect('#080a0f',0,0,1200,H);
  /*AIRPORT_ART*/
 }

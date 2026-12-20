@@ -51,7 +51,7 @@ function refreshHub(){
  else delete $('currentName').dataset.terminal;
  const original={hk:'香港机场立柱',ua:'美联航',aa:'美国航空',dl:'达美 2016',as:'阿拉斯加航空'};
  const t2Weather=theme==='PEK'&&style==='t2'&&$('t2Panel').value==='weather';
- $('viewRef').firstChild.textContent=t(isHanedaIntl(style)?'楼层图':'参考来源')+' ';
+ $('viewRef').firstChild.textContent=t(isHanedaIntl(style)?'楼层图':style==='szx05'?'编号公告':'参考来源')+' ';
  const url=t2Weather?'https://www.jfdaily.com/sgh/detail?id=1620711':variantRefs[style]||h.url||designSources.find(a=>a[0]===original[theme])?.[1];
  const note=terminalSets[theme]?.[style]?.[0]||(theme==='std'?'适用任意机场':theme==='PVG'?'T1 · 18 号口':theme==='TFU'?terminal:theme==='PEK'?(style==='triple'?($('tripleLayout').value==='guide'?'T3 · 无线网络指南':'T3 · 三连屏'):style==='t3'?'T3 · 左屏':t2Weather?'T2 · 21 号口':'T2 · 08 号口'):theme==='YNJ'?'7 号口 · 实拍':theme==='dl'?({destination:'B31 · 实拍',dark:'B2 · 2025',zoneNow:'B2 · 2025',zone:'2016',navy:'ATL · 旧版'})[style]:theme==='DEN'?'B 廊 · 布局示意':theme==='hk'?'香港机场 · 来图参考':h.airline?h.english:h.code);
  const era=eraFor(theme,style);

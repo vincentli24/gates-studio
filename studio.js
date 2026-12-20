@@ -41,7 +41,7 @@ $('useTime').onclick=()=>{
  $('now').value=[d.getHours(),d.getMinutes()].map(x=>String(x).padStart(2,'0')).join(':');
  $('now').dispatchEvent(new Event('input',{bubbles:true}))
 };
-const strip=$('strip'),quickList=['std','ua','dl','aa','as','hk','PEK','PVG','TFU','YNJ','WN','B6','LHR','CDG','HND','NRT','ICN','BKK','SIN','JFK'];
+const strip=$('strip'),quickList=['std','ua','dl','aa','as','hk','PEK','PVG','TFU','SZX','YNJ','WN','B6','LHR','CDG','HND','NRT','ICN','BKK','SIN','JFK'];
 const railButtons=new Map(),lastVariant=new Map();
 for(const key of new Set([...quickList,...hubs.map(h=>h.code)])){
  const b=document.createElement('button'),img=new Image(),text=document.createElement('span');
@@ -188,7 +188,8 @@ function updateProof(){
   const buffer=proofSteps[step++]??=document.createElement('canvas');
   const w=Math.round(source.width/2),h=Math.round(source.height/2);
   if(buffer.width!==w||buffer.height!==h){buffer.width=w;buffer.height=h}
-  buffer.getContext('2d').drawImage(source,0,0,w,h);source=buffer
+  const pass=buffer.getContext('2d');
+  pass.globalCompositeOperation='copy';pass.drawImage(source,0,0,w,h);source=buffer
  }
  const pen=proof.getContext('2d');pen.imageSmoothingQuality='high';pen.drawImage(source,0,0,proof.width,proof.height)
 }

@@ -10,7 +10,7 @@ function syncFrame(){
  const column=isPillar(activeStyle);
  $('exact').hidden=!exact;
  $('sceneControls').hidden=!hasScene(activeStyle,working);
- const fixed=isTriptychStand(activeStyle)||column;
+ const fixed=isTriptychStand(activeStyle)||shenzhenStand(activeStyle)||column;
  const cabinet=theme==='PVG'&&$('pvgView').value==='pair';
  $('mountField').hidden=fixed;
  $('modelField').hidden=working.view==='solid';

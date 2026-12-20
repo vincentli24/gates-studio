@@ -1,6 +1,6 @@
 # 机场场景与参考
 
-编辑器的「画幅与背景」可以调用 29 座机场的 45 组建筑场景。每组有主廊、登机口前、机坪方向三个机位。机场航显跟随所选款式，通用航显按出发地匹配。一个机场有多座航站楼时，通用航显先取登记表中的首项。没有出发机场信息的航司模板或未收录的机场默认用香港 T1。天府机场另按登机口匹配。101 至 118 号选用 114 号口场景，119 至 145 号选用 127 号口场景，201 至 252 号选用 216 号口场景，其他输入回退到 37、38 号口场景。范围仅用于匹配相似构图，未逐个核对所有门号。在「画幅与背景」中可手动选择场景。
+编辑器的「画幅与背景」可以调用 30 座机场的 46 组建筑场景。每组有主廊、登机口前、机坪方向三个机位。机场航显跟随所选款式，通用航显按出发地匹配。一个机场有多座航站楼时，通用航显先取登记表中的首项。没有出发机场信息的航司模板或未收录的机场默认用香港 T1。天府机场另按登机口匹配。101 至 118 号选用 114 号口场景，119 至 145 号选用 127 号口场景，201 至 252 号选用 216 号口场景，其他输入回退到 37、38 号口场景。范围仅用于匹配相似构图，未逐个核对所有门号。在「画幅与背景」中可手动选择场景。
 
 这些场景是为平面航显设计的深色建筑灰模。以下列出建模时选取的特征和对应的公开资料。建筑项目资料用于判断结构与空间，登机口照片用于判断局部的安装和排布。各机位的距离、高度、柜台数量、窗外景观和飞机停位均为构图推演。公开资料不保证覆盖该航站楼的所有机位，也不能据此推断登机口的实时样貌。
 
@@ -11,6 +11,7 @@
 | 北京首都 T2 | `PEK2` | [主廊与窗边](../capital_t2.py)参考望向 19、20 号口的来图，左排座椅、单侧起弧的穿孔梁与两侧斜撑。登机口前另按 08 号口低顶区域建模。两处的相对位置仅为分开取景 | [08 口](https://www.sohu.com/a/882184223_115865) · [18 口](https://i.carnoc.com/detail/603659) · [bcia.com.cn](https://www.bcia.com.cn/kgxwxqy/10274/10274_dda41ae1dd2f41069c37dab7bc7fa46b.html) |
 | 上海浦东 T1 | `PVG1` | [登机廊模型](../pudong.py)按 R4 剖面区分高窗侧的弧形吊顶和下垂的黑色钢索。对照 17、18 号口和 208–211 方向来图，从两端沿廊拍摄，第三个机位朝机坪 | [一期钢结构图 4](https://ptmc.tongji.edu.cn/yyljs/article/pdf/200403006#page=3) · [吊顶方孔](https://news.sina.cn/2020-04-18/detail-iircuyvh8479353.d.html) · [16 号口](https://www.jakartapotato.com/2024/01/10/review-china-eastern-business-class-a330-pvg-hnd/) · [18 号口](https://news.carnoc.com/list/639/639472.html) |
 | 北京大兴 · A01 | `PKXA` | 采光井向两侧展开，候机区顶面压低，沿窗柱列逐渐收窄 | [首航登机口](https://finance.sina.com.cn/china/gncj/2019-09-25/doc-iicezzrq8360950.shtml) · [航站楼设计](https://www.zha.com/projects/architecture/beijing-daxing-international-airport) · [指廊照片](https://quirrow.wordpress.com/2025/05/26/beijing-daxing-pkx/) |
+| 深圳宝安 T3 · 旧编号 05 | `SZX3` | [蜂窝曲面](../baoan.py)沿主廊连续起伏，配分叉送风柱和步道。候机区的斜边入口参考 22 号口，窗边独立取景，参考 05 号口来图的矩形窗格。| [Fuksas 建筑说明](https://fuksas.com/shenzen-airport/) · [22 号口实拍](https://commons.wikimedia.org/wiki/File:Shenzhen_Bao%27an_International_Airport_Terminal_Boarding_Gates_20141203.JPG) · [机场编号公告](https://www.szairport.com/szairport/zytz/202411/5d990801243d4b6aad640d7b1d674ca7.shtml) |
 | 广州白云 T2 · A165 | `CAN2` | 弧形夹层下方的格栅、双层顶棚和登机桥前的金属门框 | [2018 年双屏](https://commons.wikimedia.org/wiki/File:Guangzhou_Baiyun_International_Airport_Terminal_2_Boarding_Gate.jpg) · [国际出发区](https://commons.wikimedia.org/wiki/File:CAN_T2_international_departure_01.jpg) |
 | 杭州萧山 T4 · 467 | `HGH4` | 喇叭形柱顶接圆角三角天窗，候机区位于连廊下方。航显的廊桥画面使用单独渲染的固定机位 | [2024 年登机口](https://www.afpbb.com/articles/-/3528610) · [航站楼](https://hznews.hangzhou.com.cn/chengshi/content/2022-03/11/content_8195319.htm) · [机场导览](https://www.hzairport.cn/static/front/pdf/leave.pdf#page=2) |
 | 法兰克福 T1 · B28 | `FRA1B` | 低矮的模块化吊顶，格栅和发光面板交替排列，连续灯带穿过候机室 | [B28 登机口](https://flightreviews.net/review/1951) · [B 区](https://flight-report.com/fr/report/51713/lufthansa-lh630-frankfurt-fra-dubai-dxb/) |
@@ -58,12 +59,12 @@
 
 「景深虚化」默认关闭。加入机场场景后可从 35% 至 50% 开始调整。纯色背景不使用景深，首页保留完整的建筑细节。
 
-- [深度生成](../depth.py) 使用同一套 Blender 网格、镜头和移轴参数从每个像素发射一条射线，记录首个表面的相机轴向深度 Z，单位为米。灰度值为 255 × min(1, 1.5 / Z)。PNG 的 camera 文本块保存地平线和地面投影系数。香港的吊装与落地镜头使用不同移轴，各有三张图，其余 44 组各三张，共 138 张。
+- [深度生成](../depth.py) 使用同一套 Blender 网格、镜头和移轴参数从每个像素发射一条射线，记录首个表面的相机轴向深度 Z，单位为米。灰度值为 255 × min(1, 1.5 / Z)。PNG 的 camera 文本块保存地平线和地面投影系数。香港的吊装与落地镜头使用不同移轴，各有三张图，其余 45 组各三张，共 141 张。
 - [浏览器合成](../depth.js) 对地面支架按画幅反算焦平面，吊装屏按显示大小估计焦距对应的物距。每个像素的虚化半径随光圈强度及 |1 − 对焦距离 / Z| 变化。多级滤波近似离焦，屏幕和支架独立绘制。单层深度无法重建被遮挡的物体和镜面倒影中的距离。
 
 ## 复现与修改
 
-[登记表](../models/terminals.json) 中每项依次为出发机场、航站楼或指廊名、适用航显款式。香港使用原有的 [terminal.py](../terminal.py)，多数场景由 [concourses.py](../concourses.py) 生成屋面、幕墙与结构，由 [floorplans.py](../floorplans.py) 布置人流空间、设备、外景与三个相机。天府的四组场景由 [tianfu.py](../tianfu.py) 和 [tianfu_piers.py](../tianfu_piers.py) 单独生成。天府各处导向牌仅保留未贴图的牌体、边框与支撑件。大兴、白云、萧山、法兰克福、迪拜和吉隆坡各自的屋面、候机区与相机定义见 [gate_rooms.py](../gate_rooms.py)。将下方命令中的 PEK3 改为 TFU、TFU114、TFU127 或 TFU216 即可重建对应场景。单把座椅、闸机、航空器、材质等可复用。建筑、立面与客流布局按场景分别配置。
+[登记表](../models/terminals.json) 中每项依次为出发机场、航站楼或指廊名、适用航显款式。香港使用原有的 [terminal.py](../terminal.py)，多数场景由 [concourses.py](../concourses.py) 生成屋面、幕墙与结构，由 [floorplans.py](../floorplans.py) 布置人流空间、设备、外景与三个相机。天府的四组场景由 [tianfu.py](../tianfu.py) 和 [tianfu_piers.py](../tianfu_piers.py) 单独生成。天府各处导向牌仅保留未贴图的牌体、边框与支撑件。大兴、白云、萧山、法兰克福、迪拜和吉隆坡各自的屋面、候机区与相机定义见 [gate_rooms.py](../gate_rooms.py)。将下方命令中的 PEK3 改为 SZX3、TFU、TFU114、TFU127 或 TFU216 即可重建对应场景。单把座椅、闸机、航空器、材质等可复用。建筑、立面与客流布局按场景分别配置。
 
 网页按需加载已渲染的静帧。原始模型修改需要 Blender 和 [单独下载的飞机模型](../models/README.md)。在项目根目录运行以下命令可以重建北京首都 T3，并把首个机位的可编辑场景保存到本地。其余两台相机的位置和焦距见布局函数的返回值。
 

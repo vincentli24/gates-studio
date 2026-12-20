@@ -1,0 +1,24 @@
+{
+  "code": "SZX",
+  "name": "深圳宝安",
+  "english": "Shenzhen Bao’an",
+  "variants": [
+    {
+      "id": "szx05",
+      "label": "T3 · 05 号口（旧编号）",
+      "ratio": "5:8",
+      "reference": "https://www.szairport.com/szairport/zytz/202411/5d990801243d4b6aad640d7b1d674ca7.shtml",
+      "evidence": "historical",
+      "sample": {
+        "flight": "ZH9009",
+        "gate": "05",
+        "cn": "曼谷",
+        "en": "Bangkok",
+        "time": "14:05",
+        "now": "13:51",
+        "status": "boarding",
+        "szxLater": "17:05 ZH9037 INCHEON\n17:05 CA3857 INCHEON\n17:05 OZ6894 INCHEON"
+      }
+    }
+  ]
+}

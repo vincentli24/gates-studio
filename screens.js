@@ -123,6 +123,7 @@ function updateFields(style,language){
  for(const key of ['leaves','plain'])$('balloons').querySelector('[value="'+key+'"]').disabled=codeOnly;
 }
 function screenSize(style,key=theme){
+ if(arguments.length===1&&style==='szx05'&&!shenzhenStand(style))return [2560,1440];
  if(arguments.length===1&&isHanedaIntl(style)){
   if($('hanedaView').value==='face')return [2560,1440];
   if(style==='hnd110')return [5440,640];

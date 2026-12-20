@@ -8,9 +8,9 @@
 |---|---|---|
 | ![Balloon pillar](docs/HKG.jpg) | ![T3 triple display](docs/PEK.jpg) | ![T2 international](docs/HND.jpg) |
 
-Create a gate display for a trip, edit the flight details and save a PNG. The editor includes 79 display variants plus a travel poster mode. Use the screen at its native aspect ratio or frame it against a charcoal terminal study or solid color. Choose White ink or Black ink for an overlay with adjustable opacity at the bottom of the original image. The [six footer styles](docs/watermarks.jpg) can also keep the original dimensions by adding margins. All eight styles support custom routes, flight details and credits.
+Create a gate display for a trip, edit the flight details and save a PNG. The editor includes 80 display variants plus a travel poster mode. Use the screen at its native aspect ratio or frame it against a charcoal terminal study or solid color. Choose White ink or Black ink for an overlay with adjustable opacity at the bottom of the original image. The [six footer styles](docs/watermarks.jpg) can also keep the original dimensions by adding margins. All eight styles support custom routes, flight details and credits.
 
-Open **Frame and background** and choose **Add airport scene** or a custom aspect ratio. Pick a terminal and camera from [45 architectural studies at 29 airports](docs/airport-models.md). Airport templates select a matching scene by default. The interiors are stylized and individual gates may vary. The home page follows the applied terminal and camera. For standalone screens and solid backgrounds it shows the departure concourse. See [gate photo notes](docs/airport-marks.md) for airport logo placement.
+Open **Frame and background** and choose **Add airport scene** or a custom aspect ratio. Pick a terminal and camera from [46 architectural studies at 30 airports](docs/airport-models.md). Airport templates select a matching scene by default. The interiors are stylized and individual gates may vary. The home page follows the applied terminal and camera. For standalone screens and solid backgrounds it shows the departure concourse. See [gate photo notes](docs/airport-marks.md) for airport logo placement.
 
 Use **Depth of field** in an airport scene to soften the terminal with distance while keeping the display sharp. It starts off. Try 40% for a subtle effect.
 

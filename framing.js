@@ -10,7 +10,7 @@ function frameDefaults(style=$('variant').value){
  const coverage=style==='triple'?92:style==='t3'||style==='vertical'?78:
   ({BKK:style==='sat1'?86:78,LHR:style==='lhr2'?86:73,SIN:style==='sin3'||style==='sin4'?71:81,
     PKX:69,CAN:86,HGH:82,DXB:70,FRA:71,KUL:74,MAD:72,CDG:77,PEK:style==='t2'?72:80,PVG:$('pvgView').value==='pair'?70:82,TFU:view==='hall'?62:73,LAX:69,TPE:70,PHX:77,DEN:85,DEL:73,DOH:79,
-    YNJ:72,ICN:86,JFK:78,NRT:85,BCN:83,FCO:82})[theme]||90;
+    SZX:shenzhenStand(style)?83:74,YNJ:72,ICN:86,JFK:78,NRT:85,BCN:83,FCO:82})[theme]||90;
  return {model:'auto',coverage,posX:null,posY:null,brightness:63,blur:0,view,solid:'#16181c',mount:'auto'}
 }
 function frameFor(style){
@@ -162,7 +162,7 @@ function drawTower(d,close){
 // Ground plates have a clear foreground with no desks, window ledges or
 // queue barriers under the footprint. Suspended signs retain the high views.
 function floorScene(shot,style=$('variant').value){
- return isPillar(style)||isTriptychStand(style)||shot.mount==='desk'||theme==='PVG'&&$('pvgView').value==='pair'||
+ return isPillar(style)||isTriptychStand(style)||shenzhenStand(style)||shot.mount==='desk'||theme==='PVG'&&$('pvgView').value==='pair'||
   shot.mount==='floor'||shot.mount==='twin'||
   ((!shot.mount||shot.mount==='auto')&&(style==='sat1'||theme==='DEN'&&style==='local'||theme==='TPE'||hasFloorPost(style)))
 }
@@ -319,11 +319,21 @@ function framedTower(d,w,h,shot){
 }
 function composeFrame(d,style,val,w,h,shot){
  const pillar=isPillar(style);
- if(!hasScene(style,shot)){screen(d,style,val);return}
+ if(!hasScene(style,shot)){
+  if(shenzhenStand(style))ctx.clearRect(0,0,W,W*h/w);
+  screen(d,style,val);return
+ }
  ctx.save();ctx.setTransform(1,0,0,1,0,0);
  const mount=shot.mount==='auto'||!shot.mount?(hasFloorPost(style)?'floor':'hanging'):shot.mount;
  const cabinet=theme==='PVG'&&val('pvgView')==='pair';
- if(mount==='desk'&&!pillar&&!isTriptychStand(style)){
+ if(shenzhenStand(style)){
+  const [nw,nh]=screenSize(style),sw=Math.min(w,h*nw/nh)*shot.coverage/100,sh=sw*nh/nw;
+  const {x,y}=subjectPosition(shot,w,h,sw,sh,true),base=y+sh;
+  lounge(w,h,shot,base);
+  contactShadow(x+sw/2,base,sw,sw*.38,shot);
+  ctx.save();ctx.translate(x,y);ctx.scale(sw/W,sw/W);screen(d,style,val);ctx.restore();
+  floorReflection(x,base,sw,sw*.5,shot)
+ }else if(mount==='desk'&&!pillar&&!isTriptychStand(style)){
   boardingDesk(d,style,val,w,h,shot,cabinet)
  }else if(cabinet){
   lounge(w,h,shot);

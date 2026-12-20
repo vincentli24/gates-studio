@@ -173,6 +173,7 @@ function changeTheme(k,reset=false){
   groupSetup(k)
  }else if(reset)groupSetup(k);
  if(reset){
+  $('szxView').value='stand';
   $('balloons').value='lilac';$('phase').value=matchMedia('(prefers-reduced-motion: reduce)').matches?'c11':'auto';
   $('t2Lang').value='cn';$('t2Panel').value='time';$('tripleView').value='stand';$('tripleSky').value='auto';$('tripleLayout').value='status';$('tfuView').value='gate';$('pvgView').value='pair';$('laxView').value='wall';$('hanedaView').value='sign';$('hanedaLang').value='ec';$('following').value=''
  }
@@ -236,7 +237,7 @@ $('fields').onsubmit=e=>e.preventDefault();
 $('fields').oninput=e=>{
  const {id,value}=e.target;changed.add(id);
  if(id==='flight'&&live&&theme==='PVG'&&!changed.has('share'))$('share').value=value.trim().toUpperCase().replace(/\s/g,'')==='KE888'?'MU8935':'';
- if(id==='laxView'||id==='hanedaView'||id==='tripleView'||id==='tfuView'||id==='pvgView')zoom=1;
+ if(['laxView','hanedaView','tripleView','tfuView','pvgView','szxView'].includes(id))zoom=1;
  if(id==='closeMins')$('closeMins').value=value.replace(/\D/g,'');
  if(id==='localGroup'&&$('status').value!=='boarding'){$('status').value='boarding';changed.add('status')}
  if(id==='next'&&value.includes('\n'))$('next').value=value.replace(/\n/g,' ');

@@ -22,7 +22,7 @@ scene.view_settings.view_transform='Standard'
 assert width%16==0
 scene.render.resolution_y=width*11//16
 scene.cycles.samples=2 if width>=1600 else 1
-if width>=1600 and model in ('TFU127','TFU216'):
+if width>=1600 and model in ('TFU127','TFU216','SZX3'):
     # Resolve the fine mullions, floor reflections and ventilation blades.
     scene.cycles.samples=6
 if width>=1600 and model in ('PVG1','PEK2'):
@@ -130,8 +130,11 @@ if model.startswith('TFU'):
     tianfu.envelope(model)
     part='02  Gate rooms and passenger routes'
     views,airfield=tianfu.rooms(model,groups)
-elif model=='PEK2':
-    import capital_t2 as study
+elif model in ('PEK2','SZX3'):
+    if model=='SZX3':
+        import baoan as study
+    else:
+        import capital_t2 as study
     study.ceiling()
     part='02  Gate rooms and passenger routes'
     views,airfield=study.interiors()

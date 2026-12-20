@@ -413,7 +413,7 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #sceneSolid::-webkit-color-swatch-wrapper{padding:0}
 #sceneSolid::-webkit-color-swatch{border:1px solid #ffffff35;border-radius:5px}
 #sceneModel,#mount{margin:0;min-width:0;text-overflow:ellipsis;height:39px;font-size:14px}
-#pvgLaterField small{font-size:12px;line-height:1.5;color:#999ca5}
+#pvgLaterField small,#szxLaterField small{font-size:12px;line-height:1.5;color:#999ca5}
 #coverageField{grid-column:1/-1}
 .frameLabel output{font:13px ui-monospace,monospace}
 .frameLabel input{height:23px;margin:0;accent-color:#eee}
