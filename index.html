@@ -51,6 +51,7 @@
    <div id="hubArea">
     <button id="pickHub" aria-haspopup="dialog" aria-controls="library" title="切换模板 (T)"><i data-i="grid"></i>换模板<kbd aria-hidden="true">T</kbd></button>
     <button id="shuffle" title="随机换一个模板"><i data-i="shuffle"></i>随机</button>
+    <button id="openCover" aria-haspopup="dialog" aria-controls="coverDialog" disabled><i data-i="image"></i>照片封面<i data-i="forward"></i></button>
    </div>
    <div id="themes" hidden></div>
   </div>
@@ -193,6 +194,35 @@
  </section>
  </aside>
 </main>
+<dialog id="coverDialog" aria-labelledby="coverHeading">
+ <div class="head"><h2 id="coverHeading">照片封面</h2><button id="closeCover" aria-label="关闭"><i data-i="close"></i></button></div>
+ <div class="coverStage">
+  <canvas id="coverPreview" width="720" height="960" role="img" aria-label="封面预览"></canvas>
+  <span id="coverMessage" role="status"></span>
+ </div>
+ <div class="coverControls">
+  <div class="coverUpload">
+   <button id="choosePhoto"><i data-i="plus"></i><span>上传照片</span></button>
+   <button id="removePhoto" hidden aria-label="移除照片"><i data-i="close"></i></button>
+   <input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden>
+   <select id="coverRatio" aria-label="封面比例"><option>3:4</option><option>4:5</option><option>1:1</option><option>9:16</option><option>16:9</option></select>
+  </div>
+  <p id="photoHint">示例照片 · 你的照片只在本机处理</p>
+  <div id="coverLooks" role="group" aria-label="封面风格">
+   <button data-look="fade" aria-pressed="true">叠印</button>
+   <button data-look="window" aria-pressed="false">舷窗</button>
+   <button data-look="strip" aria-pressed="false">画带</button>
+  </div>
+  <label class="coverRow mixRow"><span>机场叠影</span><input id="terminalMix" type="range" min="0" max="100" value="82"><output for="terminalMix" id="mixValue">82%</output></label>
+  <label class="titleField"><span>封面标题</span><input id="coverTitle" maxlength="46" autocomplete="off" placeholder="留空隐藏标题"></label>
+  <label class="coverRow"><span>航班信息</span><input type="checkbox" checked id="coverDetail"></label>
+  <label class="coverRow"><span>照片缩放</span><input id="photoScale" type="range" min="100" max="300" value="100"></label>
+  <label class="coverRow"><span>航显大小</span><input id="signScale" type="range" min="45" max="135" value="100"></label>
+  <label class="coverRow"><span>照片浓度</span><input id="photoStrength" type="range" min="20" max="100" value="97"></label>
+  <div class="coverRow"><span>拖动照片或航显调整位置</span><button id="resetCover"><i data-i="reset"></i>复位</button></div>
+ </div>
+ <div class="coverFoot"><small id="coverSize"></small><button id="saveCover" class="primary" disabled><i data-i="download"></i>导出封面</button></div>
+</dialog>
 <dialog id="carrierBrowser" aria-labelledby="carrierTitle">
  <div class="head"><h2 id="carrierTitle">选择航司</h2><button id="closeCarriers" aria-label="关闭航司库"><i data-i="close"></i></button></div>
  <div class="carrierSearch">

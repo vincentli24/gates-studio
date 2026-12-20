@@ -11,15 +11,22 @@ function browseOrder({h,index}){
 }
 const gallery=[...designs].sort((a,b)=>browseOrder(a)-browseOrder(b));
 const lastTemplateKey='gates-studio.last-template';
+// Sample by airport first so six variants at one terminal don't crowd out
+// single-design airports. Only start on a sign backed by its own concourse.
+const startingAirports=hubs.filter(h=>h.code!=='std'&&!h.airline).map(h=>{
+ const styles=Object.values(terminalModels).filter(([code])=>code===codeOf(h.code)).flatMap(entry=>entry[2]);
+ return designs.filter(d=>d.h===h&&styles.includes(d.style))
+}).filter(group=>group.length);
+function codeOf(key){return key==='hk'?'HKG':key.toUpperCase()}
+const drawOne=list=>list[Math.floor(Math.random()*list.length)];
 function randomTemplate(previous){
- const pool=designs.filter(({h})=>h.code!==previous);
- return pool[Math.floor(Math.random()*pool.length)]
+ return drawOne(designs.filter(({h})=>h.code!==previous))
 }
 function startTemplate(){
  if(resumeDisplay())return;
  let previous;
  try{previous=sessionStorage.getItem(lastTemplateKey)}catch{}
- const {h,style}=randomTemplate(previous);
+ const {h,style}=drawOne(drawOne(startingAirports.filter(group=>group[0].h.code!==previous)));
  lastLive=h.code;changeTheme(h.code,true,style)
 }
 function pickTemplate(k,style=Object.keys(variants[k])[0]){

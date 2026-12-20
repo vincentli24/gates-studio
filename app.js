@@ -57,7 +57,7 @@ for(const el of photos){
  if(media[k])el.firstElementChild.style.backgroundImage='url("'+media[k]+'")';
  el.onclick=()=>{if(k==='upload')return $('file').click();autoPhoto=false;bg=k;render()};
 }
-let theme='std',bg='tokyo',autoPhoto=true,ready=false,images={},changed=new Set(),manualFlight='',timer;
+let theme='std',bg='tokyo',autoPhoto=true,ready=false,images={},changed=new Set(),manualFlight='',timer,displayedFlight;
 const uploads=[null,null];
 const liveDefaults={
  hk:['cx','CX 261','33','00:05','巴黎','Paris','CDG','','23:25','23:12','Airbus A330-300',''],
@@ -603,7 +603,8 @@ function render(candidate){
   return
  }
  ctx.setTransform(w/W,0,0,w/W,0,0);ctx.imageSmoothingQuality='high';ctx.textBaseline='alphabetic';
- if(live)composeFrame(d,style,val,w,h,shot);else if(h===w*3)pillar(d);else if(w===h*4)wide(d);else if(w>h)landscape(d);else portrait(d,W*h/w);
+ if(live){composeFrame(d,style,val,w,h,shot);displayedFlight=d}
+ else if(h===w*3)pillar(d);else if(w===h*4)wide(d);else if(w>h)landscape(d);else portrait(d,W*h/w);
  layout();boardReady();
  clearTimeout(phaseTimer);
  if(live&&theme==='PEK'&&style==='t3'&&val('phase')==='auto')phaseTimer=setTimeout(cycleT3,6000)

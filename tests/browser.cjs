@@ -48,9 +48,12 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   }
   // A fresh start offers a different design, without pre-filtering the picker.
   const first=await page.evaluate(()=>theme);
+  assert(await page.evaluate(()=>!!matchedModel()&&theme!=='std'&&!byCode[theme].airline));
+  assert(await page.evaluate(()=>startingAirports.length===new Set(Object.values(terminalModels).map(model=>model[0])).size));
   await page.reload();
   await page.waitForFunction(()=>typeof ready!=='undefined'&&ready&&!$('export').disabled);
   assert.notEqual(await page.evaluate(()=>theme),first);
+  assert(await page.evaluate(()=>!!matchedModel()&&theme!=='std'&&!byCode[theme].airline));
   await page.click('#heroPick');
   assert(await page.evaluate(()=>library.open&&$('airports').childElementCount===designs.length&&
    $('airports').firstElementChild.getAttribute('aria-pressed')==='true'&&
@@ -63,6 +66,40 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.click('[data-template="PEK-triple"]');
   await page.waitForFunction(()=>!$('export').disabled&&Math.abs($('workspace').getBoundingClientRect().top)<2);
   assert.equal(await page.inputValue('#variant'),'triple');
+  // A cover gets its own layers. The editor must retain the native PEK stand.
+  await page.evaluate(()=>window.beforeCover=$('proof').toDataURL());
+  await page.click('#openCover');await page.waitForFunction(()=>!$('saveCover').disabled);
+  const sample=await page.evaluate(()=>$('coverPreview').toDataURL('image/jpeg',.45));
+  await page.setInputFiles('#coverFile','assets/tokyo.jpg');
+  await page.waitForFunction(()=>!$('removePhoto').hidden&&!$('saveCover').disabled);
+  const looks=new Set([sample]);
+  for(const id of ['fade','strip','window']){
+   await page.click('[data-look="'+id+'"]');
+   await page.waitForFunction(()=>new Promise(done=>requestAnimationFrame(()=>done(true))));
+   looks.add(await page.evaluate(()=>$('coverPreview').toDataURL('image/jpeg',.45)));
+  }
+  assert.equal(looks.size,4);
+  await page.click('[data-look=fade]');
+  const noTerminal=await page.evaluate(async()=>{
+   $('terminalMix').value='0';$('terminalMix').dispatchEvent(new Event('input'));
+   await new Promise(requestAnimationFrame);
+   return $('coverPreview').toDataURL('image/jpeg',.45)
+  });
+  assert.equal(await page.textContent('#mixValue'),'0%');
+  assert(!looks.has(noTerminal));
+  await page.click('#resetCover');
+  await page.click('[data-look=window]');
+  await page.fill('#coverTitle','测试航班');
+  await page.selectOption('#coverRatio','9:16');
+  await page.click('#saveCover');await page.waitForSelector('#save[href]');
+  assert.match(await page.getAttribute('#save','download'),/PEK-cover-1350x2400\.png$/);
+  assert(await page.evaluate(async()=>{
+   const img=$('exportProof').querySelector('img');await img.decode();
+   return img.naturalWidth===1350&&img.naturalHeight===2400
+  }));
+  await page.click('#close');
+  await page.click('#removePhoto');await page.click('#closeCover');
+  assert(await page.evaluate(()=>$('proof').toDataURL()===window.beforeCover));
   await page.click('#strip [aria-pressed=true]');
   assert.equal(await page.locator('#airports button').count(),3);
   await page.click('[data-template="PEK-t2"]');

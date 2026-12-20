@@ -187,9 +187,9 @@ function printImprint(src,route,meta){
  drawStamp(c,mode,width,margin,route,meta,imprint.credit.trim());
  return out
 }
-function showExport(prefix){
+function showExport(prefix,source=board){
  const src=document.createElement('canvas');
- src.width=board.width;src.height=board.height;src.getContext('2d').drawImage(board,0,0);
+ src.width=source.width;src.height=source.height;src.getContext('2d').drawImage(source,0,0);
  const touch=navigator.maxTouchPoints||/MicroMessenger/i.test(navigator.userAgent);
  const swatches=Object.entries(stampStyles).map(([key,[label]])=>
   '<button data-mode="'+key+'"><canvas width="600" height="80" aria-hidden="true"></canvas><span>'+label+'</span></button>').join('');

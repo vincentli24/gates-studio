@@ -6,7 +6,6 @@ function animatePart(el,frames,ms,delay=0){
  el.getAnimations().forEach(a=>a.cancel());
  el.animate(frames,{duration:ms,easing:'cubic-bezier(.18,.78,.18,1)',delay,fill:'backwards'})
 }
-const codeOf=k=>k==='hk'?'HKG':k.toUpperCase();
 function flipCode(value){
  const el=$('tiles');
  if(el.dataset.value===value)return;

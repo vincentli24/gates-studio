@@ -234,6 +234,7 @@ function subjectPosition(shot,w,h,sw,sh,grounded=false,padX=0,padY=0){
 }
 /*DEPTH_RENDERER*/
 function lounge(w,h,shot,base){
+ if(shot.gateOnly)return;
  if(shot.view==='solid'){rect(shot.solid||'#16181c',0,0,w,h);return}
  const key=loungeAsset(shot),img=images[key];
  // Preserve the level perspective and only shift within the spare image area.
