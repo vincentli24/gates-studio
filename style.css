@@ -14,8 +14,10 @@ body,h1,h2,p{margin:0}
 }
 .hero:before{
  content:"";position:absolute;inset:calc(-1 * var(--head)) 0 0;pointer-events:none;z-index:-1;
- background:linear-gradient(180deg,#07090dc2,#080a0d55 48%,#08090cb8),var(--hall) center 60%/cover
+ background:linear-gradient(180deg,#07090dc2,#080a0d55 48%,#08090cb8),var(--scene,var(--hall)) center 60%/cover;
+ transition:background-image .35s var(--ease)
 }
+.hero[data-scene]:not([data-scene="terminal-hall"]):before{background-position:center,center 48%}
 #enterStudio{display:none}
 #workspace{background:var(--base);outline:none}
 .workhead{text-shadow:0 1px 5px #000b}
@@ -307,10 +309,10 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
  }
  .hero:before{
   top:calc(-1 * var(--top));
-  background:linear-gradient(#08090c9c,#0b0c1120 30%,#0c0d0f06 49%,#090b0f73 74%,#090b0fdf),url("/*PORTRAIT*/") center/cover
+  background:linear-gradient(#08090c9c,#0b0c1120 30%,#0c0d0f06 49%,#090b0f73 74%,#090b0fdf),var(--scene,url("/*PORTRAIT*/")) center/cover
  }
  @media(min-aspect-ratio:4/5){
-  .hero:before{background-image:linear-gradient(#07090db5,#0b0c1147 48%,#090b0fd6),var(--hall)}
+  .hero:before{background-image:linear-gradient(#07090db5,#0b0c1147 48%,#090b0fd6),var(--scene,var(--hall))}
  }
  #enterStudio{
   display:flex;justify-self:center;padding:0 23px;gap:16px;min-height:48px;
@@ -503,6 +505,7 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #attribution{margin-top:8px;justify-content:center;gap:12px;font-size:14px;line-height:24px}
  #viewRef:before{margin-right:12px}
  #attribution #basis{display:none}
+ .hero:not(.poster) #currentName[data-terminal]:after{content:" · " attr(data-terminal)}
  html:lang(en) .hero:not(.poster) #attribution #basis{display:inline}
  #viewRef{min-height:32px}
  .poster #tiles{display:none}

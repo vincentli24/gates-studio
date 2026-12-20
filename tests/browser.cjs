@@ -29,7 +29,9 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    });
    console.log('Missing carrier artwork:',marks);
    assert(!marks.length,'Check the mark sources before deploying');
-   assert(await page.evaluate(()=>!!media.airportLAX),'Missing LAX airport wordmark')
+   for(const code of ['LAX','PHX','TPE']){
+    assert(await page.evaluate(code=>!!media['airport'+code],code),'Missing airport mark '+code)
+   }
   }
   // Editor language is a preference. Changing it must preserve artwork and draft data.
   await page.fill('#flight','CX 812');
@@ -71,6 +73,21 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     }
     await document.fonts.ready;render();
     if($('variant').value!==s||board.width<1||board.height<1)throw Error(k+' '+s);
+    const terminal=Object.entries(terminalModels).find(([,e])=>e[0]===(k==='hk'?'HKG':k)&&e[2].includes(s));
+    if(terminal){
+     const [model,[,label]]=terminal;
+     const key=model==='HKG1'?'terminal-hall':'terminal-'+model+'-'+(s==='triple'?'apron':'hall');
+     while($('hero').dataset.scene!==key){
+      if(performance.now()>until)throw Error('Hero '+s+' expected '+key);
+      await new Promise(resolve=>setTimeout(resolve,25))
+     }
+     if(label&&$('currentName').dataset.terminal!==label)throw Error('Wrong terminal label '+s);
+     if(model!=='HKG1'&&!getComputedStyle($('hero'),'::before').backgroundImage.includes(media[key].slice(-80)))throw Error('Hero image '+key)
+    }
+    if(k==='PHX'&&media.airportPHX){
+     const pixel=(x,y)=>board.getContext('2d').getImageData(Math.round(x*board.width/1200),Math.round(y*board.width/1200),1,1).data[0];
+     if(!images.airportPHX||pixel(75,118)<235||pixel(335,75)<235||pixel(335,141)>80)throw Error('PHX F3 wordmark')
+    }
     if(k==='LAX'&&media.airportLAX){
      // Blue LA and black X sit only on gate number tiles, above the flight information.
      const sample=(x,y)=>board.getContext('2d').getImageData(Math.round(x*board.width/1200),Math.round(y*board.width/1200),1,1).data;
@@ -92,6 +109,25 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     assert(site||!await page.evaluate(()=>carriers.CA.mark),'Do not write carrier marks into source thumbnails');
     fs.writeFileSync(folder+k+(index?'-'+s:'')+'.jpg',Buffer.from(jpg,'base64'))
    }
+  }
+  // The Taoyuan symbol belongs to the automatic A6 cabinet only.
+  if(site){
+   await page.evaluate(()=>{changeTheme('TPE',true);render()});
+   await page.waitForFunction(()=>!$('export').disabled);
+   assert(!await page.evaluate(()=>!!images.airportTPE));
+   for(const mount of ['auto','hanging']){
+    await page.evaluate(mount=>{
+     const id=$('variant').value;
+     shots.set(shotId(id),{...frameDefaults(id),view:'solid',mount,pick:'4:5',ratio:[4,5]});render()
+    },mount);
+    await page.waitForFunction(()=>!$('export').disabled);
+    assert.equal(await page.evaluate(()=>{
+     const c=board.getContext('2d'),w=board.width,h=board.height;
+     const data=c.getImageData(w*.5,h*.86,w*.32,h*.07).data;
+     return data.some((v,i)=>i%4===0&&v>210&&data[i+1]>70&&data[i+2]<50)
+    }),mount==='auto','TPE logo '+mount)
+   }
+   await page.evaluate(()=>shots.delete(shotId($('variant').value)))
   }
   for(const width of [320,393,1280]){
    await page.setViewportSize({width,height:780});
@@ -214,7 +250,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   // and cancelling the editor must not overwrite it.
   await page.evaluate(()=>{
    changeTheme('std',true);$('origin').value='PVG';$('airport').value='HND';
-   if(autoModel()!=='PVG1')throw Error('Match the origin only');
+   if(autoModel()!=='PVG1'||heroAsset('local',{pick:'native'})!=='terminal-PVG1-hall')throw Error('Match the origin only');
    $('origin').value='XXX';
    if(matchedModel())throw Error('Unexpected airport');
    changeTheme('HND',true);$('variant').value='hnd72';configureFields(true);render()
@@ -229,8 +265,10 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   assert(await page.isHidden('#sceneModel'));
   await page.selectOption('#sceneView','hall');
   await page.waitForFunction(()=>!!images['terminal-PEK2-hall']&&!$('export').disabled);
+  assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-HND2-hall');
   await page.click('#frameApply');
   await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled&&board.width===2304);
+  assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-PEK2-hall');
   await page.click('#openRatio');
   assert.equal(await page.inputValue('#sceneModel'),'PEK2');
   await page.click('#resetScene');
@@ -238,6 +276,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.click('#frameCancel');
   await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled);
   assert.equal(await page.evaluate(()=>loungeAsset(frameFor('hnd72'))),'terminal-PEK2-hall');
+  assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-PEK2-hall');
   await page.evaluate(()=>shots.delete(shotId('hnd72')));
   // The phone header, display settings and form should never share a crowded row.
   await page.evaluate(()=>changeTheme('ua',true));

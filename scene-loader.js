@@ -23,6 +23,25 @@ function fetchSceneAsset(key){
  }
  return loadingAssets.get(key)
 }
+// Share pending loads with the canvas, but never block PNG export on decoration.
+let heroTarget;
+async function syncHero(key){
+ if(key===heroTarget)return;
+ heroTarget=key;
+ const hero=$('hero');
+ if(key!=='terminal-hall'&&!images[key]){
+  try{await fetchSceneAsset(key)}
+  catch{
+   if(heroTarget===key){heroTarget=null;hero.style.removeProperty('--scene');delete hero.dataset.scene}
+   return
+  }
+ }
+ if(key!==heroTarget)return;
+ // Hong Kong's dedicated portrait is framed for narrow screens.
+ if(key==='terminal-hall')hero.style.removeProperty('--scene');
+ else hero.style.setProperty('--scene','url("'+media[key]+'")');
+ hero.dataset.scene=key
+}
 function ensureScene(style,shot,w,h){
  const serial=++pendingFrame,keys=new Set();
  const identity=code=>{
@@ -40,7 +59,9 @@ function ensureScene(style,shot,w,h){
   if(byCode[theme].airline||theme==='hk')identity(theme.toUpperCase());
   if(theme==='dl')keys.add('dlMono');
   if(theme==='DEN')identity('UA');
-  if(theme==='LAX'&&$('laxView').value==='wall'&&media.airportLAX)keys.add('airportLAX');
+  if(theme==='LAX'&&['lax134','lax148'].includes(style)&&$('laxView').value==='wall'&&media.airportLAX)keys.add('airportLAX');
+  if(theme==='PHX'&&style==='local'&&media.airportPHX)keys.add('airportPHX');
+  if(theme==='TPE'&&style==='local'&&shot.pick!=='native'&&shot.mount==='auto'&&media.airportTPE)keys.add('airportTPE');
   if(isGlobal(theme)&&!byCode[theme].airline)identity(currentCarrier);
   if(terminalSets[theme]){
    if(['lhr2','sin1','sin2','sin3','bkk','sat1'].includes(style))keys.add('markAlliance');
@@ -70,7 +91,7 @@ function ensureScene(style,shot,w,h){
    if(style==='tower'&&shot.pick==='native')keys.add('hkgate');
    if($('balloons').value==='leaves')keys.add('leaves')
   }
-  if(shot.view!=='solid'&&(shot.pick!=='native'||style==='pillar'||isTriptychStand(style)))keys.add(loungeAsset(shot))
+  if(shot.view!=='solid'&&hasScene(style,shot))keys.add(loungeAsset(shot,style))
  }else if(media[bg])keys.add(bg);
  const tasks=[...keys].filter(k=>!images[k]).map(fetchSceneAsset);
  if(live&&['PEK','YNJ','TFU','PVG'].includes(theme)&&!pekReady){

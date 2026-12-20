@@ -8,7 +8,7 @@ function frameDefaults(style=$('variant').value){
  // Large square signs can hide the entire room, especially in portrait.
  const coverage=style==='triple'?92:style==='t3'||style==='vertical'?78:
   ({BKK:style==='sat1'?86:78,LHR:style==='lhr2'?86:73,SIN:style==='sin3'||style==='sin4'?71:81,
-    MAD:72,CDG:77,PEK:80,PVG:82,LAX:69,TPE:76,PHX:77,DEN:85,DEL:73,DOH:79,
+    MAD:72,CDG:77,PEK:80,PVG:82,LAX:69,TPE:70,PHX:77,DEN:85,DEL:73,DOH:79,
     YNJ:72,ICN:86,JFK:78,NRT:85,BCN:83,FCO:82})[theme]||90;
  return {model:'auto',coverage,placement:0,brightness:63,blur:0,view:preferredView(style),solid:'#16181c',mount:'auto'}
 }
@@ -185,11 +185,25 @@ function preferredView(style){
  if(theme==='DEN')return 'apron';
  return 'hall'
 }
-function loungeAsset(shot){
+function hasScene(style,shot){
+ return shot.pick!=='native'||style==='pillar'||isTriptychStand(style)
+}
+function loungeAsset(shot,style=$('variant').value){
  const view=['apron','gallery'].includes(shot.view)?shot.view:'hall';
- const model=shot.model&&Object.hasOwn(terminalModels,shot.model)?shot.model:autoModel();
+ const model=shot.model&&Object.hasOwn(terminalModels,shot.model)?shot.model:autoModel(style);
  if(model!=='HKG1')return 'terminal-'+model+'-'+view;
- return (floorScene(shot)?'terminal-floor-':'terminal-')+view
+ return (floorScene(shot,style)?'terminal-floor-':'terminal-')+view
+}
+// Native faces and solid backgrounds have no visible camera selection.
+// The masthead can still show the departure concourse in those cases.
+function heroAsset(style,shot){
+ if(!live)return 'terminal-hall';
+ if(hasScene(style,shot)&&shot.view!=='solid'){
+  const view=loungeAsset(shot,style);
+  return view==='terminal-floor-hall'?'terminal-hall':view
+ }
+ const model=autoModel(style);
+ return model==='HKG1'?'terminal-hall':'terminal-'+model+'-hall'
 }
 // Keep the usual center alignment until shrinking a sign would place its
 // base behind the clear portion of the floor. This also covers narrow crops.
@@ -305,7 +319,7 @@ function framedTower(d,w,h,shot){
 }
 function composeFrame(d,style,val,w,h,shot){
  const pillar=isPillar(style);
- if(shot.pick==='native'&&style!=='pillar'&&!isTriptychStand(style)){screen(d,style,val);return}
+ if(!hasScene(style,shot)){screen(d,style,val);return}
  ctx.save();ctx.setTransform(1,0,0,1,0,0);
  lounge(w,h,shot);
  const mount=shot.mount==='auto'||!shot.mount?(hasFloorPost(style)?'floor':'hanging'):shot.mount;

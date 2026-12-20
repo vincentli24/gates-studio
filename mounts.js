@@ -82,6 +82,17 @@ function boardingDesk(d,style,v,w,h,shot,cabinet){
  ctx.restore()
 }
 
+// The A6 identification is printed on the lower cabinet, outside the LCD.
+function taoyuanBadge(right,bottom,room,sw){
+ const size=Math.min(sw*.108,room*.81);
+ if(size<sw*.046)return;
+ const y=bottom-room/2;
+ ctx.save();ctx.translate(right-4.12*size,y);ctx.scale(size,size);
+ if(images.airportTPE)ctx.drawImage(images.airportTPE,0,-.5,1,1);
+ type('桃 園 國 際 機 場',1.09,-.12,.37,3.03,650,'#f0f0f3');
+ type('Taoyuan International Airport',1.09,.20,.219,3.03,550,'#dddfe5');
+ ctx.restore()
+}
 // Airport-specific fittings are part of the automatic installation only.
 // A manual mount always uses the unmodified front face.
 function isFacade(style){
@@ -104,6 +115,7 @@ function airportFitting(style,x,y,sw,sh,w,h,t,shot){
   const foot=wide?sw*1.13:body,base=Math.min(h,h*.938+Math.max(0,end-h*.86));
   rect(wide?'#282b31':edge(x,sw,[[0,'#494e53'],[.5,'#393f44'],[1,'#25292f']]),cx-body/2,end-t,body,base-end+t);
   rect('#14171d',cx-body/2,end,body,1.9*t);
+  if(wide&&style==='local')taoyuanBadge(x+sw*.96,base-3*t,base-end-5*t,sw);
   if(base<h){
    contactShadow(cx,base,foot,.19*sw,shot);
    rect('#0b0c10',cx-foot/2,base-3*t,foot,3*t);

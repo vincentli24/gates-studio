@@ -13,6 +13,14 @@ from pathlib import Path
 REGISTRY = 'https://registry.npmjs.org/soaring-symbols/-/soaring-symbols-0.6.6.tgz'
 PACKAGE = '4d3f7e11c5738d8c7a228bc5b385d03df2d961b992196b00d322f35c63983649'
 CACHE = Path('.marks-cache')
+AIRPORT_MARKS = {
+    'LAX': ('https://upload.wikimedia.org/wikipedia/commons/6/66/LAX_blue_logo.svg',
+            'f7f233edf941eac26d8e40e8bab8b3b2080ee4b241ab655fa1ea4f8d27769a5e'),
+    'PHX': ('https://www.skyharbor.com/theme/2022/assets/img/logo--phx.svg',
+            'f4b37b28498389416902fcae25ec75e1b813457e43979226d19d8027b434ec00'),
+    'TPE': ('https://upload.wikimedia.org/wikipedia/commons/b/ba/Taoyuan_Airport_Logo.svg',
+            '70ee22beaf55ac37c9ea9312cedbc5b7cbd83ffedd73ae3f2cf6ab04857826e2'),
+}
 
 
 def fetch(url, digest):
@@ -93,11 +101,18 @@ def install(assets, carriers):
         art[code.lower()+'Icon'] = art['badge'+code]
     art['dlMono'] = art['dlWhite']
     # Keep the airport mark separate from airline artwork and flight codes.
-    lax = fetch('https://upload.wikimedia.org/wikipedia/commons/6/66/LAX_blue_logo.svg',
-                'f7f233edf941eac26d8e40e8bab8b3b2080ee4b241ab655fa1ea4f8d27769a5e')
-    if not lax:
-        raise RuntimeError('Could not verify the LAX airport wordmark')
-    art['airportLAX'] = image(lax.read_bytes())
+    for code, (url, digest) in AIRPORT_MARKS.items():
+        path = fetch(url, digest)
+        if not path:
+            raise RuntimeError(f'Could not verify the {code} airport mark')
+        raw = path.read_bytes()
+        if code == 'TPE':
+            # A6 uses the square symbol with a separate bilingual inscription.
+            # Omit the grey English lettering in the horizontal source file.
+            raw = re.sub(rb'<(?:path|polygon) fill="#9D9D9E"[^>]+/>', b'', raw)
+            raw = raw.replace(b'width="500px" height="208.753px"',
+                              b'width="512" height="512" viewBox="0 0 208.753 208.753"')
+        art['airport'+code] = image(raw)
     assets.update(art)
     missing = [k for k in carriers if not carriers[k].get('mark')]
     print(f'Carrier identification: {len(carriers)-len(missing)}/{len(carriers)}', *missing)

@@ -204,7 +204,9 @@ function airportPanel({k,s,t,mid,right,mark,band,fade,line,icon,d,v,H,navy,blue,
  }
  if(k==='PHX'){
   band('#f3f4ee',0,H);band('#27364b',0,213);
-  t('PHX',54,106,129,408,white,800);right('GATE '+gate,1146,106,111,649);
+  if(s==='local'&&images.airportPHX)mark('airportPHX',201,106,348,94);
+  else t('PHX',36,106,129,408,white,800);
+  right('GATE '+gate,1160,106,111,649);
   brand(366,313,620,120,navy);right(d.number,1146,310,110,378,dark);
   line(404,'#a6b7bf');signTitle(dest,54,509,115,1092,86,500,dark);line(613,'#a6b7bf');
   t('Time',54,667,39,405,dark);t(dep,52,749,64,506,dark);t('Status',638,667,39,382,dark);t(status,639,749,68,504,board?'#ba402c':dark);

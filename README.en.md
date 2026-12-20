@@ -10,7 +10,7 @@
 
 Create a gate display for a trip, edit the flight details and save a PNG. The initial release contains 73 display variants plus a travel poster mode. Use the screen at its native aspect ratio or frame it against a charcoal terminal study or solid color. Choose White ink or Black ink for an overlay with adjustable opacity at the bottom of the original image. The [six footer styles](docs/watermarks.jpg) can also keep the original dimensions by adding margins. All eight styles support custom routes, flight details and credits.
 
-Open **Frame and background** and choose **Add airport scene** or a custom aspect ratio. Pick a terminal and camera from [36 architectural studies at 23 airports](docs/airport-models.md). Airport templates select a matching scene by default. The interiors are stylized and individual gates may vary.
+Open **Frame and background** and choose **Add airport scene** or a custom aspect ratio. Pick a terminal and camera from [36 architectural studies at 23 airports](docs/airport-models.md). Airport templates select a matching scene by default. The interiors are stylized and individual gates may vary. The home page follows the applied terminal and camera. For standalone screens and solid backgrounds it shows the departure concourse. See [gate photo notes](docs/airport-marks.md) for airport logo placement.
 
 Use the header menu to choose Simplified Chinese, Traditional Chinese or English. Universal displays and posters have their own language settings, including two bilingual combinations. Airport-specific designs retain local signage.
 

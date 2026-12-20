@@ -6,10 +6,10 @@ function modelLabel(id){
  return [code,terminal].filter(Boolean).join(' ')+' · '+(locale==='en'?airport.english:t(airport.name))
 }
 function syncFrame(){
- const native=working.pick==='native',exact=working.pick==='other';
+ const exact=working.pick==='other';
  const column=isPillar(activeStyle);
  $('exact').hidden=!exact;
- $('sceneControls').hidden=native&&activeStyle!=='pillar'&&!isTriptychStand(activeStyle);
+ $('sceneControls').hidden=!hasScene(activeStyle,working);
  const fixed=isTriptychStand(activeStyle)||column;
  const cabinet=theme==='PVG'&&$('pvgView').value==='pair';
  $('mountField').hidden=fixed;
