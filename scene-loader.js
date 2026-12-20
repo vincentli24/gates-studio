@@ -40,6 +40,7 @@ function ensureScene(style,shot,w,h){
   if(byCode[theme].airline||theme==='hk')identity(theme.toUpperCase());
   if(theme==='dl')keys.add('dlMono');
   if(theme==='DEN')identity('UA');
+  if(theme==='LAX'&&$('laxView').value==='wall'&&media.airportLAX)keys.add('airportLAX');
   if(isGlobal(theme)&&!byCode[theme].airline)identity(currentCarrier);
   if(terminalSets[theme]){
    if(['lhr2','sin1','sin2','sin3','bkk','sat1'].includes(style))keys.add('markAlliance');

@@ -17,6 +17,7 @@ jobs:
         with:
           path: .marks-cache
           key: marks-${{ hashFiles('assets/marks.json', 'marks.py') }}
+          restore-keys: marks-
       - run: python3 pack.py GatesStudio.html --marks
       - run: python3 tests/check.py
       - run: npm install --no-save --ignore-scripts playwright@1.56.1

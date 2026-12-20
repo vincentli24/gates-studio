@@ -28,7 +28,8 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     return missing
    });
    console.log('Missing carrier artwork:',marks);
-   assert(!marks.length,'Check the mark sources before deploying')
+   assert(!marks.length,'Check the mark sources before deploying');
+   assert(await page.evaluate(()=>!!media.airportLAX),'Missing LAX airport wordmark')
   }
   // Editor language is a preference. Changing it must preserve artwork and draft data.
   await page.fill('#flight','CX 812');
@@ -70,6 +71,14 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     }
     await document.fonts.ready;render();
     if($('variant').value!==s||board.width<1||board.height<1)throw Error(k+' '+s);
+    if(k==='LAX'&&media.airportLAX){
+     // Blue LA and black X sit only on gate number tiles, above the flight information.
+     const sample=(x,y)=>board.getContext('2d').getImageData(Math.round(x*board.width/1200),Math.round(y*board.width/1200),1,1).data;
+     for(const x of s==='lax148'?[0,600]:[0]){
+      const [r,g,b]=sample(x+21,33);
+      if(r>10||g<150||b<190||sample(x+96,33)[2]>45)throw Error('LAX header '+s+' '+x)
+     }
+    }
     const canvas=document.createElement('canvas'),ratio=Math.min(412/board.width,240/board.height);
     canvas.width=Math.round(board.width*ratio);canvas.height=Math.round(board.height*ratio);
     const c=canvas.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(board,0,0,canvas.width,canvas.height);

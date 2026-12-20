@@ -92,6 +92,12 @@ def install(assets, carriers):
         art[code.lower()] = art['wide'+code]
         art[code.lower()+'Icon'] = art['badge'+code]
     art['dlMono'] = art['dlWhite']
+    # Keep the airport mark separate from airline artwork and flight codes.
+    lax = fetch('https://upload.wikimedia.org/wikipedia/commons/6/66/LAX_blue_logo.svg',
+                'f7f233edf941eac26d8e40e8bab8b3b2080ee4b241ab655fa1ea4f8d27769a5e')
+    if not lax:
+        raise RuntimeError('Could not verify the LAX airport wordmark')
+    art['airportLAX'] = image(lax.read_bytes())
     assets.update(art)
     missing = [k for k in carriers if not carriers[k].get('mark')]
     print(f'Carrier identification: {len(carriers)-len(missing)}/{len(carriers)}', *missing)

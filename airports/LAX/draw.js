@@ -15,7 +15,9 @@
   rect(field,0,0,1200,H);
   if(!single)for(const x of twin?[0,600]:[0]){
    rect(ice,x,0,600,66);
-   t('LAX',x+16,33,57,140,'#104351',700);
+   const mark=images.airportLAX;
+   if(mark)ctx.drawImage(mark,x+16,8,50*mark.width/mark.height,50);
+   else t('LAX',x+16,33,57,140,'#104351',700);
    end('GATE',x+583,34,55,217,ink,400);
    mid(gate,x+300,186,218,555,ice,400);mid(stamp,x+300,316,26,572,ice)
   }
