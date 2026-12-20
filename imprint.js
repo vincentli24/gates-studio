@@ -1,5 +1,5 @@
 // Export works on a frozen copy, including the current phase of an animated sign.
-const imprint={mode:'off',credit:'',fit:false};
+const imprint={mode:'off',credit:'',fit:false,opacity:86};
 function imprintDefaults(){
  const read=id=>$(id).value.trim();
  const city=!$('english').hidden&&read('en')||!$('chinese').hidden&&read('cn')||!$('jpCityField').hidden&&read('jpCity')||'';
@@ -11,12 +11,14 @@ function imprintDefaults(){
  return {route:route.toUpperCase(),meta:meta.toUpperCase()}
 }
 const stampStyles={
- white:['白底','#ffffff'],black:['黑底','#101113'],minimal:['极简','#f3f2ee'],
+ white:['白底','#ffffff'],black:['黑底','#101113'],
+ lightInk:['透明白字',null],darkInk:['透明黑字',null],
+ minimal:['极简','#f3f2ee'],
  ticket:['登机牌','#fffcf2'],film:['胶片','#181614'],blueprint:['蓝图','#103b9c']
 };
 // Draw in 128-unit strips. Keep the original pixels outside the strip untouched.
 function drawStamp(c,mode,width,margin,route,meta,credit){
- const black=mode==='black',ink=black?'#fbfbfb':'#141518',muted=black?'#b5b9c0':'#666970';
+ const black=mode==='black'||mode==='lightInk',ink=black?'#fbfbfb':'#141518',muted=mode==='lightInk'?'#eef0f4':mode==='darkInk'?'#232427':black?'#b5b9c0':'#666970';
  const right=width-margin,center=width/2;
  const sans='"Helvetica Neue",Arial,sans-serif',mono='"SFMono-Regular",Consolas,"Liberation Mono",monospace';
  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
@@ -124,11 +126,24 @@ function drawStamp(c,mode,width,margin,route,meta,credit){
  label(credit,right,64,30,reserve-14,450,ink,'right')
 }
 const stampHeight=(w,h)=>Math.max(1,Math.round(Math.min(w*.126,h*.22)));
+const isOverlay=mode=>mode==='lightInk'||mode==='darkInk';
+const overlayHeight=(w,h)=>Math.max(1,Math.round(Math.min(w*.112,h*.16)));
 function printImprint(src,route,meta){
  const {mode,fit}=imprint;
  if(mode==='off')return src;
  const out=document.createElement('canvas'),c=out.getContext('2d');
  const {width:w,height:h}=src;
+ // Ink goes directly over the original, with no background layer or resampling.
+ if(isOverlay(mode)){
+  out.width=w;out.height=h;c.drawImage(src,0,0);
+  const bar=overlayHeight(w,h),unit=bar/128;
+  c.translate(0,h-bar);c.scale(unit,unit);
+  c.globalAlpha=imprint.opacity/100;
+  c.shadowColor=mode==='lightInk'?'#000000a0':'#ffffff80';
+  c.shadowBlur=3*unit;c.shadowOffsetY=unit;
+  drawStamp(c,mode,w/unit,w*.04/unit,route,meta,imprint.credit.trim());
+  return out
+ }
  const bar=stampHeight(w,h),pad=fit?Math.round(bar*.22):0;
  out.width=w;out.height=fit?h:h+bar;
  c.fillStyle=stampStyles[mode][1];c.fillRect(0,0,w,out.height);
@@ -150,16 +165,25 @@ function showExport(prefix){
  modal('保存图片','<div id="exportProof"><img alt="导出预览"><div id="exportProofSize" aria-live="polite"></div></div>'+
  '<div class="stampPanel"><div class="stampHead"><b>相机水印</b><button data-mode="off">无水印</button></div>'+
  '<div id="stampButtons" role="group" aria-label="水印样式">'+swatches+'</div>'+
- '<div id="stampDetails"><input id="stampRoute" aria-label="水印航线" maxlength="56" placeholder="航线或标题"><input id="stampMeta" aria-label="水印航班信息" maxlength="70" placeholder="航班信息"><input id="stampCredit" aria-label="署名" maxlength="24" placeholder="署名（选填）"><label><input type="checkbox" id="stampFit">留边保持原比例</label></div>'+
+ '<div id="stampDetails"><input id="stampRoute" aria-label="水印航线" maxlength="56" placeholder="航线或标题"><input id="stampMeta" aria-label="水印航班信息" maxlength="70" placeholder="航班信息"><input id="stampCredit" aria-label="署名" maxlength="24" placeholder="署名（选填）"><label id="fitLabel"><input type="checkbox" id="stampFit">留边保持原比例</label>'+
+ '<label id="inkControls" hidden><input id="inkOpacity" type="range" min="20" max="100" step="1" aria-label="水印不透明度"><output for="inkOpacity" id="inkValue"></output></label></div>'+
  '<canvas id="stampZoom" role="img" aria-label="水印细节预览" hidden></canvas>'+
  '<a class="primary" id="save">下载 PNG</a><small class="saveNote">'+(touch?'也可以长按预览图保存到相册':'也可右键点击预览图另存为')+'</small></div>');
  const {route,meta}=imprintDefaults(),save=$('save');
  $('stampRoute').value=route;$('stampMeta').value=meta;
  $('stampCredit').value=imprint.credit;$('stampFit').checked=imprint.fit;
+ $('inkOpacity').value=imprint.opacity;$('inkValue').textContent=imprint.opacity+'%';
  const buttons=all('.stampPanel [data-mode]');
  for(const sample of all('#stampButtons canvas')){
   const pen=sample.getContext('2d'),mode=sample.parentNode.dataset.mode;
-  pen.scale(.625,.625);pen.fillStyle=stampStyles[mode][1];pen.fillRect(0,0,960,128);
+  pen.scale(.625,.625);
+  if(isOverlay(mode)){
+   // Checkerboard only appears in the picker.
+   const tones=mode==='lightInk'?['#44505d','#566272']:['#e3e6e9','#c7ced4'];
+   for(let i=0;i<15;i++)for(let j=0;j<2;j++){
+    pen.fillStyle=tones[(i+j)%2];pen.fillRect(i*64,j*64,64,64)
+   }
+  }else{pen.fillStyle=stampStyles[mode][1];pen.fillRect(0,0,960,128)}
   drawStamp(pen,mode,960,32,'HKG  →  LHR','CX 251   ·   GATE 33','')
  }
  let pending;
@@ -175,7 +199,7 @@ function showExport(prefix){
    const detail=$('stampZoom');
    detail.hidden=imprint.mode==='off'||out.height<=out.width;
    if(!detail.hidden){
-    const h=stampHeight(src.width,src.height);
+    const h=(isOverlay(imprint.mode)?overlayHeight:stampHeight)(src.width,src.height);
     detail.width=Math.min(1280,out.width);detail.height=Math.round(detail.width*h/out.width);
     const crop=detail.getContext('2d');crop.imageSmoothingQuality='high';
     crop.drawImage(out,0,out.height-h,out.width,h,0,0,detail.width,detail.height)
@@ -187,14 +211,18 @@ function showExport(prefix){
  }
  function update(){
   for(const b of buttons)b.setAttribute('aria-pressed',imprint.mode===b.dataset.mode);
+  $('fitLabel').hidden=isOverlay(imprint.mode);$('inkControls').hidden=!isOverlay(imprint.mode);
   $('stampDetails').hidden=imprint.mode==='off';draw()
  }
  for(const b of buttons)b.onclick=()=>{imprint.mode=b.dataset.mode;update()};
  $('stampDetails').oninput=e=>{
   imprint.credit=$('stampCredit').value;imprint.fit=$('stampFit').checked;
   if(e.target.type==='checkbox')return draw();
+  if(e.target.id==='inkOpacity'){
+   imprint.opacity=Number(e.target.value);$('inkValue').textContent=imprint.opacity+'%'
+  }
   save.removeAttribute('href');save.setAttribute('aria-disabled','true');
-  clearTimeout(pending);pending=setTimeout(draw,180)
+  clearTimeout(pending);pending=setTimeout(draw,e.target.type==='range'?85:180)
  };
  dialog.addEventListener('close',()=>{clearTimeout(pending);src.width=src.height=0},{once:true});
  update()

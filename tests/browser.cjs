@@ -83,9 +83,9 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    await page.waitForFunction(()=>!$('export').disabled);
    await page.click('#export');
    const styles=await page.locator('#stampButtons button').evaluateAll(buttons=>buttons.map(b=>b.dataset.mode));
-   assert.deepEqual(styles,['white','black','minimal','ticket','film','blueprint']);
+   assert.deepEqual(styles,['white','black','lightInk','darkInk','minimal','ticket','film','blueprint']);
    const fingerprints=new Set();
-   for(const mode of styles){
+   for(const mode of styles.filter(m=>!m.endsWith("Ink"))){
     await page.click('[data-mode='+mode+']');
     if(mode==='white'){
      await page.fill('#stampRoute','HKG → HND');
@@ -109,11 +109,48 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
      if(!fit)fingerprints.add(signature)
     }
    }
-   assert.equal(fingerprints.size,styles.length);
+   assert.equal(fingerprints.size,6);
+   for(const mode of ['lightInk','darkInk']){
+    await page.click('[data-mode='+mode+']');
+    assert(await page.locator('#inkOpacity').isVisible());
+    assert(await page.locator('#stampFit').isHidden());
+    const samples=[];
+    for(const pct of [20,100]){
+     await page.fill('#inkOpacity',String(pct));
+     await page.waitForSelector('#save[href]');
+     assert.equal(await page.innerText('#inkValue'),pct+'%');
+     samples.push(await page.evaluate(async()=>{
+      const img=$('exportProof').querySelector('img');await img.decode();
+      const w=board.width,h=board.height;
+      if(img.naturalWidth!==w||img.naturalHeight!==h)throw Error('Overlay changed dimensions');
+      if(dialog.scrollWidth>dialog.clientWidth+1)throw Error('Overlay overflow');
+      const bar=overlayHeight(w,h),can=document.createElement('canvas');
+      can.width=w;can.height=h;
+      const pen=can.getContext('2d',{willReadFrequently:true});
+      pen.drawImage(board,0,0);
+      const before=pen.getImageData(0,0,w,h).data;
+      pen.drawImage(img,0,0);
+      const after=pen.getImageData(0,0,w,h).data;
+      let pixels=0,contrast=0;
+      for(let i=0;i<after.length;i+=4){
+       const delta=Math.abs(after[i]-before[i]);
+       if(!delta)continue;
+       if(i<4*w*(h-bar))throw Error('Changed image above overlay');
+       pixels++;contrast+=delta
+      }
+      if(!pixels||pixels>w*bar*.45)throw Error('Expected ink on a transparent background');
+      return contrast
+     }))
+    }
+    assert(samples[1]>samples[0]*2);
+   }
+   await page.click('[data-mode=white]');
+   assert(await page.isChecked('#stampFit'));
+
    await page.uncheck('#stampFit');await page.click('[data-mode=off]');
    assert(await page.evaluate(()=>$('save').href===board.toDataURL()&&$('stampZoom').hidden));
    await page.keyboard.press('Escape')
   }
-  assert.deepEqual(errors,[]);console.log(table.length+' templates, offline assets, six watermark styles and PNG exports passed')
+  assert.deepEqual(errors,[]);console.log(table.length+' templates, offline assets, eight watermark styles and PNG exports passed')
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

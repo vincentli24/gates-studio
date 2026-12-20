@@ -622,7 +622,7 @@ $('help').onclick=()=>modal('使用说明',
  '<p><b>机场航显</b><br>按 T 搜索机场、航司或航班号。找不到专用模板时，输入出发机场三字码，选择通用航显。再次点击已选缩略图可以切换款式。</p>'+
  '<p><b>界面语言</b><br>顶部菜单切换编辑器语言。屏幕语言单独设置，部分机场模板固定使用当地文字。航班、天气和时间均为手动填写的示例。</p>'+
  '<p><b>航空公司</b><br>点航司名称可按代码、简称或全名搜索。航司专用模板固定品牌。首都机场下一航班可填「13:05 CA1533 上海虹桥」。</p>'+
- '<p><b>导出</b><br>选择画幅可调整背景、支架和位置。导出时可选六款水印，修改航线、航班信息和署名。勾选留边可保留原尺寸。手机上可长按图片保存。</p>'+
+ '<p><b>导出</b><br>选择画幅可调整背景、支架和位置。选择透明白字或透明黑字可直接叠印在图片下方，并调节不透明度。六款底栏水印可勾选留边保持原尺寸。手机上可长按图片保存。</p>'+
  '<p><b>投稿与纠错</b><br>'+links([['GitHub','https://github.com/vincentli24/gates-studio'],['登机口参考','https://github.com/vincentli24/gates-studio/issues/new?template=gate.yml'],['报告问题','https://github.com/vincentli24/gates-studio/issues/new?template=correction.md']])+'</p>'+
  '<p><b>版式参考</b><br>'+links(designSources)+'</p><p><b>开源版</b><br>图片在本机生成。候机厅用 Blender 建模，部分背景由 AI 生成。航司使用文字标识。目录包含 Soaring Symbols 数据。A350 模型来自 Flightradar24（GPLv2）。本工具与机场及航司无隶属关系。</p>');
 $('reset').onclick=()=>{
