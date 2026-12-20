@@ -151,6 +151,27 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    assert(await page.evaluate(()=>$('save').href===board.toDataURL()&&$('stampZoom').hidden));
    await page.keyboard.press('Escape')
   }
-  assert.deepEqual(errors,[]);console.log(table.length+' templates, offline assets, eight watermark styles and PNG exports passed')
+  // Each view has a level, floor-visible render and a higher framing.
+  await page.evaluate(async()=>{
+   for(const [key,id,mount,ground] of [['hk','pillar','auto',true],['PEK','triple','auto',true],
+    ['BKK','sat1','auto',true],['HND','hnd72','hanging',false]]){
+    changeTheme(key,true);$('variant').value=id;configureFields(true);
+    for(const view of ['hall','apron','gallery']){
+     const shot={...frameDefaults(id),view,mount,pick:'1:1',ratio:[1,1],coverage:78};
+     shots.set(shotId(id),shot);render();
+     const until=performance.now()+8000;
+     while($('export').disabled){
+      if(performance.now()>until)throw Error(key+' '+view+' timed out');
+      await new Promise(resolve=>setTimeout(resolve,35))
+     }
+     const expected=(ground?'terminal-floor-':'terminal-')+view;
+     const img=images[expected];
+     if(loungeAsset(shot)!==expected||!img||img.width*9!==img.height*16)throw Error(expected);
+     if(ground&&floorTop(1000,370,shot)+370<826)throw Error('Footprint above floor');
+    }
+    shots.delete(shotId(id))
+   }
+  });
+  assert.deepEqual(errors,[]);console.log(table.length+' templates, six concourse views, offline assets, eight watermark styles and PNG exports passed')
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

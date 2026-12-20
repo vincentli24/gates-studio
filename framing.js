@@ -153,8 +153,21 @@ function drawTower(d,close){
  ctx.save();ctx.beginPath();ctx.rect(0,618,600,705);ctx.clip();ctx.translate(0,-162);towerFace(d);ctx.restore();
  ctx.restore()
 }
+// Ground plates have a clear foreground with no desks, window ledges or
+// queue barriers under the footprint. Suspended signs retain the high views.
+function floorScene(shot,style=$('variant').value){
+ return isPillar(style)||isTriptychStand(style)||shot.mount==='desk'||
+  shot.mount==='floor'||shot.mount==='twin'||
+  ((!shot.mount||shot.mount==='auto')&&(style==='sat1'||hasFloorPost(style)))
+}
 function loungeAsset(shot){
- return 'terminal-'+(['apron','gallery'].includes(shot.view)?shot.view:'hall')
+ const view=['apron','gallery'].includes(shot.view)?shot.view:'hall';
+ return (floorScene(shot)?'terminal-floor-':'terminal-')+view
+}
+// Keep the usual center alignment until shrinking a sign would place its
+// base behind the clear portion of the floor. This also covers narrow crops.
+function floorTop(h,height,shot){
+ return shot.view==='solid'?(h-height)/2:Math.max((h-height)/2,h*.826-height)
 }
 // Cache a softened copy of the terminal only. Three box passes on each
 // axis work in WebKit as well as browsers with Canvas2D filter support.
@@ -195,22 +208,11 @@ function terminalImage(img,amount){
 function lounge(w,h,shot){
  if(shot.view==='solid'){rect(shot.solid||'#16181c',0,0,w,h);return}
  const img=images[loungeAsset(shot)];
- // Lens shift fixes the vanishing line in each square plate. Recompose
- // around a standing traveller, without pitching the sign or stretching it.
- const [axis,horizon]=({hall:[.316,.638],apron:[.655,.558],gallery:[.398,.594]})[shot.view]||[.316,.638];
- const style=$('variant').value;
- const grounded=isPillar(style)||isTriptychStand(style)||style==='sat1';
- const desk=shot.mount==='desk';
- const targetY=desk?.495:grounded?.606:hasFloorPost(style)?.62:.73;
- const zoom=shot.view==='apron'&&hasFloorPost(style)&&!desk?1.17:1;
- const side=Math.max(w*zoom,h,targetY*h/horizon,(1-targetY)*h/(1-horizon));
- const targetX=shot.placement===0?(axis>.5?(grounded?.768:.742):.19):.18;
- const x=Math.max(w-side,Math.min(0,w*targetX-side*axis));
- const y=Math.max(h-side,Math.min(0,h*targetY-side*horizon));
- ctx.save();
- if(shot.placement<0){ctx.translate(w,0);ctx.scale(-1,1)}
- ctx.drawImage(terminalImage(img,shot.blur),x,y,side,side);
- ctx.restore();
+ // Keep the principal point on the centerline, even in portrait crops.
+ // Crop extra height around the floor or ceiling on panoramic canvases.
+ const side=Math.max(w,h*img.width/img.height),height=side*img.height/img.width;
+ const anchor=floorScene(shot) ? .743 : .32;
+ ctx.drawImage(terminalImage(img,shot.blur),(w-side)/2,(h-height)*anchor,side,height);
  const shade=ctx.createRadialGradient(w*.42,h*.51,Math.min(w,h)*.10,w*.5,h*.5,Math.hypot(w,h)*.55);
  shade.addColorStop(0,'#05102304');shade.addColorStop(.68,'#050c171e');shade.addColorStop(1,'#0306126b');
  rect(shade,0,0,w,h);
@@ -223,45 +225,52 @@ function floorPost(cx,y,span,h){
  const depth=Math.min(span*.085,h-y);
  if(depth>0)rect(grad(0,y,0,y+depth,[[0,'#000414a6'],[1,'#00041400']]),left,y,right-left,depth)
 }
-// Keep the sign orthographic against the angled wireframe terminal.
-function towerShadow(x,base,sw,direction){
- // Cast away from the apron windows, with a sharper core under the plinth.
- ctx.save();ctx.translate(x,base);ctx.scale(sw*direction,sw);
- function pool(x,y,w,h,density){
-  ctx.save();ctx.translate(x,y);ctx.scale(w,h);
-  const falloff=ctx.createRadialGradient(0,0,0,0,0,1);
-  for(const [at,alpha] of [[0,1],[.38,.82],[.72,.29],[1,0]])
-   falloff.addColorStop(at,'rgba(0,1,5,'+(density*alpha)+')');
-  rect(falloff,-1,-1,2,2);ctx.restore()
+// Dimensions are in output pixels, including when drawing a low-resolution proof.
+// Matte contact line, ambient occlusion and a shallow cast from the window wall.
+function contactShadow(x,y,width,depth,shot){
+ ctx.save();ctx.translate(x,y);
+ function pool(cx,cy,rx,ry,alpha){
+  ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);
+  const shade=ctx.createRadialGradient(0,0,0,0,0,1);
+  shade.addColorStop(0,'rgba(0,2,7,'+alpha+')');
+  shade.addColorStop(.52,'rgba(0,2,7,'+alpha*.55+')');shade.addColorStop(1,'rgba(0,2,7,0)');
+  rect(shade,-1,-1,2,2);ctx.restore()
  }
- ctx.save();ctx.transform(1,-.115,0,1,0,0);
- pool(-.98,.01,1.8,.21,.56);pool(-.53,.01,1.2,.12,.46);ctx.restore();
- pool(0,.015,.93,.118,.93);pool(0,.006,.76,.04,1);
- // A restrained, diffuse blue bounce on the polished floor.
- ctx.save();ctx.translate(0,.115);ctx.scale(.64,.28);
- const bounce=ctx.createRadialGradient(0,0,0,0,0,1);
- bounce.addColorStop(0,'#18246036');bounce.addColorStop(1,'#13215000');
- rect(bounce,-1,-1,2,2);ctx.restore();
+ if(shot.view!=='solid'){
+  pool(0,depth*.12,width*.55+depth*.86,depth*.42,.42)
+ }
+ pool(0,0,width*.63+depth*.4,depth*.34,.77);
+ pool(0,0,width*.59,depth*.105,.91);
+ rect(grad(0,0,0,depth*.09,[[0,'#01030ada'],[1,'#01030a00']]),-width*.49,-1,width*.98,depth*.09+1);
  ctx.restore()
+}
+// Reflect only the lower part of the rendered object. A small intermediate
+// canvas softens detail on rough granite without relying on CSS filters.
+let reflectionBuffer;
+function floorReflection(x,base,width,depth,shot){
+ const h=Math.min(ctx.canvas.height-base,depth);
+ if(h<2||width<2||shot.view==='solid')return;
+ const canvas=reflectionBuffer??=document.createElement('canvas');
+ canvas.width=Math.max(2,Math.round(width*.26));canvas.height=Math.max(2,Math.round(h*.15));
+ const p=canvas.getContext('2d');
+ p.drawImage(ctx.canvas,x,base-h,width,h,0,0,canvas.width,canvas.height);
+ const fade=p.createLinearGradient(0,0,0,canvas.height);
+ fade.addColorStop(0,'#0000');fade.addColorStop(.64,'#0001');fade.addColorStop(1,'#0005');
+ p.globalCompositeOperation='destination-in';p.fillStyle=fade;p.fillRect(0,0,canvas.width,canvas.height);
+ ctx.save();ctx.translate(x,base);ctx.scale(1,-1);ctx.drawImage(canvas,0,-h,width,h);ctx.restore()
 }
 function framedTower(d,w,h,shot){
  const f=Math.min(w/675,h/3370*shot.coverage/100),sw=f*600,sh=f*3300;
- const x=(w-sw)*(.5+.29*shot.placement),y=(h-sh)*.5;
- // Contact at the metal foot, with a short floor reflection and no surrounding halo.
- const base=y+sh;
- ctx.save();ctx.translate(x+sw/2,base);ctx.scale(sw,sw);
- const depth=Math.min(.46,(h-base)/sw);
- if(depth>0){
-  const falloff=grad(0,0,0,depth,[[0,'#81879433'],[.21,'#53596817'],[1,'#4c516200']]);
-  path([[-.5,0],[.5,0],[.52,depth],[-.52,depth]],falloff)
- }
- ctx.scale(.88,.062);
- const contact=ctx.createRadialGradient(0,0,.12,0,0,1);
- contact.addColorStop(0,'#000107eb');contact.addColorStop(.55,'#000106a6');contact.addColorStop(1,'#00010600');
- rect(contact,-1,-1,2,2);ctx.restore();
+ const x=(w-sw)*(.5+.29*shot.placement),y=floorTop(h,sh,shot),base=y+sh;
+ const ledge=sw*.035;
+ contactShadow(x+sw/2,base,sw+2*ledge,sw*.56,shot);
  ctx.save();ctx.translate(x,y);ctx.scale(f,f);
- rect('#070912',-3,-3,606,3306);
- towerFace(d);ctx.restore()
+ rect('#070912',-3,-3,606,3303);
+ towerFace(d);
+ // The pillar stays flat. Its projecting metal shoe ends on the floor.
+ rect(grad(0,3261,0,3300,[[0,'#979b9f'],[.12,'#696f75'],[.23,'#343a40'],[.84,'#24282d'],[1,'#090b0e']]),-21,3261,642,39);
+ ctx.restore();
+ floorReflection(x-ledge,base,sw+2*ledge,sw*.96,shot)
 }
 function composeFrame(d,style,val,w,h,shot){
  const pillar=isPillar(style);
@@ -288,17 +297,20 @@ function composeFrame(d,style,val,w,h,shot){
   // panels reserve more of the frame for the floor and boarding lanes.
   const sw=nw*f,sh=nh*f,offset=nw<nh?(w<h?.31:.21):.15;
   const x=(w-sw)*(.5+(side?.29:offset)*shot.placement);
-  const y=(h-sh)/2;
+  const freestanding=style==='sat1'&&(!shot.mount||shot.mount==='auto');
+  const y=freestanding?floorTop(h,sh,shot):(h-sh)/2;
   const line=Math.max(1,Math.min(sw,sh)*.013);
   // Size the post by the shorter edge so it stays proportional in both orientations.
-  if(style==='sat1'&&(!shot.mount||shot.mount==='auto'))towerShadow(x+sw/2,y+sh,sw,shot.placement<0?-1:1);
+  const base=y+sh+line*1.5;
+  if(freestanding)contactShadow(x+sw/2,base,sw+line*2.8,sw*.42,shot);
   else if(mount==='side'||mount==='twin')standModel(mount,x,y,sw,sh,w,h,shot);
   else if(mount==='floor')floorPost(x+sw/2,y+sh,Math.min(sw,sh),h);
   else for(const center of [x+sw*.22,x+sw*.78]){
    rect(grad(center-line,0,center+line,0,[[0,'#121821'],[.26,'#59606b'],[.6,'#292e36'],[1,'#0d1015']]),center-line,-1,line*2,y+2);
    rect('#16191d',center-1.6*line,y-3*line,line*3.2,line*3)
   }
-  monitor(d,style,val,x,y,sw,sh,line)
+  monitor(d,style,val,x,y,sw,sh,line);
+  if(freestanding)floorReflection(x-line,base,sw+line*2,sw*.59,shot)
  }
  ctx.restore()
 }

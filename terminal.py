@@ -1,6 +1,7 @@
 """HKG T1 gate concourse, untextured architectural study. Metres.
-blender -b -t 6 --factory-startup -P terminal.py -- 2560 hall
-blender -b -t 6 --factory-startup -P terminal.py -- 2560 apron  # or gallery
+blender -b -t 6 --factory-startup -P terminal.py -- 3456 hall
+blender -b -t 6 --factory-startup -P terminal.py -- 3456 apron  # or gallery
+Use floor-hall, floor-apron or floor-gallery for free-standing displays.
 Optional following arguments: output jpg path, editable blend path.
 """
 import bpy, math, os, sys
@@ -8,7 +9,9 @@ from mathutils import Vector as V
 from math import pi, sin, cos
 args=sys.argv[sys.argv.index('--')+1:]
 width=int(args[0])
-view=args[1]
+plate=args[1]
+ground=plate.startswith('floor-')
+view=plate.removeprefix('floor-')
 assert view in ('hall','apron','gallery')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
@@ -17,11 +20,11 @@ scene.cycles.samples=4 if width<1200 else 8
 scene.cycles.use_denoising=True
 scene.cycles.max_bounces=2
 scene.render.resolution_x=width
-scene.render.resolution_y=width
+scene.render.resolution_y=round(width*9/16)
 scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='JPEG'
 scene.render.image_settings.quality=96
-scene.render.filepath=os.path.abspath(args[2] if len(args)>2 else 'assets/terminal-'+view+'.jpg')
+scene.render.filepath=os.path.abspath(args[2] if len(args)>2 else 'assets/terminal-'+plate+'.jpg')
 scene.view_settings.view_transform='Standard'
 world=bpy.data.worlds.new('Night')
 scene.world=world
@@ -70,8 +73,8 @@ def finish(name,level,reflection=0,edge=0):
     mat.diffuse_color=(level*1.15,level*1.25,level*1.45,1)
     return mat
 
-stone=finish('Satin granite',.012,.53)
-tile=finish('Porcelain',.012,.33)
+stone=finish('Satin granite',.032 if ground else .012,.38 if ground else .53)
+tile=finish('Porcelain',.03 if ground else .012,.33)
 border=finish('Inlay',.004,.077)
 carpet=finish('Gate carpet',.009)
 joint=finish('Joints',.002)
@@ -111,9 +114,10 @@ def triangle(a,b,c,mat,inset=.023):
 # +Y runs along the concourse, +X across the hold room, Z up.
 part='01  Terrazzo, thresholds and inset carpet'
 box(joint,0,32,-.074,34,96,.14)
+joint_pitch=.989 if ground else .994
 for i in range(-15,15):
     for j in range(-12,71):
-        box(stone if i%8 else tile,i+.5,j+.5,-.026,.994,.994,.052)
+        box(stone if i%8 else tile,i+.5,j+.5,-.026,joint_pitch,joint_pitch,.052)
 for s in (-1,1):
     for x in (2.55,2.72,6.54):box(border,s*x,32,.004,.05,88,.005)
     for y in (-4,9,41,59):
@@ -219,7 +223,7 @@ def conveyor(x,start,end):
             box(diffuser,u,v+d*.515,.308,.11,.013,.039)
     box(al,x,start-.516,.049,1.26,1.02,.072)
     for t in range(5):box(steel,x,start-.14*t-.12,.088,1.25,.012,.004)
-for y in (1,39):
+for y in ((39,) if view=='hall' else (1,39)):
     for side in (-1,1):conveyor(side*1.34,y,y+32)
     box(al,0,y+.16,.493,.872,.84,.98)
     box(steel,0,y-.275,.508,.806,.013,.88)
@@ -257,6 +261,7 @@ for s in (-1,1):
         for j in (-3.6,-1.2,1.2,3.6):
             bank(s*9.92,y+j,8)
     for y in (34,47):
+        if ground and view=='gallery' and y==34 and s>0:continue
         x=s*6.4
         box(steel,x,y,1.96,.74,.28,3.92)
         box(wall,x,y-.155,2.2,.69,.033,3.29)
@@ -306,7 +311,7 @@ def gate(y):
         box(diffuser,9.025,u,1.42,.013,.131,.018)
         if dy<1:box(glass,9.73,u+.31,.71,.016,.52,.62)
     for lane in (-3,-1.86,.58,1.87):
-        for j in range(3):
+        for j in range(1 if view=="gallery" and y==30 else 3):
             x=8.53-1.58*j
             column(steel,x,y+lane,.004,.052,.166)
             column(al,x,y+lane,.052,.891,.032)
@@ -323,6 +328,7 @@ for z in (.16,.58):
 for y in range(-10,70,2):
     column(steel,13.26,y,.013,.72,.034)
 for j in (16,24):
+    if view=='apron':continue
     bank(10.41,j,8)
 part='08  Airfield and distant silhouettes'
 sky=finish('Haze',.215)
@@ -390,13 +396,16 @@ camera=bpy.data.cameras.new('Shifted architectural lens')
 cam=bpy.data.objects.new('Concourse view',camera)
 scene.collection.objects.link(cam)
 scene.camera=cam
-# Vertical lines stay upright. Only shift the lens to reframe the horizon.
-cam.location,yaw,camera.lens,camera.shift_y={
-    'hall': ((3.84,5.63,1.55),-.305,21,.138),
-    'apron': ((11.48,19.42,1.84),-1.46,24,.058),
-    'gallery': ((5.82,30.83,1.55),-2.19,23,.094)
+# Level one-point perspectives, perpendicular to the sign. Shift the
+# sensor vertically for hanging screens without tilting the window grid.
+camera.sensor_fit='VERTICAL'
+camera.sensor_height=36
+camera.shift_y=-.055 if ground else .17
+cam.location,yaw,camera.lens={
+    'apron': ((7.35,20,1.58),-pi/2,28),
+    'gallery': ((2.93,30,1.47),-pi/2,29),
+    'hall': ((0,21,1.5),0,25)
 }[view]
-camera.sensor_fit='HORIZONTAL'
 cam.rotation_euler=(pi/2,0,yaw)
 if len(args)>3:bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args[3]))
 bpy.ops.render.render(write_still=True)

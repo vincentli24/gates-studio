@@ -18,7 +18,10 @@ for key,relative in web.items():
     assert raw==base64.b64decode(embedded[key].split(',',1)[1]),key
     assert path.stem==hashlib.sha256(raw).hexdigest()[:20]
 for view in ('hall','gallery','apron'):
-    assert 'terminal-'+view in web
+    for prefix in ('terminal-','terminal-floor-'):
+        key=prefix+view
+        assert web[key].endswith('.jpg')
+        assert Path('assets',key+'.jpg').read_bytes()==Path('dist',web[key]).read_bytes()
 for p in Path('airports').glob('*/airport.json'):
     data=json.loads(p.read_text())
     for i,entry in enumerate(data['variants']):

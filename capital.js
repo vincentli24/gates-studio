@@ -160,9 +160,11 @@ function capitalTriptych(d,v){
 function capitalStand(d,v,w,h,shot){
  // E30 reference: 456 × 270 screen on a 600 × 638 free-standing frame.
  const scale=Math.min(w/1200,h/1276)*shot.coverage/100,sw=1200*scale;
- const x=(w-sw)*(.5+.44*shot.placement),y=(h-1276*scale)/2;
+ const x=(w-sw)*(.5+.44*shot.placement),y=floorTop(h,1276*scale,shot);
+ const base=y+1268*scale;
+ contactShadow(x+sw/2,base,1160*scale,158*scale,shot);
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
- towerShadow(600,1260,1050,shot.placement<0?-1:1);
+
  const steel=(x,w)=>grad(x,0,x+w,0,[[0,'#101217'],[.28,'#363a40'],[.53,'#171920'],[1,'#080910']]);
  const blue=capitalMode(v)==='forest';
  block(20,1226,1160,42,21,'#080a0e');
@@ -196,5 +198,6 @@ function capitalStand(d,v,w,h,shot){
  ctx.strokeStyle=green;ctx.lineWidth=4.5;
  ctx.stroke(new Path2D('M-60 1H-34M-51 -8L-61 1L-51 10M-24 18V-23H12V18M-28 1L-18 -10L-6 -6L3 4H10M-6 -6L-11 6L-1 13L4 21M-11 6L-18 20H-28'));
  ctx.beginPath();ctx.arc(-7,-14,4.3,0,7);ctx.fillStyle=green;ctx.fill();
- ctx.restore();ctx.restore()
+ ctx.restore();ctx.restore();
+ floorReflection(x+20*scale,base,1160*scale,240*scale,shot)
 }

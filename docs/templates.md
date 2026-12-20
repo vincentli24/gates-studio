@@ -58,10 +58,10 @@ node tests/browser.cjs
 
 ```sh
 python3 models/fetch.py
-blender -b --factory-startup --disable-autoexec -P terminal.py -- 2320 hall
-blender -b --factory-startup --disable-autoexec -P terminal.py -- 2320 apron
-blender -b --factory-startup --disable-autoexec -P terminal.py -- 2320 gallery
+for view in hall apron gallery floor-hall floor-apron floor-gallery; do
+  blender -b --factory-startup --disable-autoexec -P terminal.py -- 3456 "$view"
+done
 python3 pack.py GatesStudio.html
 ```
 
-可临时把尺寸改为 720 并在机位参数后指定预览文件路径。视点高度、偏航和移轴参数位于 terminal.py 末尾。构图变化时同步 framing.js 的地平线和裁切锚点，并在横屏、竖屏、立柱和柜台四种场景中复核。
+三个机位都使用水平相机与居中消失点。每个机位用垂直移轴分别取景，落地款自动选择以 `floor-` 开头的背景，给底座和倒影留出空间。调整模型时可用 960 宽度试渲染，在机位参数后另填预览文件路径。请同时检查横屏、竖屏和方图中窗框是否水平、底座是否落在空地上。

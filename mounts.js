@@ -34,7 +34,7 @@ function standModel(kind,x,y,sw,sh,w,h,shot){
   const space=h-y-sh,foot=space>sw*.32,base=foot?h-Math.min(h*.065,sw*.12):h;
   const t=sw*.031,cx=x+sw/2;
   if(foot){
-   towerShadow(cx,base,sw*.75,shot.placement<0?-1:1);
+   contactShadow(cx,base+t*.24,sw*.88,sw*.10,shot);
    block(cx-sw*.44,base-t*.4,sw*.88,t*.64,t*.21,'#0a0c11');
    block(cx-sw*.436,base-t*.56,sw*.872,t*.49,t*.2,'#34383f')
   }
@@ -59,7 +59,8 @@ function boardingDesk(d,style,v,w,h,shot,cabinet){
  const signH=signW/ratio,gap=cabinet?92:252,total=signH+gap+294;
  const scale=shot.coverage/100*Math.min(w/1040,h/total);
  const cx=(w-1040*scale)*(.5+.44*shot.placement)+520*scale;
- const y=(h-total*scale)*.5;
+ const y=floorTop(h,total*scale,shot);
+ contactShadow(cx,y+(signH+gap+291)*scale,930*scale,134*scale,shot);
  ctx.save();ctx.translate(cx,y);ctx.scale(scale,scale);
  const base=signH+gap;
  if(cabinet){
@@ -73,7 +74,7 @@ function boardingDesk(d,style,v,w,h,shot,cabinet){
   }
   monitor(d,style,v,-signW/2,0,signW,signH,Math.min(signW,signH)*.018)
  }
- towerShadow(0,base+288,890,shot.placement<0?-1:1);
+
  rect('#111419',-465,base+247,930,44);
  rect(grad(0,base,0,base+274,[[0,'#11141a'],[.17,'#363a42'],[1,'#272b32']]),-489,base+4,978,262);
  for(const x of [-164,164])rect('#191d23',x,base+18,2,248);
