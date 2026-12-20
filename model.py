@@ -25,7 +25,7 @@ scene.cycles.samples=2 if width>=1600 else 1
 if width>=1600 and model in ('TFU127','TFU216'):
     # Resolve the fine mullions, floor reflections and ventilation blades.
     scene.cycles.samples=6
-if width>=1600 and model=='PVG1':
+if width>=1600 and model in ('PVG1','PEK2'):
     # Sub-pixel gaps between the soffit ribs and crossing cables.
     scene.cycles.samples=12
 scene.cycles.max_bounces=1
@@ -130,6 +130,11 @@ if model.startswith('TFU'):
     tianfu.envelope(model)
     part='02  Gate rooms and passenger routes'
     views,airfield=tianfu.rooms(model,groups)
+elif model=='PEK2':
+    import capital_t2 as study
+    study.ceiling()
+    part='02  Gate rooms and passenger routes'
+    views,airfield=study.interiors()
 elif model in ('PKXA','CAN2','HGH4','FRA1B','KULH','DXBB'):
     import gate_rooms
     study=gate_rooms.studies[model]

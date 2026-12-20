@@ -194,7 +194,7 @@ def exterior(field,parking):
 
 
 def build(code):
-    if code in ('PEK3','PEK2','PVG1','YNJ'):return mainland(code)
+    if code in ('PEK3','PVG1','YNJ'):return mainland(code)
     if code[:3] in ('MAD','BCN','CDG','LHR','FCO'):return europe(code)
     if code[:3] in ('HND','NRT','ICN','TPE'):return east(code)
     if code[:3] in ('DEN','PHX','LAX','JFK'):return usa(code)
@@ -225,26 +225,6 @@ def mainland(code):
                 column(steel,x,y,5.72,.18,.41,40)
                 for k in SIDES:member(al,(x,y,5.76),(x+2.15*k,y,8.33),.19,.21)
         return [(1.76,17,1.55,0,23),(2.68,17.45,1.51,-90,27),(6.16,30.68,1.6,-90,27)],('hills',(32,34,-.28))
-    if code=='PEK2':
-        pavement(.94,tile)
-        wall_run(-4.7,4,31,4.4)
-        for y in (10,27,48):
-            shop(-4.67,y,4.1,9,4.25)
-            if y==48:
-                for k in (-1,1):
-                    bench(-5.8,y+k*3,7)
-                    column(steel,-4.91,y+k*1.9,0,2.76,.074,16)
-                    box(al,-4.91,y+k*1.9,2.75,.67,.34,.087)
-            else:
-                for j in range(-4,5):box(al,10.39,y+j*1.18,1.61,.09,.071,3.22)
-                box(spar,10.39,y,1.01,.08,10,.12)
-                lanes(7.87,y-2.5,2,1.06)
-            doorway(10.17,y-2.48,2.45,2.83,True)
-            desk(8.9,y+1.34,3.24,2,al)
-            belt((8.6,y-1.2),(5.6,y-1.2),(5.6,y+1.3),(7.82,y+1.3))
-        for y in range(33,43,2):bench(8.91,y,9,180)
-        for x in (2.54,2.65,-1.73):floor_lane(x,.088,steel)
-        return [(-.87,33.46,1.61,0,22),(3.86,27.56,1.57,-90,27),(3.47,43.7,1.44,-90,23)],('plain',(34,31,.74))
     if code=='PVG1':
         import pudong
         return pudong.rooms()

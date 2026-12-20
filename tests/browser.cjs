@@ -229,8 +229,10 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    }
    for(const [key,id,mount,ground,model] of [['hk','pillar','auto',true,'HKG1'],['PEK','triple','auto',true,'PEK3'],
     ['BKK','sat1','auto',true,'BKKS1'],['HND','hnd72','hanging',false,'HND2'],
-    ['PVG','local','auto',true,'PVG1']]){
+    ['PVG','local','auto',true,'PVG1'],['PEK','t2','auto',false,'PEK2']]){
     changeTheme(key,true);$('variant').value=id;configureFields(true);
+    if(id==='t2'&&(preferredView(id)!=='hall'||heroAsset(id,{pick:'native'})!=='terminal-PEK2-hall'))
+     throw Error('T2 must open on the perforated beam concourse');
     for(const view of ['hall','apron','gallery']){
      const shot={...frameDefaults(id),view,mount,pick:'1:1',ratio:[1,1],coverage:78};
      shots.set(shotId(id),shot);render();

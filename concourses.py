@@ -141,37 +141,6 @@ def build(code):
                     for j in range(12):box(al,x+3.5+j*.04,y+.12,3.618,.016,.57,.08)
         facade(z,1.37,0,'',2)
         piers(z,'square',11.77,12)
-    elif code=='PEK2':
-        # International hold area with barrel-vaulted bays over the upper gates.
-        def arc(i,y):
-            a=pi*i/64
-            return (12.31*cos(a),y,3.83+4.82*sin(a))
-        for i in range(64):
-            face(coffer,arc(i,-12),arc(i,72),arc(i+1,72),arc(i+1,-12))
-            member(al,arc(i,-12),arc(i,72),.051,.12)
-        for y in range(-12,72,2):
-            for i in range(64):
-                member(spar if y%8==0 else al,arc(i,y),arc(i+1,y),.37 if y%8==0 else .064,.46 if y%8==0 else .09)
-        for s in SIDES:
-            box(wall,s*12.34,30,3.32,.33,84,1.1)
-            for y in range(0,68,4):
-                box(diffuser,s*12.13,y,3.42,.19,.38,.12)
-                if y%8:continue
-                for k in SIDES:
-                    member(al,(s*12.13,y,3.85),(s*12.13,y+k*3.81,0),.19,.19)
-                box(spar,s*12.12,y,3.82,.35,.64,.48)
-        facade(lambda x,y:3.85,1.5,0,'',2)
-        # Low suspended ceiling, round vents and downlights at bus gate 08.
-        box(facet,4.5,18,3.85,10.5,26,1.18)
-        for y in range(5,32):
-            box(joint,4.5,y,3.25,10.5,.015,.02)
-            for x in range(10):
-                if y==5:box(joint,x,18,3.25,.014,26,.018)
-                if x%2==0 and y%2==0:
-                    column(diffuser,x+.5,y+.5,3.205,.055,.124,18)
-                if x%4==1 and y%5==0:
-                    ring(al,x+.55,y+.55,3.18,.28,.28,.043,.079,24)
-        for y in (9,17,25):column(al,6.72,y,0,3.26,.472,40)
     elif code[:3] in ('MAD','BCN','CDG','LHR','FCO'):
         europe(code)
     elif code[:3] in ('HND','NRT','ICN','TPE'):

@@ -22,7 +22,7 @@ PIERS = {
 # Open views through end glazing. The perimeter follows the vault or eave.
 # (bays, crown height, spring height, outward rake, airfield tower X)
 ENDS = {
-    'PEK2': (12, 8.65, 3.83, 0, -28), 'YNJ': (15, 3.68, 3.68, 0, 19),
+    'YNJ': (15, 3.68, 3.68, 0, 19),
     'CDG2F': (20, 9.95, 2.83, 4.3, None), 'LHR3': (9, 5.15, 5.15, 0, -11),
     'TPE1': (10, 6.21, 9.23, -.8, 24), 'DEN': (7, 7.45, 7.45, 1.8, None),
     'PHX': (11, 5.97, 5.97, .45, -19), 'JFK1': (14, 6.12, 4.94, 0, 9),
@@ -66,7 +66,7 @@ def through(code, groups):
 
 def glazing(code):
     bays, crown, spring, rake, tower = ENDS[code]
-    width = 12.31 if code == 'PEK2' else 14.1
+    width = 14.1
     def point(i, t):
         u = 2*i/bays-1
         height = spring+(crown-spring)*sqrt(max(0, 1-u*u))
