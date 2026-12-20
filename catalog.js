@@ -55,7 +55,7 @@ Object.assign(variantRefs,{t2:'https://www.sohu.com/a/882184223_115865',destinat
 const eras={original:'原创模板',recent:'现行参考',history:'历史样式',unknown:'年代待核'};
 function eraFor(k,style){
  if(k==='std')return 'original';
- if(terminalSets[k])return ['sin3','lhr3','lhr2'].includes(style)?'history':'unknown';
+ if(terminalSets[k])return terminalSets[k][style]?.[4]==='historical'||['sin3','lhr3','lhr2'].includes(style)?'history':'unknown';
  if(['zone','navy','older','legacy','rows','msplit','sky'].includes(style)||['B6','HA','NK'].includes(k))return 'history';
  if(['zoneNow','dark','queue'].includes(style)||['WN','PHX','ICN','JFK'].includes(k)||['PEK','YNJ','PVG'].includes(k))return 'recent';
  return 'unknown'

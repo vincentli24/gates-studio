@@ -448,5 +448,20 @@
   "航站楼主廊": "Concourse",
   "登机口前": "Boarding area",
   "窗边 · 机坪方向": "Apron side",
-  "场景基于建筑特征建模，实际登机口可能有差异。": "Models are stylized. Actual gates may vary."
+  "场景基于建筑特征建模，实际登机口可能有差异。": "Models are stylized. Actual gates may vary.",
+  "北京大兴": "Beijing Daxing",
+  "A01 · 首航 2019": "A01 · Inaugural flight 2019",
+  "广州白云": "Guangzhou Baiyun",
+  "T2 · A165 双屏 2018": "T2 · A165 Twin screens 2018",
+  "杭州萧山": "Hangzhou Xiaoshan",
+  "T4 · 467 廊桥画面 2024": "T4 · 467 Jet bridge view 2024",
+  "法兰克福": "Frankfurt",
+  "T1 · B28 汉莎 2021": "T1 · B28 Lufthansa 2021",
+  "迪拜": "Dubai",
+  "T3 · B23 双层门牌": "T3 · B23 Two-part sign",
+  "吉隆坡": "Kuala Lumpur",
+  "T1 · H 区 2018": "T1 · H Gates 2018",
+  "目的地（阿拉伯文）": "Destination (Arabic)",
+  "自定义状态（阿拉伯文）": "Custom status (Arabic)",
+  "目的地（第二语言）": "Destination (second language)"
 }

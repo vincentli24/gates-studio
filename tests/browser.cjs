@@ -62,7 +62,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   assert.equal(await page.inputValue('#uiLocale'),'en');
   assert.deepEqual(await page.evaluate(()=>Object.values(variants).flatMap(Object.values).filter(s=>!messages.en[s]||!messages['zh-Hant'][s])),[]);
   const table=await page.evaluate(()=>hubs.flatMap(h=>Object.keys(variants[h.code]).map((id,i)=>[h.code,id,i])));
-  assert(table.length>=73);
+  assert(table.length>=79);
   for(const [k,s,index] of table){
    const jpg=await page.evaluate(async([k,s])=>{
     changeTheme(k,true);$('variant').value=s;configureFields(true);render();
@@ -269,6 +269,35 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    if(autoModel()!=='HKG1')throw Error('TFU must not match destination');
    changeTheme('TFU',true);render()
   });
+  // Each native face and its automatic background must agree on the origin.
+  await page.evaluate(async()=>{
+   for(const [airport,model,ratio] of [['PKX','PKXA',16/9],['CAN','CAN2',4],
+     ['HGH','HGH4',3.5],['FRA','FRA1B',16/9],['KUL','KULH',16/9],['DXB','DXBB',6/5]]){
+    changeTheme(airport,true);
+    const style=$('variant').value;
+    if(autoModel()!==model||screenSize(style)[0]/screenSize(style)[1]!==ratio)throw Error(airport+' frame');
+    if(['PKX','CAN','HGH'].includes(airport)&&$('cnLabel').textContent!==t('目的地（中文）'))throw Error(airport+' language');
+    for(const view of ['hall','gallery','apron']){
+     const shot={...frameDefaults(style),pick:'4:5',ratio:[4,5],view};
+     const key='terminal-'+model+'-'+view;
+     if(loungeAsset(shot)!==key||!media[key]||!media[depthKey(key)])throw Error(key)
+    }
+   }
+  });
+  await page.fill('#en','San Francisco');
+  assert.equal(await page.inputValue('#arCity'),'');
+  await page.fill('#arCity','سان فرانسيسكو');
+  await page.selectOption('#status','custom');
+  assert(await page.isVisible('#arStatus'));
+  await page.fill('#arStatus','الصعود إلى الطائرة');
+  await page.evaluate(()=>changeTheme('HGH',true));
+  await page.waitForFunction(()=>!$('export').disabled&&images.hghBridge?.naturalWidth);
+  assert(!await page.isVisible('#arCity'));
+  assert(!await page.isVisible('#arStatus'));
+  await page.fill('#cn','成都');
+  await page.evaluate(()=>changeTheme('CAN'));
+  assert.equal(await page.inputValue('#cn'),'成都');
+  assert.equal(await page.inputValue('#en'),'');
   // A synthetic resolution chart with equal texture on three planes. Moving
   // the focus should reverse which of the two far planes retains detail.
   assert(await page.evaluate(()=>{

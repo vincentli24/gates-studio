@@ -1,0 +1,25 @@
+{
+  "code": "CAN",
+  "name": "广州白云",
+  "english": "Guangzhou Baiyun",
+  "variants": [
+    {
+      "id": "cana165",
+      "label": "T2 · A165 双屏 2018",
+      "ratio": "4:1",
+      "reference": "https://commons.wikimedia.org/wiki/File%3AGuangzhou_Baiyun_International_Airport_Terminal_2_Boarding_Gate.jpg",
+      "evidence": "historical",
+      "sample": {
+        "flight": "CZ3061",
+        "gate": "A165",
+        "cn": "首尔仁川",
+        "en": "인천",
+        "time": "11:05",
+        "share": "KE5826",
+        "date": "2018-06-27",
+        "now": "08:09",
+        "status": "soon"
+      }
+    }
+  ]
+}

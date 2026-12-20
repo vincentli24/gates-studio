@@ -1,0 +1,26 @@
+{
+  "code": "KUL",
+  "name": "吉隆坡",
+  "english": "Kuala Lumpur",
+  "variants": [
+    {
+      "id": "kulh",
+      "label": "T1 · H 区 2018",
+      "ratio": "16:9",
+      "reference": "https://www.dangan-lucky.com/entry/MH730-KUL-BWN-ECONOMY",
+      "evidence": "historical",
+      "sample": {
+        "flight": "MH 0730",
+        "en": "Brunei",
+        "time": "12:30",
+        "boarding": "12:00",
+        "actual": "12:30",
+        "share": "FY 7410",
+        "status": "soon",
+        "seats": "Stay Connected",
+        "date": "2018-08-05",
+        "now": "11:33"
+      }
+    }
+  ]
+}

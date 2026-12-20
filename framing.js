@@ -9,7 +9,7 @@ function frameDefaults(style=$('variant').value){
  const view=preferredView(style);
  const coverage=style==='triple'?92:style==='t3'||style==='vertical'?78:
   ({BKK:style==='sat1'?86:78,LHR:style==='lhr2'?86:73,SIN:style==='sin3'||style==='sin4'?71:81,
-    MAD:72,CDG:77,PEK:80,PVG:82,TFU:view==='hall'?62:73,LAX:69,TPE:70,PHX:77,DEN:85,DEL:73,DOH:79,
+    PKX:69,CAN:86,HGH:82,DXB:70,FRA:71,KUL:74,MAD:72,CDG:77,PEK:80,PVG:82,TFU:view==='hall'?62:73,LAX:69,TPE:70,PHX:77,DEN:85,DEL:73,DOH:79,
     YNJ:72,ICN:86,JFK:78,NRT:85,BCN:83,FCO:82})[theme]||90;
  return {model:'auto',coverage,posX:null,posY:null,brightness:63,blur:0,view,solid:'#16181c',mount:'auto'}
 }
@@ -190,6 +190,7 @@ function autoModel(style=$('variant').value){
 function preferredView(style){
  if(theme==='PEK')return style==='t2'?'gallery':'apron';
  if(theme==='TFU'&&['TFU127','TFU216'].includes(matchedModel(style)))return 'hall';
+ if(['frab28','cana165','kulh'].includes(style))return 'gallery';
  if(style==='icn2')return 'hall';
  if(['HND','FCO','TPE','ICN','JFK','PHX','YNJ','TFU'].includes(theme))return 'gallery';
  if(theme==='DEN')return 'apron';

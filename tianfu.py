@@ -198,7 +198,6 @@ def marker(x,y):
     box(spar,x,y,1.91,.201,.164,3.82)
     box(steel,x,y,3.61,.96,.24,1.1)
     box(frame,x,y,3.61,.906,.25,1.038)
-    box(spar,x-.13,y,3.954,.34,.258,.043)
     for s in SIDES:box(al,x+s*.477,y,3.61,.023,.26,1.09)
 
 

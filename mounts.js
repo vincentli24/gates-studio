@@ -104,7 +104,33 @@ function airportFitting(style,x,y,sw,sh,w,h,t,shot){
  const edge=(left,span,stops)=>grad(left,0,left+span,0,stops);
  const metal=[[0,'#1a1e25'],[.09,'#616974'],[.34,'#363c43'],[.91,'#21262c'],[1,'#101217']];
  const post=(at,width,top,bottom)=>rect(edge(at-width/2,width,metal),at-width/2,top,width,bottom-top);
- if(theme==='TFU'&&$('tfuView').value==='gate'){
+ if(style==='dxbb23'){
+  const at=x-sw*.092;
+  post(at,sw*.081,0,h);
+  for(const [center,depth] of [[y+sh*.31,sw*.135],[y+sh*.83,sw*.091]]){
+   rect('#343940',at,center-depth*.22,cx-at,depth*.44);
+   post(at,sw*.106,center-depth/2,center+depth/2)
+  }
+ }else if(style==='pkxa01'){
+  post(cx,sw*.081,end,h);
+  for(const side of [-1,1]){
+   ctx.beginPath();ctx.moveTo(cx,end+sw*.106);ctx.lineTo(cx+side*sw*.151,end-t);
+   ctx.strokeStyle='#84878b';ctx.lineWidth=sw*.046;ctx.stroke()
+  }
+ }else if(style==='frab28'){
+  const gap=sw*.039;
+  post(cx,sw*.068,0,y);
+  rect('#68696b',x-gap,y-gap,sw+2*gap,sh+2*gap);
+  rect(edge(0,w,metal),0,end+gap,w,sw*.063);
+  rect('#65676a',0,end+gap,w,sw*.053)
+ }else if(style==='kulh'){
+  post(cx,sw*.048,0,y);
+  rect('#14171c',x-2*t,y-2*t,sw+4*t,sh+4*t)
+ }else if(style==='cana165'||style==='hgh467'){
+  for(const offset of [-.32,.32])post(cx+sw*offset,sw*.014,0,y);
+  const gap=style==='cana165'?3*t:1.65*t;
+  block(x-gap,y-gap,sw+2*gap,sh+2*gap,gap,style==='cana165'?'#787b80':'#343739')
+ }else if(theme==='TFU'&&$('tfuView').value==='gate'){
   // Single mast behind the black number box, with the screen cantilevered to the left.
   const at=x+sw*1387.5/1575,r=sw*.024;
   post(at,sw*.078,end-t,h);

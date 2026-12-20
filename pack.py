@@ -25,7 +25,7 @@ def text_art(text,icon=False,light=False):
 
 def airport_data():
     presets,listing,art,seen={},[],[],set()
-    fields=set('flight gate now time cn en share boarding status actual airport next date temperature seats localGroup jpCity krCity forecast'.split())
+    fields=set('flight gate now time cn en share boarding status actual airport next date temperature seats localGroup jpCity krCity arCity skyZh forecast'.split())
     for folder in sorted(Path('airports').iterdir()):
         if not folder.is_dir():continue
         data=json.loads(read(folder/'airport.json'))
@@ -44,7 +44,7 @@ def airport_data():
             if url.scheme!='https' or not url.hostname or url.username:raise ValueError(key+' reference')
             if set(values)-fields or not values.get('flight') or not (values.get('cn') or values.get('en')):raise ValueError(key+' fields')
             if not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',values['time']):raise ValueError(key+' departure')
-            presets[code][key]=[item['label'],item['ratio'],item['reference'],values]
+            presets[code][key]=[item['label'],item['ratio'],item['reference'],values,item['evidence']]
         art.append("if(theme==='"+code+"'){\n"+read(folder/'draw.js')+"\nreturn;\n}")
     return presets,listing,art
 

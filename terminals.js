@@ -7,7 +7,9 @@ for(const [key,set] of Object.entries(terminalSets)){
  for(const [id,item] of Object.entries(set))variantRefs[id]=item[2]
 }
 const isHanedaIntl=s=>['hnd72','hnd114','hnd110'].includes(s);
+const mainlandSign=()=>['PKX','HGH','CAN'].includes(theme);
 function terminalFields(style){
+ $('arCityField').hidden=!(live&&style==='dxbb23');
  const info=live&&terminalSets[theme]?.[style]?.[3];
  const intl=live&&isHanedaIntl(style),local=intl&&$('hanedaLang').value==='jk',face=intl&&$('hanedaView').value==='face';
  $('laxViewField').hidden=!(live&&theme==='LAX');
@@ -15,10 +17,10 @@ function terminalFields(style){
  $('jpCityField').hidden=$('krCityField').hidden=!local;
  $('forecastField').hidden=!(intl&&style==='hnd72'&&$('hanedaView').value==='weather');
  $('hanedaView').querySelector('[value="weather"]').hidden=style!=='hnd72';
- $('tempLabel').textContent=t(style==='cdg2e'?'气温（°C）':'高低温（°C）');
- $('cnLabel').textContent=t(info&&('cn' in info)&&!intl?'目的地（日文）':'目的地（中文）');
+ $('tempLabel').textContent=t(['cdg2e','pkxa01'].includes(style)?'气温（°C）':'高低温（°C）');
+ $('cnLabel').textContent=t(info&&('cn' in info)&&!intl&&!mainlandSign()?'目的地（日文）':'目的地（中文）');
  if(!info)return;
- const fields={cn:'chinese',en:'english',airport:'airportField',seats:'seatsField',share:'sharing',next:'nextField',now:'nowField',gate:'gateField',date:'dateField',actual:'actualField',boarding:'boardingField',temperature:'temperatureField'};
+ const fields={cn:'chinese',en:'english',airport:'airportField',seats:'seatsField',share:'sharing',next:'nextField',now:'nowField',gate:'gateField',date:'dateField',actual:'actualField',boarding:'boardingField',temperature:'temperatureField',skyZh:'skyZhField'};
  for(const [k,id] of Object.entries(fields))$(id).hidden=!(k in info);
  if(style==='lax134'&&$('laxView').value==='face')$('dateField').hidden=$('nowField').hidden=true;
  if(intl){

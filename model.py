@@ -118,6 +118,7 @@ def triangle(a,b,c,mat,inset=.023):
 part='01  Envelope and ceiling'
 import concourses
 import floorplans
+study=None
 if model.startswith('TFU'):
     if model in ('TFU127','TFU216'):
         import tianfu_piers as tianfu
@@ -126,6 +127,12 @@ if model.startswith('TFU'):
     tianfu.envelope(model)
     part='02  Gate rooms and passenger routes'
     views,airfield=tianfu.rooms(model,groups)
+elif model in ('PKXA','CAN2','HGH4','FRA1B','KULH','DXBB'):
+    import gate_rooms
+    study=gate_rooms.studies[model]
+    study.ceiling()
+    part='02  Gate rooms and passenger routes'
+    views,airfield=study.interiors()
 else:
     concourses.build(model)
     part='02  Gate rooms and passenger routes'
@@ -157,6 +164,21 @@ scene.camera=cam
 camera.sensor_fit='VERTICAL'
 camera.sensor_height=36
 
+if '--bridge' in args[3:]:
+    # Portrait inset on the Hangzhou flight information panel.
+    assert model=='HGH4'
+    scene.render.image_settings.file_format='JPEG'
+    scene.render.image_settings.quality=94
+    scene.render.resolution_y=width*6//5
+    cam.location=(14.73,34.47,2.36)
+    cam.rotation_euler=(pi/2,0,-pi/2)
+    camera.lens=31
+    camera.shift_y=-.145
+    scene.view_settings.exposure=1.84
+    scene.render.filepath=os.path.abspath(os.path.join(folder,'hghBridge.jpg'))
+    bpy.ops.render.render(write_still=True)
+    views=[]
+
 os.makedirs(folder,exist_ok=True)
 camera.shift_y=.0575*9/11
 depth_only = '--depth' in args[3:]
@@ -174,6 +196,8 @@ for key,(x,y,h,yaw,lens) in zip(('hall','gallery','apron'),views):
         sx,sy={'TFU127':(.067,.018),'TFU216':(-.176,-.089)}.get(model,(0,.092))
         camera.shift_x=sx if key=='hall' else 0
         camera.shift_y={'hall':sy,'gallery':.187,'apron':.195}[key]
+    elif study is not None:
+        camera.shift_y=study.shifts[('hall','gallery','apron').index(key)]
     if depth_only:
         depth.write(scene, tree, os.path.join(folder, model+'-'+key+'.png'))
         continue

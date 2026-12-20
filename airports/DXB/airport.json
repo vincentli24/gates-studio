@@ -1,0 +1,22 @@
+{
+  "code": "DXB",
+  "name": "迪拜",
+  "english": "Dubai",
+  "variants": [
+    {
+      "id": "dxbb23",
+      "label": "T3 · B23 双层门牌",
+      "ratio": "6:5",
+      "reference": "https://www.sfo777.com/content/emirates-first-class-dubai-seattle",
+      "evidence": "reference",
+      "sample": {
+        "flight": "EK229",
+        "gate": "B23",
+        "en": "Seattle",
+        "arCity": "سياتل",
+        "time": "09:55",
+        "status": "soon"
+      }
+    }
+  ]
+}

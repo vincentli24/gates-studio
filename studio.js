@@ -141,7 +141,7 @@ function refreshStudio(){
  const style=$('variant').value,key=(live?'screen':'poster')+theme+style;
  $('deck').hidden=!live;article.classList.toggle('poster',!live);$('hero').classList.toggle('poster',!live);
  $('schedule').hidden=scheduleIds.every(id=>$(id).hidden);
- $('enLabel').textContent=t($('chinese').hidden?'目的地':'目的地（英文）');
+ $('enLabel').textContent=t($('chinese').hidden?'目的地':style==='cana165'?'目的地（第二语言）':'目的地（英文）');
  const pair=theme!=='std'&&!$('airportField').hidden&&!$('english').hidden&&$('chinese').hidden;
  $('english').classList.toggle('full',!pair&&$('chinese').hidden);
  $('fields').classList.toggle('paired',pair);

@@ -14,7 +14,7 @@ seatback = finish('Upholstery',.017)
 incision = finish('Unlit slot',.071)
 deck = finish('Polished centre lane',.041,.64,roughness=.055)
 edging = finish('Stone trim',.052,.43)
-arrows = finish('Backlit directions',.33)
+panel = finish('Unprinted sign panel',.046)
 
 
 def ribbon(day):
@@ -103,7 +103,6 @@ def service_core(x,a,b,h):
             box(lamp,x+.18,u,2.51,.063,2.59,.035)
     for j in range(38):box(steel,x+.043,b-10.1, .45+.041*j,.06,.94,.016)
     box(steel,x+.35,b-6.12,2.73,.71,.09,.83)
-    for j in range(3):box(trim,x+.34,b-6.18,2.51+.214*j,.43,.035,.038)
 
 
 def mezzanine(day):
@@ -203,22 +202,9 @@ def kiosk(x,y):
 
 
 def sign(x,y,w,z):
-    box(steel,x,y,z,w,.144,.838)
-    box(al,x,y-.078,z,.96*w,.022,.032)
-    for s in SIDES:
-        u=x+s*.41*w
-        member(arrows,(u-s*.13,y-.088,z+.213),(u+s*.08,y-.088,z+.213),.034,.039)
-        for i in range(2):
-            member(arrows,(u+s*.08,y-.088,z+.213),(u-s*.024,y-.088,z+.111+.2*i),.032,.038)
-        # Illuminated route tiles with a side elevation of a departing jet.
-        v=x+s*(.41*w-.354)
-        box(arrows,v,y-.097,z+.21,.264,.016,.26)
-        member(steel,(v-.099,y-.12,z+.18),(v+.104,y-.12,z+.23),.029,.028)
-        member(steel,(v-.098,y-.12,z+.18),(v-.117,y-.12,z+.24),.029,.028)
-        member(steel,(v+.021,y-.12,z+.20),(v-.04,y-.12,z+.283),.035,.033)
-        box(trim,x+s*.093*w,y-.107,z+.205,.157*w,.016,.086)
-        for j in range(3):
-            box(al,x+s*w*(.13+.087*j),y-.084,z-.184,w*.072,.022,.064)
+    # Leave only the shell and inset. The foreground display carries all typography.
+    box(frame,x,y,z,w,.162,.838)
+    box(panel,x,y-.081,z,w-.056,.016,.782)
 
 
 def ramp():

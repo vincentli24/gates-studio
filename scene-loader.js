@@ -67,8 +67,12 @@ function ensureScene(style,shot,w,h){
   if(theme==='TPE'&&style==='local'&&shot.pick!=='native'&&shot.mount==='auto'&&media.airportTPE)keys.add('airportTPE');
   if(isGlobal(theme)&&!byCode[theme].airline)identity(currentCarrier);
   if(terminalSets[theme]){
+   if(style==='hgh467')keys.add('hghBridge');
+   if(style==='cana165'&&currentCarrier==='CZ'&&media.markSkyTeamWhite)keys.add('markSkyTeamWhite');
+   if(style==='frab28'&&media.markAlliance)keys.add('markAlliance');
+   if(style==='kulh'&&media.markOneworld)keys.add('markOneworld');
    if(['lhr2','sin1','sin2','sin3','bkk','sat1'].includes(style))keys.add('markAlliance');
-   if(isHanedaIntl(style)||['nrt1','icn2','icn1','sat1','bkk'].includes(style))identity(flightCode($('share').value))
+   if(isHanedaIntl(style)||['nrt1','icn2','icn1','sat1','bkk','kulh'].includes(style))identity(flightCode($('share').value))
   }
   if(theme==='PVG'){
    const codes=new Set([flightCode($('flight').value),flightCode($('share').value)]);
@@ -101,7 +105,7 @@ function ensureScene(style,shot,w,h){
   }
  }else if(media[bg])keys.add(bg);
  const tasks=[...keys].filter(k=>!images[k]).map(fetchSceneAsset);
- if(live&&['PEK','YNJ','TFU','PVG'].includes(theme)&&!pekReady){
+ if(live&&(['PEK','YNJ','TFU','PVG'].includes(theme)||mainlandSign())&&!pekReady){
   pekFont??=document.fonts.load('700 64px "PEK Sans"','杭州兰州东京羽田').catch(()=>notice('已改用系统简体中文字体')).then(()=>{pekReady=true});
   tasks.push(pekFont)
  }

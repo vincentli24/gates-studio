@@ -1,0 +1,24 @@
+{
+  "code": "PKX",
+  "name": "北京大兴",
+  "english": "Beijing Daxing",
+  "variants": [
+    {
+      "id": "pkxa01",
+      "label": "A01 · 首航 2019",
+      "ratio": "16:9",
+      "reference": "https://finance.sina.com.cn/china/gncj/2019-09-25/doc-iicezzrq8360950.shtml",
+      "evidence": "historical",
+      "sample": {
+        "flight": "CZ3001",
+        "gate": "A01",
+        "cn": "广州",
+        "en": "Guangzhou",
+        "time": "15:45",
+        "status": "boarding",
+        "temperature": "32",
+        "skyZh": "晴"
+      }
+    }
+  ]
+}

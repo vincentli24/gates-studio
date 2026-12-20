@@ -75,6 +75,7 @@ OM 蒙古航空 MIAT Mongolian Airlines
 SQ 新加坡航空 Singapore Airlines |新航
 TR 酷航 Scoot
 MH 马来西亚航空 Malaysia Airlines |马航
+FY 飞萤航空 Firefly |飞萤 萤火虫
 AK 亚洲航空 AirAsia |亚航
 D7 亚洲航空长途 AirAsia X |亚航长程
 FD 泰国亚洲航空 Thai AirAsia |泰亚航

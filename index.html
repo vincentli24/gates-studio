@@ -130,6 +130,7 @@
    <label id="laxViewField" class="full" hidden>TBIT · 显示范围<div class="select"><select id="laxView"><option value="wall">完整四联屏</option><option value="face">仅右下航班屏</option></select></div></label>
    <label id="hanedaViewField" class="full" hidden>羽田国际线 · 显示范围<div class="select"><select id="hanedaView"><option value="sign">门牌与航显</option><option value="weather">门牌、航显与天气屏</option><option value="face">仅航班主屏 · 16:9</option></select></div></label>
    <label id="hanedaLangField" class="full" hidden>主屏语言<div class="select"><select id="hanedaLang"><option value="ec">English / 中文</option><option value="jk">日本語 / 한국어</option></select></div></label>
+   <label id="arCityField" hidden>目的地（阿拉伯文）<input id="arCity" lang="ar" dir="rtl" maxlength="40" placeholder="سياتل"></label>
    <label id="jpCityField" hidden>目的地（日文）<input id="jpCity" maxlength="35"></label>
    <label id="krCityField" hidden>目的地（韩文）<input id="krCity" maxlength="35"></label>
    <label id="forecastField" hidden class="full">三日高低温（空格分隔，°C）<input id="forecast" maxlength="54" placeholder="4/-1  4/-4  6/2"></label>
@@ -166,6 +167,7 @@
    <label id="arrivalField">到达时间<input id="arrive" type="time"></label>
    <label id="aircraftField" class="full">机型<input maxlength="32" id="aircraft"></label>
    <label id="nextField" class="full"><span id="nextTitle">下一航班（选填）</span><textarea rows="2" maxlength="72" id="next"></textarea></label>
+   <label class="full" id="customAr" hidden>自定义状态（阿拉伯文）<input id="arStatus" lang="ar" dir="rtl" maxlength="40"></label>
    <label class="full" id="customZh" hidden>自定义状态（中文）<input id="zhstatus" maxlength="15" placeholder="优先登机"></label>
    <label class="full" id="customEn" hidden>自定义状态（英文）<input id="enstatus" maxlength="32" placeholder="Priority Boarding"></label>
   </form>

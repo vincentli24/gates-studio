@@ -82,7 +82,8 @@ def install(assets, carriers):
                         art[prefix+code] = svg(archive,folder,variant,entry[variant])
                 if code in ('UA','AA','DL','AS','CX','WN','B6'):
                     art[code.lower()+'White'] = svg(archive,folder,'logo-dark',entry['logo'])
-            for name, folder, variant in [('Alliance','star-alliance','icon-dark'),('SkyTeam','skyteam','icon')]:
+            for name, folder, variant in [('Alliance','star-alliance','icon-dark'),('SkyTeam','skyteam','icon'),
+                                           ('SkyTeamWhite','skyteam','icon-dark'),('Oneworld','oneworld','icon')]:
                 art['mark'+name] = svg(archive,'alliances/'+folder,variant,[0,0,24,24])
         for key, task in tasks.items():
             path = task.result()

@@ -1,0 +1,22 @@
+{
+  "code": "FRA",
+  "name": "法兰克福",
+  "english": "Frankfurt",
+  "variants": [
+    {
+      "id": "frab28",
+      "label": "T1 · B28 汉莎 2021",
+      "ratio": "16:9",
+      "reference": "https://flightreviews.net/review/1951",
+      "evidence": "historical",
+      "sample": {
+        "flight": "LH 582",
+        "en": "Cairo",
+        "time": "10:20",
+        "share": "UA 9106",
+        "seats": "Ihr Gate schließt 15 Minuten vor Abflug  /  Your gate closes 15 minutes prior to departure",
+        "status": "ontime"
+      }
+    }
+  ]
+}

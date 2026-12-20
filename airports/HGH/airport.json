@@ -1,0 +1,22 @@
+{
+  "code": "HGH",
+  "name": "杭州萧山",
+  "english": "Hangzhou Xiaoshan",
+  "variants": [
+    {
+      "id": "hgh467",
+      "label": "T4 · 467 廊桥画面 2024",
+      "ratio": "7:2",
+      "reference": "https://www.afpbb.com/articles/-/3528610",
+      "evidence": "reference",
+      "sample": {
+        "flight": "JD 369",
+        "cn": "静冈",
+        "en": "Shizuoka",
+        "time": "15:20",
+        "status": "boarding",
+        "next": ""
+      }
+    }
+  ]
+}

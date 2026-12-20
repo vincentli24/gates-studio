@@ -104,7 +104,9 @@ function configureFields(reset=false){
   Object.assign(data,{status:'boarding',cn:'',en:'',airport:'',actual:'',now:'',next:'',share:'',gate:'',localGroup:'',seats:''},info);
   if(changed.has('en')&&!changed.has('airport'))data.airport=codeFor($('en').value);
   if(changed.has('en')&&!changed.has('cn')&&'en' in info)data.cn='';
+  if(mainlandSign()&&changed.has('cn')&&!changed.has('en'))data.en='';
   if(changed.has('time'))data.actual='';
+  if(style==='dxbb23'&&changed.has('en'))data.arCity='';
   if(isHanedaIntl(style)&&changed.has('en')){data.jpCity='';data.krCity=''}
  }
  if(live&&theme==='std')data.origin='HKG';
@@ -161,6 +163,7 @@ function changeTheme(k,reset=false){
   for(const id of ['group','groupProgress','groupName','localGroup','names','seats','lineUp','duration','next'])changed.delete(id);
  }
  if(reset){
+  $('arStatus').value='';
   changed.clear();manualFlight='';autoPhoto=true;bg='tokyo';
   Object.entries({airname:'',zhstatus:'優先登機',enstatus:'Priority Boarding',lang:'both',displayLang:'en'}).forEach(([id,v])=>$(id).value=v);
   $('timeHint').hidden=true;
@@ -274,6 +277,8 @@ $('fields').oninput=e=>{
  if(live&&terminalSets[theme]){
   if(id==='time'&&!changed.has('actual'))$('actual').value='';
   if(id==='en'&&!changed.has('cn'))$('cn').value='';
+  if(id==='en'&&theme==='DXB'&&!changed.has('arCity'))$('arCity').value='';
+  if(id==='cn'&&mainlandSign()&&!changed.has('en'))$('en').value='';
   if(['en','cn'].includes(id)&&isHanedaIntl($('variant').value))for(const field of ['jpCity','krCity'])if(!changed.has(field))$(field).value=''
  }
  if(id==='cn'||id==='en'){
@@ -366,7 +371,7 @@ const W=1200,white='#fff',yellow='#ffdc23';
 function rect(color,x,y,w,h){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function type(str,x,y,size,max=1200,weight=500,color=white,align='left'){
  if(!str)return 0;
- if(live&&['PEK','YNJ','TFU','PVG'].includes(theme)){
+ if(live&&(['PEK','YNJ','TFU','PVG'].includes(theme)||mainlandSign())){
   ctx.font=weight+' '+size+'px "PEK Sans","PingFang SC","Microsoft YaHei",sans-serif'
  }else ctx.font=weight+' '+size+'px "Helvetica Neue",Arial,"PingFang TC","Apple SD Gothic Neo","Malgun Gothic","Microsoft JhengHei","Microsoft YaHei",sans-serif';
  if(!live){
@@ -548,7 +553,8 @@ function render(candidate){
  $('other').hidden=$('carrier').hidden||air!=='other';$('airicon').hidden=air==='other';
  if(air!=='other'&&$('airicon').dataset.code!==air){$('airicon').src=media[air+'Icon']||badgeSrc(air.toUpperCase());$('airicon').dataset.code=air}
  const noStatus=codeOnly||$('statusField').hidden;
- $('customZh').hidden=noStatus||st!=='custom'||lang==='en'||!!terminalSets[theme];
+ $('customZh').hidden=noStatus||st!=='custom'||lang==='en'||!!terminalSets[theme]&&!mainlandSign();
+ $('customAr').hidden=noStatus||st!=='custom'||style!=='dxbb23';
  $('customEn').hidden=noStatus||st!=='custom'||lang==='cn'&&!terminalSets[theme];
  $('indicator').style.background=s[3];
  if(live&&theme==='as')for(const id of ['group','groupProgress']){
@@ -654,7 +660,7 @@ $('quickExport').onclick=$('export').onclick=()=>{
   if($(id).value&&!/^[A-Z]{3}$/.test($(id).value))return warn(id,'机场代码请填三个英文字母，或留空')
  }
  if(!onlyCode)for(const [a,b,title] of [['cn','en','目的地'],...(!$('statusField').hidden&&$('status').value==='custom'?[['zhstatus','enstatus','自定义状态']]:[])]){
-  if(a==='zhstatus'&&terminalSets[theme]){if(!$('enstatus').value.trim())return warn('enstatus','请填写状态文字');continue}
+  if(a==='zhstatus'&&terminalSets[theme]&&!mainlandSign()){if(!$('enstatus').value.trim())return warn('enstatus','请填写状态文字');continue}
   if(a==='cn'&&$('english').hidden&&$('chinese').hidden)continue;
   if(a==='cn'&&theme==='YNJ'&&!$('cn').value.trim())return warn('cn','请填写目的地');
   if(!(lang!=='en'&&$(a).value.trim()||lang!=='cn'&&$(b).value.trim()))return warn(lang==='en'?b:a,'请填写当前语言的'+title)
