@@ -210,54 +210,26 @@ function heroAsset(style,shot){
 function floorTop(h,height,shot){
  return shot.view==='solid'?(h-height)/2:Math.max((h-height)/2,h*.826-height)
 }
-// Cache a softened copy of the terminal only. Three box passes on each
-// axis work in WebKit as well as browsers with Canvas2D filter support.
-let softTerminal;
-function terminalImage(img,amount){
- if(!amount)return img;
- if(softTerminal?.img===img&&softTerminal.amount===amount)return softTerminal.canvas;
- const scale=Math.min(1,880/Math.max(img.width,img.height));
- const w=Math.round(img.width*scale),h=Math.round(img.height*scale);
- const canvas=document.createElement('canvas');
- canvas.width=w;canvas.height=h;
- const c=canvas.getContext('2d',{willReadFrequently:true});
- c.imageSmoothingQuality='high';c.drawImage(img,0,0,w,h);
- const frame=c.getImageData(0,0,w,h),pixels=frame.data,scratch=new Uint8ClampedArray(pixels.length);
- const radius=Math.max(1,Math.round(.00145*amount*amount+.025*amount));
- // Replicate edge pixels, so the blur has no transparent fringe.
- function sweep(src,out,lines,n,step,stride,r){
-  const div=2*r+1;
-  for(let line=0;line<lines;line++){
-   const start=line*stride;
-   for(let channel=0;channel<3;channel++){
-    const base=start+channel;
-    let sum=(r+1)*src[base];
-    for(let i=1;i<=r;i++)sum+=src[base+i*step];
-    for(let i=0;i<n;i++){
-     out[base+i*step]=sum/div;
-     sum+=src[base+Math.min(n-1,i+r+1)*step]-src[base+Math.max(0,i-r)*step]
-    }
-   }
-  }
- }
- for(let j=0;j<3;j++){
-  sweep(pixels,scratch,h,w,4,4*w,radius);
-  sweep(scratch,pixels,w,h,4*w,4,radius)
- }
- c.putImageData(frame,0,0);softTerminal={img,amount,canvas};return canvas
-}
-function lounge(w,h,shot){
+/*DEPTH_RENDERER*/
+function lounge(w,h,shot,base){
  if(shot.view==='solid'){rect(shot.solid||'#16181c',0,0,w,h);return}
- const img=images[loungeAsset(shot)];
+ const key=loungeAsset(shot),img=images[key];
  // Keep the principal point on the centerline, even in portrait crops.
  // Crop extra height around the floor or ceiling on panoramic canvases.
  // Portrait crops keep the taller sensor so we see the ceiling around
  // the sign. Wider frames shift the crop towards the floor or ceiling.
- const source=terminalImage(img,shot.blur),floor=floorScene(shot);
- const crop=Math.min(source.height,source.width/Math.min(16/9,w/h));
- const side=Math.max(w,h*source.width/crop),height=side*crop/source.width;
- ctx.drawImage(source,0,floor?source.height-crop:0,source.width,crop,
-  (w-side)/2,(h-height)*(floor?.743:.32),side,height);
+ const floor=floorScene(shot);
+ const crop=Math.min(img.height,img.width/Math.min(16/9,w/h));
+ const side=Math.max(w,h*img.width/crop),height=side*crop/img.width;
+ const top=(h-height)*(floor?.743:.32);
+ const span=crop/img.height,offset=floor?1-span:0;
+ const draw=source=>ctx.drawImage(source,0,offset*source.height,source.width,span*source.height,
+  (w-side)/2,top,side,height);
+ draw(img);
+ if(shot.blur>0){
+  const foot=floor?offset+span*((base??h*.94)-top)/height:null;
+  draw(depthOverlay(key,shot.blur,focusDistance(key,foot,shot)))
+ }
  const shade=ctx.createRadialGradient(w*.42,h*.51,Math.min(w,h)*.10,w*.5,h*.5,Math.hypot(w,h)*.55);
  shade.addColorStop(0,'#05102304');shade.addColorStop(.68,'#050c171e');shade.addColorStop(1,'#0306126b');
  rect(shade,0,0,w,h);
@@ -308,6 +280,7 @@ function framedTower(d,w,h,shot){
  const f=Math.min(w/675,h/3370*shot.coverage/100),sw=f*600,sh=f*3300;
  const x=(w-sw)*(.5+.29*shot.placement),y=floorTop(h,sh,shot),base=y+sh;
  const ledge=sw*.035;
+ lounge(w,h,shot,base);
  contactShadow(x+sw/2,base,sw+2*ledge,sw*.56,shot);
  ctx.save();ctx.translate(x,y);ctx.scale(f,f);
  rect('#070912',-3,-3,606,3303);
@@ -321,12 +294,12 @@ function composeFrame(d,style,val,w,h,shot){
  const pillar=isPillar(style);
  if(!hasScene(style,shot)){screen(d,style,val);return}
  ctx.save();ctx.setTransform(1,0,0,1,0,0);
- lounge(w,h,shot);
  const mount=shot.mount==='auto'||!shot.mount?(hasFloorPost(style)?'floor':'hanging'):shot.mount;
  const cabinet=theme==='PVG'&&val('pvgView')==='pair';
  if(mount==='desk'&&!pillar&&!isTriptychStand(style)){
   boardingDesk(d,style,val,w,h,shot,cabinet)
  }else if(cabinet){
+  lounge(w,h,shot);
   const width=Math.min(w,h*16/9)*shot.coverage/100;
   const x=(w-width)*(.5+.40*shot.placement),y=(h-width*9/16)*.5;
   ctx.translate(x,y);ctx.scale(width/1200,width/1200);
@@ -347,6 +320,7 @@ function composeFrame(d,style,val,w,h,shot){
   const line=Math.max(1,Math.min(sw,sh)*.013);
   // Size the post by the shorter edge so it stays proportional in both orientations.
   const base=y+sh+line*1.5;
+  lounge(w,h,shot,freestanding?base:undefined);
   if(freestanding)contactShadow(x+sw/2,base,sw+line*2.8,sw*.42,shot);
   else if(mount==='side'||mount==='twin')standModel(mount,x,y,sw,sh,w,h,shot);
   else if(mount==='floor')floorPost(x+sw/2,y+sh,Math.min(sw,sh),h);

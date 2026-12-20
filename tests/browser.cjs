@@ -246,6 +246,30 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     shots.delete(shotId(id))
    }
   });
+  // A synthetic resolution chart with equal texture on three planes. Moving
+  // the focus should reverse which of the two far planes retains detail.
+  assert(await page.evaluate(()=>{
+   const photo=document.createElement('canvas'),map=document.createElement('canvas');
+   photo.width=map.width=480;photo.height=map.height=300;
+   const pen=photo.getContext('2d'),z=map.getContext('2d');
+   for(let x=0;x<480;x++){
+    pen.fillStyle=x%4<2?'#111':'#eee';pen.fillRect(x,0,1,300)
+   }
+   for(const [i,byte] of [255,128,32].entries()){
+    z.fillStyle='rgb('+[byte,byte,byte].join(',')+')';z.fillRect(i*160,0,160,300)
+   }
+   images['terminal-chart']=photo;images['depth-chart']=map;
+   const contrast=focus=>{
+    const output=document.createElement('canvas');output.width=480;output.height=300;
+    const g=output.getContext('2d');
+    g.drawImage(photo,0,0);g.drawImage(depthOverlay('terminal-chart',65,focus),0,0);
+    const row=g.getImageData(0,150,480,1).data;
+    return [80,240,400].map(x=>Math.abs(row[4*x]-row[4*x+8]))
+   };
+   const a=contrast(3),b=contrast(12);
+   delete images['terminal-chart'];delete images['depth-chart'];lensCache=null;
+   return a[0]<40&&a[1]>200&&a[2]<40&&b[1]<40&&b[2]>200
+  }),'Depth-dependent foreground, focal plane and distance');
   // No destination match. Manually selected terminals belong to a shot
   // and cancelling the editor must not overwrite it.
   await page.evaluate(()=>{
@@ -263,19 +287,28 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.selectOption('#sceneModel','PEK2');
   await page.selectOption('#sceneView','solid');
   assert(await page.isHidden('#sceneModel'));
+  assert(await page.isHidden('#sceneBlur'));
   await page.selectOption('#sceneView','hall');
   await page.waitForFunction(()=>!!images['terminal-PEK2-hall']&&!$('export').disabled);
+  assert.equal(await page.inputValue('#sceneBlur'),'0');
+  assert(await page.evaluate(()=>!images['depth-PEK2-hall']));
+  await page.fill('#sceneBlur','55');
+  await page.waitForFunction(()=>lensCache?.amount===55&&!$('export').disabled);
+  assert.equal(await page.getAttribute('#sceneBlur','aria-valuetext'),'55%');
   assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-HND2-hall');
   await page.click('#frameApply');
   await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled&&board.width===2304);
+  assert.equal(await page.evaluate(()=>frameFor('hnd72').blur),55);
   assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-PEK2-hall');
   await page.click('#openRatio');
   assert.equal(await page.inputValue('#sceneModel'),'PEK2');
   await page.click('#resetScene');
   assert.equal(await page.inputValue('#sceneModel'),'auto');
+  assert.equal(await page.inputValue('#sceneBlur'),'0');
   await page.click('#frameCancel');
   await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled);
   assert.equal(await page.evaluate(()=>loungeAsset(frameFor('hnd72'))),'terminal-PEK2-hall');
+  assert.equal(await page.evaluate(()=>frameFor('hnd72').blur),55);
   assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-PEK2-hall');
   await page.evaluate(()=>shots.delete(shotId('hnd72')));
   // The phone header, display settings and form should never share a crowded row.
@@ -285,8 +318,13 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   for(const [width,height,language] of [[320,568,'en'],[393,680,'en'],[393,852,'zh-Hans'],[430,932,'zh-Hant'],[844,390,'en'],[932,430,'zh-Hant']]){
    await page.setViewportSize({width,height});
    await page.selectOption('#uiLocale',language);
-   await page.evaluate(()=>window.scrollTo(0,0));
-   await page.waitForFunction(()=>scrollY===0&&$('mobileSettings').contains($('uiLocale')));
+   // Let the responsive toolbar move and the scheduled template scroll finish
+   // before navigating back to the masthead for this viewport.
+   await page.waitForFunction(()=>$('mobileSettings').contains($('uiLocale')));
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    window.scrollTo({top:0,behavior:'instant'});resolve()
+   }))));
+   await page.waitForFunction(()=>scrollY===0);
    assert(await page.evaluate(()=>{
     const box=selector=>document.querySelector(selector).getBoundingClientRect();
     const fields=Array.from($('fields').children).map(el=>el.getBoundingClientRect()).filter(r=>r.height);

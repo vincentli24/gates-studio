@@ -43,6 +43,15 @@
 | 巴塞罗那 T1 | `BCN1` | 浅弧屋面、成对登机口、细圆柱与长窗带 | [archilovers.com](https://www.archilovers.com/projects/20770/terminal-1-at-barcelona-airport.html) |
 | 罗马 E 区 | `FCOE` | 带状天窗、横向灯栅和分流闸机 | [ioroma.info](https://ioroma.info/wp-content/uploads/2024/07/Quaderno_3s-2022_ITA_web-rev2.pdf#page=93) |
 
+## 主廊与景深
+
+[纵向远景](../sightlines.py) 将 22 组主廊原有的屋架、侧窗和柱列延伸到下一个区段。另 14 组沿端部屋面设置透空窗框。室外有单独的机坪、灯杆、建筑及天际线。远处的通道长度、连桥、塔台和山形为构图推演，不能用于判断真实航站楼的布局。
+
+「景深虚化」默认关闭。加入机场场景后可从 35% 至 50% 开始调整。纯色背景不使用景深，首页保留完整的建筑细节。
+
+- [深度生成](../depth.py) 使用同一套 Blender 网格、镜头和移轴参数从每个像素发射一条射线，记录首个表面的相机轴向深度 Z，单位为米。灰度值为 255 × min(1, 1.5 / Z)。PNG 的 camera 文本块保存地平线和地面投影系数。香港的吊装与落地镜头使用不同移轴，各有三张图，其余 35 组各三张，共 111 张。
+- [浏览器合成](../depth.js) 对地面支架按画幅反算焦平面，吊装屏按显示大小估计焦距对应的物距。每个像素的虚化半径随光圈强度及 |1 − 对焦距离 / Z| 变化。多级滤波近似离焦，屏幕和支架独立绘制。单层深度无法重建被遮挡的物体和镜面倒影中的距离。
+
 ## 复现与修改
 
 [登记表](../models/terminals.json) 中每项依次为出发机场、航站楼或指廊名、适用航显款式。香港使用原有的 [terminal.py](../terminal.py)，其余场景由 [concourses.py](../concourses.py) 生成屋面、幕墙与结构，由 [floorplans.py](../floorplans.py) 布置人流空间、设备、外景与三个相机。单把座椅、闸机、航空器、材质等可复用。建筑、立面与客流布局按场景分别配置。
@@ -52,8 +61,10 @@
 ```sh
 python3 models/fetch.py
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- PEK3 1920 assets/concourses models/PEK3.blend
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P model.py -- PEK3 960 assets/depth --depth
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P terminal.py -- 960 floor-hall assets/depth/floor-hall.png --depth
 python3 pack.py GatesStudio.html
 python3 tests/check.py
 ```
 
-相机保持水平，画幅以中心线裁切。新增场景使用 1920 × 1320 的母版，竖幅保留上下余量，横幅根据落地和吊装取不同的垂直范围。[支架绘制](../mounts.js) 在合成阶段执行，原生裸屏可单独导出。提交时请包括建模脚本、登记项、三个 WebP 机位和相关资料链接。参考照片、原始航空器文件和本地工作文件留在仓库之外。
+相机保持水平，画幅以中心线裁切。新增场景使用 1920 × 1320 的母版和 960 × 660 的深度图，竖幅保留上下余量，横幅根据落地和吊装取不同的垂直范围。修改镜头或几何后须同步生成同机位深度图。香港使用 960 × 540，可将示例中的 floor-hall 换为 hall、gallery、apron、floor-gallery 或 floor-apron。[支架绘制](../mounts.js) 在合成阶段执行，原生裸屏可单独导出。提交时请包括建模脚本、登记项、三个 WebP 机位、配对深度图和相关资料链接。参考照片、原始航空器文件和本地工作文件留在仓库之外。

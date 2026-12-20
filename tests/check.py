@@ -3,6 +3,8 @@ import base64
 import hashlib
 import json
 import re
+import struct
+import zlib
 from pathlib import Path
 
 def media(path):
@@ -27,6 +29,27 @@ terminals=json.loads(Path('models/terminals.json').read_text())
 plates={k+'-'+v for k in terminals if k!='HKG1' for v in ('hall','gallery','apron')}
 assert {p.stem for p in Path('assets/concourses').glob('*.webp')}==plates
 assert len({web['terminal-'+p] for p in plates})==len(plates)
+depths=plates|{prefix+v for prefix in ('','floor-') for v in ('hall','gallery','apron')}
+assert {p.stem for p in Path('assets/depth').glob('*.png')}==depths
+assert {key[6:] for key in web if key.startswith('depth-')}==depths
+for name in depths:
+    raw=Path('dist',web['depth-'+name]).read_bytes()
+    assert raw==Path('assets/depth',name+'.png').read_bytes()
+    assert raw[:8]==b'\x89PNG\r\n\x1a\n'
+    w,h,bits,color=struct.unpack('>IIBB',raw[16:26])
+    assert (w,h,bits,color)==(960,660 if name in plates else 540,8,0),name
+    pos=8
+    chunks={}
+    while pos<len(raw):
+        size,kind=struct.unpack('>I4s',raw[pos:pos+8])
+        value=raw[pos+8:pos+8+size]
+        assert zlib.crc32(kind+value)==int.from_bytes(raw[pos+8+size:pos+12+size],'big'),name
+        chunks[kind]=value
+        pos+=size+12
+    horizon,k=json.loads(chunks[b'tEXt'].split(b'\0')[1])
+    assert .4<horizon<.7 and k>0,name
+    data=zlib.decompress(chunks[b'IDAT'])
+    assert len(data)==(w+1)*h and not any(data[::w+1]) and len(set(data))>25,name
 for name in plates:
     path=Path('dist',web['terminal-'+name])
     assert path.suffix=='.webp' and path.read_bytes()[8:12]==b'WEBP',name

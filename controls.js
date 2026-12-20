@@ -31,6 +31,7 @@ function syncFrame(){
  $('sceneLight').parentElement.hidden=$('sceneBlur').parentElement.hidden=working.view==='solid';
  $('sceneBlur').value=working.blur||0;
  $('blurValue').textContent=working.blur?working.blur+'%':(locale==='en'?'Off':t('关闭'));
+ $('sceneBlur').setAttribute('aria-valuetext',$('blurValue').textContent);
  $('sceneLight').value=working.brightness;
  $('lightValue').textContent=working.brightness+'%';
  $('resetScene').hidden=$('sceneControls').hidden;

@@ -56,6 +56,16 @@ for model in terminals:
     for lens in ('hall','gallery','apron'):
         key=model+'-'+lens
         assets['terminal-'+key]=uri(Path('assets/concourses',key+'.webp').read_bytes(),'webp')
+cameras={}
+for key in list(assets):
+    if key.startswith('terminal-') and key!='terminal-hero':
+        name=key.removeprefix('terminal-')
+        raw=Path('assets/depth',name+'.png').read_bytes()
+        # Each camera's level horizon and floor projection travel with its PNG.
+        calibration=re.search(rb'tEXtcamera\x00(\[[0-9., ]+\])',raw)
+        if not calibration:raise ValueError('Camera calibration missing for '+name)
+        cameras[key]=json.loads(calibration[1])
+        assets['depth-'+name]=uri(raw,'png')
 assets['pekClouds']=assets['sky']
 icao=json.loads(read('assets/icao.json'))
 carriers={}
@@ -100,6 +110,7 @@ source=source.replace('/*LIBRARY*/',sources('library','carrier-picker')).replace
 source=source.replace('/*FRAME_EVENTS*/',sources('controls','imprint')).replace('/*ASSET_LOADER*/',sources('scene-loader','studio'))
 source=source.replace('/*AIRPORT_ART*/','\n'.join(art)).replace('/*AIRPORT_PRESETS*/',json.dumps(presets)).replace('/*AIRPORT_LIST*/',json.dumps(listing))
 source=source.replace('/*TERMINAL_MODELS*/',json.dumps(terminals,ensure_ascii=False))
+source=source.replace('/*DEPTH_RENDERER*/',read('depth.js')).replace('/*CAMERAS*/',json.dumps(cameras))
 source=source.replace('</script','<\\/script')
 credits=read('assets/OFL.txt')+'\n'+read('assets/SOARING-LICENSE.txt')+'\n'+read('models/README.md')
 def build(media,font_url):

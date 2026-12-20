@@ -60,6 +60,7 @@ function boardingDesk(d,style,v,w,h,shot,cabinet){
  const scale=shot.coverage/100*Math.min(w/1040,h/total);
  const cx=(w-1040*scale)*(.5+.44*shot.placement)+520*scale;
  const y=floorTop(h,total*scale,shot);
+ lounge(w,h,shot,y+(total-3)*scale);
  contactShadow(cx,y+(signH+gap+291)*scale,930*scale,134*scale,shot);
  ctx.save();ctx.translate(cx,y);ctx.scale(scale,scale);
  const base=signH+gap;

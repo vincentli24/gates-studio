@@ -162,6 +162,7 @@ function capitalStand(d,v,w,h,shot){
  const scale=Math.min(w/1200,h/1276)*shot.coverage/100,sw=1200*scale;
  const x=(w-sw)*(.5+.44*shot.placement),y=floorTop(h,1276*scale,shot);
  const base=y+1268*scale;
+ lounge(w,h,shot,base);
  contactShadow(x+sw/2,base,1160*scale,158*scale,shot);
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
 

@@ -12,6 +12,8 @@ Create a gate display for a trip, edit the flight details and save a PNG. The in
 
 Open **Frame and background** and choose **Add airport scene** or a custom aspect ratio. Pick a terminal and camera from [36 architectural studies at 23 airports](docs/airport-models.md). Airport templates select a matching scene by default. The interiors are stylized and individual gates may vary. The home page follows the applied terminal and camera. For standalone screens and solid backgrounds it shows the departure concourse. See [gate photo notes](docs/airport-marks.md) for airport logo placement.
 
+Use **Depth of field** in an airport scene to soften the terminal with distance while keeping the display sharp. It starts off. Try 40% for a subtle effect.
+
 Use the header menu to choose Simplified Chinese, Traditional Chinese or English. Universal displays and posters have their own language settings, including two bilingual combinations. Airport-specific designs retain local signage.
 
 [Contributing](CONTRIBUTING.md) · [Credits and licensing](NOTICE.md)

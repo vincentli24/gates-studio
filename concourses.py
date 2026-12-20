@@ -74,9 +74,6 @@ def facade(z,pitch=2,slope=0,bracing='',n=4):
                 for sign in SIDES:
                     member(al,pt(y,.48),pt(y+pitch*sign,1),.067,.073)
                 member(al,pt(y,0),pt(y,.48),.15,.15)
-    box(outside,0,70,5.9,29,.38,12)
-    for x in range(-14,15,2):box(steel,x,69.7,5.8,.13,.18,11.6)
-    for h in range(2,12,2):box(steel,0,69.7,h,28,.18,.09)
 
 
 def piers(z,form='round',x=11.8,pitch=12,r=.33,head=2.45):
@@ -577,8 +574,6 @@ def south(code):
             box(al,s*5.87,30,6.4,.78,84,.33)
             box(diffuser,s*5.87,30,6.22,.2,84,.042)
             for y in range(0,72,6):column(al,s*5.87,y,6.45,3.34,.04,8)
-        box(outside,0,70,5.32,29,.29,10.7)
-        for i in range(-7,8):box(steel,i*2,69.66,5.27,.17,.14,10.66)
     elif code=='BKKS1':
         def z(x,y):return 10.03-.022*x*x
         canopy(z,36,42,lambda i,j:facet,panels=False)

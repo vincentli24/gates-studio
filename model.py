@@ -118,6 +118,9 @@ import floorplans
 concourses.build(model)
 part='02  Gate rooms and passenger routes'
 views,airfield=floorplans.build(model)
+part='02b  Concourse continuation'
+import sightlines
+sightlines.build(model,groups,airfield[0])
 part='03  Apron'
 floorplans.exterior(*airfield)
 for (label,m),(verts,faces) in groups.items():
@@ -144,11 +147,19 @@ camera.sensor_height=36
 
 os.makedirs(folder,exist_ok=True)
 camera.shift_y=.0575*9/11
+depth_only = '--depth' in args[3:]
+if depth_only:
+    import depth
+    tree = depth.geometry(groups)
 for key,(x,y,h,yaw,lens) in zip(('hall','gallery','apron'),views):
+    if '--hall' in args[3:] and key!='hall':continue
     cam.location=(x,y,h)
     cam.rotation_euler=(pi/2,0,math.radians(yaw))
     camera.lens=lens*9/11
+    if depth_only:
+        depth.write(scene, tree, os.path.join(folder, model+'-'+key+'.png'))
+        continue
     scene.render.filepath=os.path.abspath(os.path.join(folder,model+'-'+key+'.webp'))
-    if key=='hall' and len(args)>3:
+    if key=='hall' and len(args)>3 and not args[3].startswith('--'):
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args[3]))
     bpy.ops.render.render(write_still=True)

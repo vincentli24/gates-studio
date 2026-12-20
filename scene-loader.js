@@ -9,7 +9,8 @@ function rememberTerminal(key){
  if(recentTerminals.size>4){
   const oldest=recentTerminals.values().next().value;
   recentTerminals.delete(oldest);
-  delete images[oldest]
+  delete images[oldest];
+  delete images[depthKey(oldest)]
  }
 }
 let pendingFrame=0,pekFont,pekReady=false;
@@ -17,7 +18,8 @@ function fetchSceneAsset(key){
  if(!loadingAssets.has(key)){
   const task=loadImage(media[key]).catch(()=>loadImage(media[key])).catch(()=>{throw new Error(key)}).then(img=>{
    images[key]=img;
-   if(key.startsWith('terminal-'))rememberTerminal(key)
+   if(key.startsWith('terminal-'))rememberTerminal(key);
+   if(key.startsWith('depth-'))rememberTerminal('terminal-'+key.slice(6))
   }).finally(()=>loadingAssets.delete(key));
   loadingAssets.set(key,task)
  }
@@ -44,6 +46,7 @@ async function syncHero(key){
 }
 function ensureScene(style,shot,w,h){
  const serial=++pendingFrame,keys=new Set();
+ if(!live||!hasScene(style,shot)||shot.view==='solid'||!shot.blur)lensCache=null;
  const identity=code=>{
   if(!code)return;
   const lower=code.toLowerCase();
@@ -91,7 +94,11 @@ function ensureScene(style,shot,w,h){
    if(style==='tower'&&shot.pick==='native')keys.add('hkgate');
    if($('balloons').value==='leaves')keys.add('leaves')
   }
-  if(shot.view!=='solid'&&hasScene(style,shot))keys.add(loungeAsset(shot,style))
+  if(shot.view!=='solid'&&hasScene(style,shot)){
+   const scene=loungeAsset(shot,style);
+   keys.add(scene);
+   if(shot.blur>0)keys.add(depthKey(scene))
+  }
  }else if(media[bg])keys.add(bg);
  const tasks=[...keys].filter(k=>!images[k]).map(fetchSceneAsset);
  if(live&&['PEK','YNJ','TFU','PVG'].includes(theme)&&!pekReady){

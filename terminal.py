@@ -193,9 +193,6 @@ for s in (-1,1):
     for y in range(-14,73,3):
         box(strip,s*11.74,y,5.329,.13,2.66,.013)
         member(spar,(s*11.74,y,5.6),roof(s*11.74,y),.044,.044)
-box(outside,0,70,4.58,28,.38,9.23)
-for x in range(-14,15,2):box(steel,x,69.7,4.56,.11,.17,9.2)
-for z in (2,4,6,8):box(steel,0,69.7,z,28,.18,.09)
 part='05  Twin moving walks'
 def conveyor(x,start,end):
     length=end-start
@@ -332,6 +329,10 @@ for y in range(-10,70,2):
 for j in (16,24):
     if view=='apron':continue
     bank(10.41,j,8)
+part='07b  Concourse continuation'
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sightlines
+sightlines.build('HKG1',groups,'peaks')
 part='08  Airfield and distant silhouettes'
 sky=finish('Haze',.215)
 sunlit=finish('Fuselage',.17)
@@ -377,7 +378,6 @@ for j in range(-29,78,6):
 
 # Widebody at a single stand. Keep the adjacent lead-in clear of its span.
 part='09  A350-900'
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import a350
 a350.build(mesh,member,finish,(26.25,15.4,-5.02),.72)
 
@@ -414,5 +414,9 @@ if portrait:
     camera.lens=12
     camera.shift_y=-.038
 cam.rotation_euler=(pi/2,0,yaw)
-if len(args)>3:bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args[3]))
-bpy.ops.render.render(write_still=True)
+if args[3:]==['--depth']:
+    import depth
+    depth.write(scene,depth.geometry(groups),args[2])
+else:
+    if len(args)>3:bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args[3]))
+    bpy.ops.render.render(write_still=True)
