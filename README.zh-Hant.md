@@ -32,4 +32,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 [投稿與維護](CONTRIBUTING.md) · [範本開發](docs/templates.md) · [素材與授權](NOTICE.md)
 
-原創程式碼採用 [MIT](LICENSE) 授權。開源版用文字標示航空公司名稱和代碼。本專案與機場、航空公司及飛機製造商無隸屬關係。
+原創程式碼採用 [MIT](LICENSE) 授權。預設建置以文字標示航空公司名稱和代碼。網站透過 `python3 pack.py GatesStudio.html --marks` 在建置時用 curl 取得並驗證航空公司標誌，僅供識別。第三方標誌歸各自權利人所有，原始碼庫僅記錄來源及校驗資訊。本專案與機場、航空公司及飛機製造商無隸屬關係。

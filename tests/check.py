@@ -17,6 +17,7 @@ for key,relative in web.items():
     raw=path.read_bytes()
     assert raw==base64.b64decode(embedded[key].split(',',1)[1]),key
     assert path.stem==hashlib.sha256(raw).hexdigest()[:20]
+assert Path('assets/terminal-hero.jpg').read_bytes()==Path('dist',web['terminal-hero']).read_bytes()
 for view in ('hall','gallery','apron'):
     for prefix in ('terminal-','terminal-floor-'):
         key=prefix+view

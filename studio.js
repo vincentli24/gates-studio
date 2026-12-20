@@ -139,7 +139,7 @@ function refreshStudio(){
  const modeIcon=$('mobileMode').previousElementSibling,modeKey=live?'screen':'image';
  if(modeIcon.dataset.i!==modeKey){modeIcon.dataset.i=modeKey;modeIcon.innerHTML=icon(modeKey)}
  const style=$('variant').value,key=(live?'screen':'poster')+theme+style;
- $('deck').hidden=!live;article.classList.toggle('poster',!live);
+ $('deck').hidden=!live;article.classList.toggle('poster',!live);$('hero').classList.toggle('poster',!live);
  $('schedule').hidden=scheduleIds.every(id=>$(id).hidden);
  $('enLabel').textContent=t($('chinese').hidden?'目的地':'目的地（英文）');
  const pair=theme!=='std'&&!$('airportField').hidden&&!$('english').hidden&&$('chinese').hidden;
@@ -274,7 +274,7 @@ const topbar=document.querySelector('header');
 function focusPreview(force=true){
  if(article.classList.contains('big'))return;
  const inset=parseFloat(getComputedStyle(topbar).paddingTop)||0;
- const top=mobile.matches?Math.max(0,article.getBoundingClientRect().top+scrollY-88-inset):0;
+ const top=mobile.matches?Math.max(0,article.getBoundingClientRect().top+scrollY-68-inset):0;
  // Keep the preview in view while trying templates, without replaying the masthead.
  if(force||scrollY>top||stage.getBoundingClientRect().bottom>innerHeight-12){
   window.scrollTo({top,behavior:motion()})
@@ -293,6 +293,10 @@ window.addEventListener('scroll',()=>{
  if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;backToPreview()})
 },{passive:true});
 window.addEventListener('resize',()=>{if(mobile.matches)updatePocket();backToPreview()});
+$('enterStudio').onclick=()=>{
+ $('workspace').focus({preventScroll:true});
+ focusPreview()
+};
 $('jump').onclick=()=>focusPreview();
 $('inspect').onclick=big;
 backToPreview();

@@ -19,12 +19,14 @@ function ensureScene(style,shot,w,h){
   }
  };
  if(!live||style==='counter'||theme==='std')identity($('air').value.toUpperCase());
+ const currentCarrier=flightCode($('flight').value);
+ if(carriers[currentCarrier]?.mark)identity(currentCarrier);
  if(live&&theme==='std'&&media[bg])keys.add(bg);
  if(live){
   if(byCode[theme].airline||theme==='hk')identity(theme.toUpperCase());
   if(theme==='dl')keys.add('dlMono');
   if(theme==='DEN')identity('UA');
-  if(isGlobal(theme)&&!byCode[theme].airline)identity(flightCode($('flight').value));
+  if(isGlobal(theme)&&!byCode[theme].airline)identity(currentCarrier);
   if(terminalSets[theme]){
    if(['lhr2','sin1','sin2','sin3','bkk','sat1'].includes(style))keys.add('markAlliance');
    if(isHanedaIntl(style)||['nrt1','icn2','icn1','sat1','bkk'].includes(style))identity(flightCode($('share').value))

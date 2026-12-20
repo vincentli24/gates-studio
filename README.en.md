@@ -26,4 +26,4 @@ Visit <http://127.0.0.1:8000/> or open the self-contained GatesStudio.html direc
 
 To contribute a reference, open a Gate reference issue. State the departure airport, terminal, gate, date, languages and boarding phase. Share a sanitized public link only. A flight going to an airport does not establish the location of the display. Never commit traveler photos, private messages, proprietary logos or boarding passes.
 
-For a new template, study [LAX](airports/LAX/), add an airport.json and a draw.js under airports/IATA, regenerate thumbnails and run the [browser tests](docs/templates.md). The open build uses plain carrier names and codes.
+For a new template, study [LAX](airports/LAX/), add an airport.json and a draw.js under airports/IATA, regenerate thumbnails and run the [browser tests](docs/templates.md). The default build uses names and codes. The site builds with `python3 pack.py GatesStudio.html --marks` to fetch and verify airline artwork using curl. The marks identify airlines and remain the property of their respective owners. Source control contains references and checksums only.

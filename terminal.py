@@ -2,6 +2,7 @@
 blender -b -t 6 --factory-startup -P terminal.py -- 3456 hall
 blender -b -t 6 --factory-startup -P terminal.py -- 3456 apron  # or gallery
 Use floor-hall, floor-apron or floor-gallery for free-standing displays.
+Use "hero" for the portrait home screen, e.g. 1080 hero.
 Optional following arguments: output jpg path, editable blend path.
 """
 import bpy, math, os, sys
@@ -10,8 +11,9 @@ from math import pi, sin, cos
 args=sys.argv[sys.argv.index('--')+1:]
 width=int(args[0])
 plate=args[1]
-ground=plate.startswith('floor-')
-view=plate.removeprefix('floor-')
+portrait=plate=='hero'
+ground=portrait or plate.startswith('floor-')
+view='hall' if portrait else plate.removeprefix('floor-')
 assert view in ('hall','apron','gallery')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
@@ -20,10 +22,10 @@ scene.cycles.samples=4 if width<1200 else 8
 scene.cycles.use_denoising=True
 scene.cycles.max_bounces=2
 scene.render.resolution_x=width
-scene.render.resolution_y=round(width*9/16)
+scene.render.resolution_y=width*2 if portrait else round(width*9/16)
 scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='JPEG'
-scene.render.image_settings.quality=96
+scene.render.image_settings.quality=90 if portrait else 96
 scene.render.filepath=os.path.abspath(args[2] if len(args)>2 else 'assets/terminal-'+plate+'.jpg')
 scene.view_settings.view_transform='Standard'
 world=bpy.data.worlds.new('Night')
@@ -406,6 +408,11 @@ cam.location,yaw,camera.lens={
     'gallery': ((2.93,30,1.47),-pi/2,29),
     'hall': ((0,21,1.5),0,25)
 }[view]
+if portrait:
+    # Keep the skylight on axis and open up the sides of the concourse on narrow screens.
+    cam.location=(0,14,2.15)
+    camera.lens=12
+    camera.shift_y=-.038
 cam.rotation_euler=(pi/2,0,yaw)
 if len(args)>3:bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args[3]))
 bpy.ops.render.render(write_still=True)

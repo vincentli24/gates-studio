@@ -16,7 +16,37 @@ const stampStyles={
  minimal:['极简','#f3f2ee'],
  ticket:['登机牌','#fffcf2'],film:['胶片','#181614'],blueprint:['蓝图','#103b9c']
 };
-// Draw in 128-unit strips. Keep the original pixels outside the strip untouched.
+// Reserve room for the current carrier on transparent overlays.
+function stampAirline(c,mode,right,credit,ink){
+ if(!isOverlay(mode))return 0;
+ const code=flightCode($('flight').value);
+ if(!carriers[code]?.mark)return 0;
+ const source=images['wide'+code];
+ if(!source||source.width<1)return 0;
+ const ratio=source.width/source.height;
+ if(ratio<1.25)return 0;
+ const width=Math.min(209,ratio*57),height=width/ratio;
+ const art=document.createElement('canvas');
+ art.width=Math.ceil(width*4);art.height=Math.ceil(height*4);
+ const pen=art.getContext('2d');
+ pen.drawImage(source,0,0,art.width,art.height);
+ if(code==='UA'){
+  const data=pen.getImageData(0,0,art.width,art.height);
+  for(let i=0;i<data.data.length;i+=4)data.data[i+3]*=Math.min(1,(255-data.data[i])/235);
+  pen.putImageData(data,0,0)
+ }
+ // Opaque rectangular marks stay on the flight display only.
+ if([0,art.width-1].every(x=>[0,art.height-1].every(y=>pen.getImageData(x,y,1,1).data[3]>225)))return 0;
+ pen.globalCompositeOperation='source-in';pen.fillStyle=ink;pen.fillRect(0,0,art.width,art.height);
+ const space=credit?Math.max(148,Math.min(310,credit.length*17+36)):0;
+ const end=right-space;
+ c.drawImage(art,end-width,64-height/2,width,height);
+ if(credit){
+  c.fillStyle=ink;c.globalAlpha*=.5;c.fillRect(end+21,40,1.5,48);c.globalAlpha*=2
+ }
+ return width+space+(credit?26:16)
+}
+
 function drawStamp(c,mode,width,margin,route,meta,credit){
  const black=mode==='black'||mode==='lightInk',ink=black?'#fbfbfb':'#141518',muted=mode==='lightInk'?'#eef0f4':mode==='darkInk'?'#232427':black?'#b5b9c0':'#666970';
  const right=width-margin,center=width/2;
@@ -119,11 +149,12 @@ function drawStamp(c,mode,width,margin,route,meta,credit){
   rect(right-100,26,1.5,76,'#85caff');mark(right-82,39,50,'white');
   return
  }
- const left=margin+162,space=right-left,reserve=credit?Math.min(space*(crowded ? .24 : .35),440):0;
+ const brand=stampAirline(c,mode,right,credit,ink);
+ const left=margin+162,space=right-left,reserve=brand||(credit?Math.min(space*(crowded ? .24 : .35),440):0);
  mark(margin,24,80,ink);rect(margin+145,26,3,76,'#e53934');
  label(title,left,sub?45:64,39,space-reserve,650);
  label(sub,left,88,24,space-reserve,450,muted);
- label(credit,right,64,30,reserve-14,450,ink,'right')
+ label(credit,right,64,30,brand?Math.max(107,Math.min(269,credit.length*17-5)):reserve-14,450,ink,'right')
 }
 const stampHeight=(w,h)=>Math.max(1,Math.round(Math.min(w*.126,h*.22)));
 const isOverlay=mode=>mode==='lightInk'||mode==='darkInk';

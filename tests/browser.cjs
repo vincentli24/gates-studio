@@ -1,5 +1,5 @@
 // Run from the project root after python3 pack.py GatesStudio.html. --thumbs regenerates
-// the library previews directly from this build without external logos.
+// the source thumbnails. Identifying artwork is only written to the build cache.
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
@@ -13,6 +13,23 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.route(/^https?:/,route=>{errors.push(route.request().url());return route.abort()});
   await page.goto(pathToFileURL('GatesStudio.html').href);
   await page.waitForFunction(()=>typeof ready!=='undefined'&&ready&&!$('export').disabled);
+  const site=process.argv.includes('--site-thumbs');
+  if(site){
+   fs.mkdirSync('.marks-cache/thumbs',{recursive:true});
+   const marks=await page.evaluate(async()=>{
+    const missing=[];
+    for(const [code,entry] of Object.entries(carriers)){
+     if(!entry.mark)missing.push(code);
+     else for(const prefix of ['wide','badge']){
+      const im=new Image();im.src=media[prefix+code];await im.decode();
+      if(!im.naturalWidth||!im.naturalHeight)throw Error('Broken '+prefix+code)
+     }
+    }
+    return missing
+   });
+   console.log('Missing carrier artwork:',marks);
+   assert(!marks.length,'Check the mark sources before deploying')
+  }
   // Editor language is a preference. Changing it must preserve artwork and draft data.
   await page.fill('#flight','CX 812');
   await page.fill('#cn','紐約');
@@ -60,7 +77,11 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     if(document.documentElement.scrollWidth>innerWidth+2)throw Error('Mobile overflow '+k+' '+s);
     return canvas.toDataURL('image/jpeg',.93).split(',')[1]
    },[k,s]);
-   if(process.argv.includes('--thumbs'))fs.writeFileSync('assets/thumbs/'+k+(index?'-'+s:'')+'.jpg',Buffer.from(jpg,'base64'));
+   if(site||process.argv.includes('--thumbs')){
+    const folder=site?'.marks-cache/thumbs/':'assets/thumbs/';
+    assert(site||!await page.evaluate(()=>carriers.CA.mark),'Do not write carrier marks into source thumbnails');
+    fs.writeFileSync(folder+k+(index?'-'+s:'')+'.jpg',Buffer.from(jpg,'base64'))
+   }
   }
   for(const width of [320,393,1280]){
    await page.setViewportSize({width,height:780});
@@ -185,6 +206,10 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     const box=selector=>document.querySelector(selector).getBoundingClientRect();
     const fields=Array.from($('fields').children).map(el=>el.getBoundingClientRect()).filter(r=>r.height);
     return document.documentElement.scrollWidth<=innerWidth
+     &&!document.querySelector('#flightPath,#routeLine')
+     &&getComputedStyle($('hero'),'::before').backgroundImage.includes('url(')
+     &&box('#hero').bottom>=innerHeight-1&&box('#hero').bottom<=box('#workspace').top+1
+     &&box('#workspace').top<box('.stage').top&&box('#gateField').height<65
      &&box('#mobileSettings').top>=box('header').bottom-1
      &&box('#screenName').top>=box('#tiles').bottom+10
      &&getComputedStyle($('screenName')).textAlign==='center'
@@ -192,6 +217,8 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
      &&box('.geometry').top>=box('#layoutSwitch').bottom-1
      &&fields.length>5&&fields.every((r,i)=>r.width>innerWidth*.8&&(!i||r.top>=fields[i-1].bottom-1))
    }),language+' at '+width);
+   await page.click('#enterStudio');
+   await page.waitForFunction(()=>Math.abs($('workspace').getBoundingClientRect().top-68)<2);
    await page.click('#pickHub');
    assert(await page.evaluate(()=>{
     const [a,b]=$('airports').querySelectorAll('button');

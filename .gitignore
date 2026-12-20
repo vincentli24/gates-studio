@@ -13,3 +13,5 @@ incoming/
 private/
 *.heic
 *.HEIC
+
+.marks-cache/

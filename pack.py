@@ -1,7 +1,14 @@
 """Static and optional offline builds. Run with Python 3.9+ from this directory."""
-import base64, hashlib, html, json, re, sys
+import base64, hashlib, html, json, re
 from pathlib import Path
 from urllib.parse import urlsplit
+import argparse
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('offline',nargs='?',help='optional standalone HTML filename')
+parser.add_argument('--marks',action='store_true',help='verify and load airline artwork for identification')
+parser.add_argument('--site-thumbs',action='store_true',help='use freshly rendered local previews')
+options=parser.parse_args()
 
 def uri(data,kind="svg+xml"):
     return 'data:image/'+kind+';base64,'+base64.b64encode(data).decode()
@@ -44,7 +51,6 @@ def airport_data():
 presets,listing,art=airport_data()
 assets={p.stem:uri(p.read_bytes(),'jpeg') for p in sorted(Path('assets').glob('*.jpg'))}
 assets['pekClouds']=assets['sky']
-assets['horizon']=assets['terminal-hall']
 icao=json.loads(read('assets/icao.json'))
 carriers={}
 for row in read('carriers.txt').splitlines():
@@ -68,6 +74,13 @@ for key in ['Alliance','SkyTeam','WN','B6','F9','BA','G4','HA','KE','NK','SY']:
 for key in list(presets)+['std','ua','aa','dl','as','hk']+re.findall(r'"code":"([A-Z0-9]+)"',read('catalog.js')):
     assets['thumb'+key]=text_art(key.upper(),light=True)
 assets.update({'thumb'+p.stem:uri(p.read_bytes(),'jpeg') for p in sorted(Path('assets/thumbs').glob('*.jpg'))})
+if options.marks:
+    from marks import install
+    install(assets,carriers)
+if options.site_thumbs:
+    for p in Path('.marks-cache/thumbs').glob('*.jpg'):
+        if 'thumb'+p.stem in assets:
+            assets['thumb'+p.stem]=uri(p.read_bytes(),'jpeg')
 messages={key:json.loads(read('locales/'+key+'.json')) for key in ('en','zh-Hant')}
 if messages['en'].keys()!=messages['zh-Hant'].keys():raise ValueError('UI locale keys differ')
 airline_tw=json.loads(read('locales/airlines.zh-Hant.json'))
@@ -83,7 +96,7 @@ source=source.replace('/*AIRPORT_ART*/','\n'.join(art)).replace('/*AIRPORT_PRESE
 source=source.replace('</script','<\\/script')
 credits=read('assets/OFL.txt')+'\n'+read('assets/SOARING-LICENSE.txt')+'\n'+read('models/README.md')
 def build(media,font_url):
- style=Path('style.css').read_text().replace('/*HORIZON*/',media['horizon']).replace('data:font/woff2;base64,/*PEK_FONT*/',font_url)
+ style=Path('style.css').read_text().replace('/*HALL*/',media['terminal-hall']).replace('/*PORTRAIT*/',media['terminal-hero']).replace('data:font/woff2;base64,/*PEK_FONT*/',font_url)
  return Path('index.html').read_text().replace('<!--WORDMARK-->',Path('assets/gates-studio.svg').read_text()).replace('<!--COMPACT-->',Path('assets/gates-studio-compact.svg').read_text()).replace('/*STYLES*/',style).replace('<!--CREDITS-->','<!--\n'+credits+'\n-->').replace('/*SOURCE*/','const media='+json.dumps(media)+';\n'+source)
 
 dist=Path('dist')
@@ -105,5 +118,5 @@ font_url=store_asset(font,'woff2')
 used=set(paths.values())|{font_url}
 for f in (dist/'media').iterdir():
  if re.fullmatch(r'[a-f0-9]{20}\.(?:svg|jpg|png|woff2)',f.name) and 'media/'+f.name not in used:f.unlink()
-if len(sys.argv)>1:
- Path(sys.argv[1]).write_text(build(assets,'data:font/woff2;base64,'+base64.b64encode(font).decode()))
+if options.offline:
+ Path(options.offline).write_text(build(assets,'data:font/woff2;base64,'+base64.b64encode(font).decode()))

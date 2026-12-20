@@ -359,12 +359,14 @@ function deltaAir(d){
  const group=Number(d.group),board=d.state==='boarding',final=d.state==='final',flight=d.flight.replace(/\s/g,''),ok=!['delayed','canceled','closed'].includes(d.state);
  if(d.style==='destination'){
   rect(grad(0,0,1110,675,[[0,'#112c73'],[.45,'#10205b'],[1,'#0a102b']]),0,0,W,675);
-  deltaCorner();
-  type(d.flight,91,72,75,854,550);type(d.share,91,128,27,804,600);
-  signTitle(d.en,91,265,226,1034,110,700);
-  type($('regionName').value.toUpperCase(),91,416,38,1020,600);
-  for(const [x,label,time] of [[91,'SCHEDULED',d.departure],[602,'ACTUAL',clock12($('actual').value)]]){
-   type(label,x,477,26,410,700);type(time,x,542,79,444,650)
+  // B31, Newark. Align the widget's point with the upper bezel.
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,675);ctx.clip();
+  ctx.translate(1170,-1);ctx.scale(-1,1);ctx.rotate(-Math.PI/3);ctx.drawImage(images.dlIcon,-65,0,130,104);ctx.restore();
+  type(d.flight,119,74,82,850,550);type(d.share,119,135,28,800,650);
+  signTitle(d.en,119,268,266,904,118,700);
+  type($('regionName').value.toUpperCase(),119,418,39,978,650);
+  for(const [x,label,time] of [[119,'SCHEDULED',d.departure],[591,'ACTUAL',clock12($('actual').value)]]){
+   type(label,x,481,26,410,700);type(time,x,548,83,444,650)
   }
   rect(grad(0,599,W,675,[[0,'#1e62ff'],[1,'#0049df']]),0,600,W,75);
   type(board?'Now Boarding: '+(d.custom?d.title:'ZONE '+group):d.e,1154,639,32,1110,500,white,'right');return

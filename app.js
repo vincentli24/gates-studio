@@ -349,7 +349,7 @@ function big(){
  $('expand').innerHTML=icon(active?'close':'expand');
  $('expand').title=t(active?'退出全屏':'全屏预览');$('expand').setAttribute('aria-label',$('expand').title);
  document.body.style.overflow=active?'hidden':'';
- document.querySelector('aside').inert=active;document.querySelector('header').inert=active;$('mobileSettings').inert=active;zoom=1;layout();
+ document.querySelector('aside').inert=active;document.querySelector('header').inert=active;$('hero').inert=active;zoom=1;layout();
  if(!active)window.scrollTo({top:returnScroll,behavior:'instant'});
  backToPreview();
  (active?$('expand'):returnFocus||$('expand')).focus({preventScroll:true});
@@ -624,7 +624,7 @@ $('help').onclick=()=>modal('使用说明',
  '<p><b>航空公司</b><br>点航司名称可按代码、简称或全名搜索。航司专用模板固定品牌。首都机场下一航班可填「13:05 CA1533 上海虹桥」。</p>'+
  '<p><b>导出</b><br>选择画幅可调整背景、支架和位置。选择透明白字或透明黑字可直接叠印在图片下方，并调节不透明度。六款底栏水印可勾选留边保持原尺寸。手机上可长按图片保存。</p>'+
  '<p><b>投稿与纠错</b><br>'+links([['GitHub','https://github.com/vincentli24/gates-studio'],['登机口参考','https://github.com/vincentli24/gates-studio/issues/new?template=gate.yml'],['报告问题','https://github.com/vincentli24/gates-studio/issues/new?template=correction.md']])+'</p>'+
- '<p><b>版式参考</b><br>'+links(designSources)+'</p><p><b>开源版</b><br>图片在本机生成。候机厅用 Blender 建模，部分背景由 AI 生成。航司使用文字标识。目录包含 Soaring Symbols 数据。A350 模型来自 Flightradar24（GPLv2）。本工具与机场及航司无隶属关系。</p>');
+ '<p><b>版式参考</b><br>'+links(designSources)+'</p><p><b>开源版</b><br>图片在本机生成。候机厅用 Blender 建模，部分背景由 AI 生成。航司标志仅供识别，权利归各自所有者。素材来源包括 Soaring Symbols、Kiwi.com 和 Aviasales。A350 模型来自 Flightradar24（GPLv2）。本工具与机场及航司无隶属关系。</p>');
 $('reset').onclick=()=>{
  modal('重置当前模板？','<p>航班信息、背景和屏幕语言将恢复为示例，画幅保持不变。</p><button class="primary" id="confirm">确认重置</button>');
  $('confirm').onclick=()=>{changeTheme(theme,true);dialog.close();notice('已恢复示例')};
