@@ -1,0 +1,54 @@
+{
+  "code": "NRT",
+  "name": "东京成田",
+  "english": "Tokyo Narita",
+  "variants": [
+    {
+      "id": "nrt1",
+      "label": "T1 · 54 号口",
+      "ratio": "5:1",
+      "reference": "https://note.com/tabi_journey/n/n41f141f0706d",
+      "evidence": "reference",
+      "sample": {
+        "gate": "54",
+        "flight": "NH829",
+        "en": "Mumbai",
+        "cn": "ムンバイ",
+        "time": "11:15",
+        "share": "AI8001",
+        "localGroup": "Group 1",
+        "now": "10:49"
+      }
+    },
+    {
+      "id": "nrt2",
+      "label": "T2 · 62 号口",
+      "ratio": "9:2",
+      "reference": "https://ameblo.jp/material115/entry-12891566279.html",
+      "evidence": "reference",
+      "sample": {
+        "gate": "62",
+        "flight": "JL723",
+        "cn": "クアラルンプール",
+        "en": "Kuala Lumpur",
+        "time": "11:30",
+        "boarding": "11:10",
+        "share": ""
+      }
+    },
+    {
+      "id": "nrt3",
+      "label": "T3 · 160D 侧挂屏",
+      "ratio": "3:1",
+      "reference": "https://ittekuru.com/2023/10/20/airport-guide-narita-international-airport-nrt-terminal-3-departures-airside/",
+      "evidence": "reference",
+      "sample": {
+        "gate": "160D",
+        "flight": "GK41",
+        "cn": "マニラ",
+        "en": "Manila",
+        "time": "19:50"
+      }
+    }
+  ]
+}

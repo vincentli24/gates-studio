@@ -1,0 +1,29 @@
+# GATES STUDIO
+
+[简体中文](README.md) · [繁體中文](README.zh-Hant.md) · **English**
+
+[Open editor](https://vincentli24.github.io/gates-studio/) · [Download offline](https://github.com/vincentli24/gates-studio/releases/latest/download/GatesStudio.html) · [Suggest a gate](https://github.com/vincentli24/gates-studio/issues/new?template=gate.yml) · [Report an issue](https://github.com/vincentli24/gates-studio/issues/new?template=correction.md)
+
+| Hong Kong · 33 | Beijing Capital · E06 | Tokyo Haneda · 72 |
+|---|---|---|
+| ![Balloon pillar](docs/HKG.jpg) | ![T3 triple display](docs/PEK.jpg) | ![T2 international](docs/HND.jpg) |
+
+Create a gate display for a trip, edit the flight details and save a PNG. The initial release contains 73 display variants plus a travel poster mode. Use the screen at its native aspect ratio or frame it against a charcoal terminal study or solid color. The optional export strip accepts your own caption.
+
+Use the header menu to choose Simplified Chinese, Traditional Chinese or English. Universal displays and posters have their own language settings, including two bilingual combinations. Airport-specific designs retain local signage.
+
+[Contributing](CONTRIBUTING.md) · [Credits and licensing](NOTICE.md)
+
+Run these commands from the repository root with Python 3.9 or newer.
+
+```sh
+python3 pack.py GatesStudio.html
+python3 tests/check.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Visit <http://127.0.0.1:8000/> or open the self-contained GatesStudio.html directly. Serve just the dist directory to host the app. Photos and edits stay in your browser. This is an unofficial illustration tool with manual sample data.
+
+To contribute a reference, open a Gate reference issue. State the departure airport, terminal, gate, date, languages and boarding phase. Share a sanitized public link only. A flight going to an airport does not establish the location of the display. Never commit traveler photos, private messages, proprietary logos or boarding passes.
+
+For a new template, study [LAX](airports/LAX/), add an airport.json and a draw.js under airports/IATA, regenerate thumbnails and run the [browser tests](docs/templates.md). The open build uses plain carrier names and codes.

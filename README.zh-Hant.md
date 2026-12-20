@@ -1,0 +1,35 @@
+# GATES STUDIO
+
+[简体中文](README.md) · **繁體中文** · [English](README.en.md)
+
+[開啟編輯器](https://vincentli24.github.io/gates-studio/) · [下載離線版](https://github.com/vincentli24/gates-studio/releases/latest/download/GatesStudio.html) · [提供登機門參考](https://github.com/vincentli24/gates-studio/issues/new?template=gate.yml) · [回報問題](https://github.com/vincentli24/gates-studio/issues/new?template=correction.md)
+
+| 香港 · 33 | 北京首都 · E06 | 東京羽田 · 72 |
+|---|---|---|
+| ![香港機場氣球立柱](docs/HKG.jpg) | ![首都 T3 三聯螢幕](docs/PEK.jpg) | ![羽田 T2 國際線](docs/HND.jpg) |
+
+選擇登機門樣式，填入航班、目的地、時間和登機狀態，即可匯出 PNG。相片及編輯內容都留在瀏覽器。這是創作工具，範例航班不提供即時資訊。
+
+首版提供 73 款航顯與旅行海報模式。可保留螢幕原始比例，也可選擇深色航廈或純色背景。匯出時可加入黑底或白底浮水印，勾選留邊可維持原尺寸。
+
+頂端選單可切換簡體中文、繁體中文及英文。介面語言與作品分開設定，通用航顯和海報另有簡繁中文、英文及兩種中英雙語模式。專屬範本保留各地的文字和排版。
+
+## 在本機執行
+
+在專案根目錄用 Python 3.9 以上版本執行以下指令。建置只需標準函式庫。
+
+```sh
+python3 pack.py GatesStudio.html
+python3 tests/check.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+開啟 <http://127.0.0.1:8000/>，或直接開啟單檔版 GatesStudio.html。靜態網站只需部署 dist 目錄。
+
+## 提供參考
+
+請註明出發機場、航廈、登機門、拍攝年月、航班與目的地。畫面上的目的地無法證明拍攝地點。公開討論區只接受可公開的連結和文字，請先移除旅客資料、條碼及定位資訊，勿上傳私訊或原始相片。
+
+[投稿與維護](CONTRIBUTING.md) · [範本開發](docs/templates.md) · [素材與授權](NOTICE.md)
+
+原創程式碼採用 [MIT](LICENSE) 授權。開源版用文字標示航空公司名稱和代碼。本專案與機場、航空公司及飛機製造商無隸屬關係。

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226 200" role="img" aria-label="GATES STUDIO" fill="#fff" fill-rule="evenodd">
+  <g>
+    <path transform="translate(0 0)" d="M43 37H26V23Q26 16 21.5 16T17 23V85Q17 92 21.5 92T26 85V64H21V48H43V85Q43 108 21.5 108T0 85V23Q0 0 21.5 0T43 23Z"/>
+    <path transform="translate(46 0)" d="M0 107L11 1H37L48 107H30L29 87H18L17 107ZM19 70H28L23.5 18Z"/>
+    <path transform="translate(93 0)" d="M0 1H42V18H30V107H12V18H0Z"/>
+    <path transform="translate(139 0)" d="M0 1H38V18H18V44H35V61H18V90H38V107H0Z"/>
+    <path transform="translate(182 0)" d="M43 37H26V23Q26 16 22 16T18 23C18 34 20 37 29 47 41 61 44 67 44 83Q44 108 22 108T0 85V71H17V85Q17 92 22 92T27 85C27 74 25 70 15 58 4 46 1 39 1 23Q1 0 22 0T43 23Z"/>
+  </g>
+  <g transform="translate(0 120)">
+    <path transform="translate(0 0)" d="M31 24H25V18Q25 6 16 6T7 18C7 27 9 30 19 38 29 46 32 50 32 62Q32 80 16 80T0 62V55H6V62Q6 74 16 74T26 62C26 53 23 49 13 41 3 33 1 29 1 18Q1 0 16 0T31 18Z"/>
+    <path transform="translate(41 0)" d="M0 1H33V7H19.5V79H13.5V7H0Z"/>
+    <path transform="translate(84 0)" d="M0 1H6V61Q6 74 16 74T26 61V1H32V61Q32 80 16 80T0 61Z"/>
+    <path transform="translate(129 0)" d="M0 1H14Q32 1 32 21V59Q32 79 14 79H0ZM6 7V73H14Q26 73 26 59V21Q26 7 14 7Z"/>
+    <path transform="translate(174 0)" d="M0 1H6V79H0Z"/>
+    <path transform="translate(193 0)" d="M0 19Q0 0 16.5 0T33 19V61Q33 80 16.5 80T0 61ZM6 19V61Q6 74 16.5 74T27 61V19Q27 6 16.5 6T6 19Z"/>
+  </g>
+</svg>

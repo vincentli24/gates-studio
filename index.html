@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0d0f">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzYgMTM2Ij48cmVjdCB3aWR0aD0iMTM2IiBoZWlnaHQ9IjEzNiIgcng9IjE5IiBmaWxsPSIjMGMwZDBmIi8+PGcgZmlsbD0id2hpdGUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM3IDE0KSI+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgZD0iTTYyIDM1SDQwVjI4QzQwIDIxIDM3IDE4IDMxIDE4UzIyIDIxIDIyIDI5Vjc5UTIyIDkwIDMxIDkwVDQwIDc5VjY0SDMwVjQ2SDYyVjc4QzYyIDk4IDUxIDEwOCAzMSAxMDhTMCA5NyAwIDc4VjMwQzAgMTEgMTEgMCAzMSAwUzYyIDEwIDYyIDMwWiIvPjwvZz48L3N2Zz4=">
+<title>GATES STUDIO — 航班信息图生成器</title>
+<meta name="description" content="制作通用双语航显、美国航司与特色机场登机屏，实时预览并导出高清 PNG。">
+<style>/*STYLES*/</style>
+<!--CREDITS-->
+</head>
+<body>
+<header>
+ <div class="brand"><!--WORDMARK--><!--COMPACT--></div>
+ <nav id="mode" aria-label="创作模式">
+  <button id="real" aria-pressed="true"><i data-i="screen"></i>机场航显</button>
+  <button id="poster" aria-pressed="false"><i data-i="image"></i>旅行海报</button>
+ </nav>
+ <div class="mobileMode select">
+  <select id="mobileMode" aria-label="切换创作模式"><option value="live">机场航显</option><option value="poster">旅行海报</option></select>
+ </div>
+ <div id="returnToBoard" hidden>
+  <button type="button" id="inspect" title="全屏查看，关闭后继续编辑" aria-label="全屏预览"><canvas id="pocket" width="288" height="162" aria-hidden="true"></canvas><i data-i="expand"></i></button>
+  <button type="button" id="jump" aria-label="回到预览" title="回到预览">↑</button>
+ </div>
+ <div class="actions">
+  <label class="localeMenu" title="界面语言">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></svg>
+   <span id="languageCode" aria-hidden="true">简</span>
+   <select id="uiLocale" aria-label="界面语言">
+    <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+    <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+    <option value="en" lang="en">English</option>
+   </select>
+  </label>
+  <div class="clock" title="设备本地时间，与画面中的航班时钟独立"><span>LOCAL</span><time id="localTime"></time></div>
+  <div class="history">
+   <button id="undo" disabled aria-label="撤销" title="撤销 (⌘ / Ctrl Z)"><i data-i="undo"></i></button>
+   <button id="redo" disabled aria-label="重做" title="重做 (⇧ ⌘ / Ctrl Z)"><i data-i="redo"></i></button>
+  </div>
+  <button id="help" aria-label="使用说明" title="使用说明"><i data-i="help"></i></button>
+  <button id="export" class="primary" disabled><i data-i="download"></i><span>导出<span class="filetype"> PNG</span></span></button>
+ </div>
+</header>
+<main>
+ <div class="horizon" aria-hidden="true">
+  <!-- Orthographic land dots drawn from Natural Earth 1:110m land. Illustration only. -->
+  <svg viewBox="0 0 460 300" fill="none" preserveAspectRatio="none">
+   <g stroke="white" stroke-width=".8">
+    <path d="M-20 178Q65 101 180 243Q218 97 318 122" opacity=".23"/>
+    <path d="M226 124Q321 -12 478 118M234 193Q338 106 485 255" opacity=".36"/>
+    <path d="M66 253C98 96 193 53 318 122" opacity=".58" stroke-dasharray="3 4"/>
+    <path id="routeLine" d="M66 253C98 96 193 53 318 122" pathLength="100" stroke-width="1.3"/>
+   </g>
+   <g fill="#fff" opacity=".78">
+    <circle cx="226" cy="124" r="2.5"/><circle cx="234" cy="193" r="2.4"/>
+    <circle cx="180" cy="243" r="2"/><circle cx="318" cy="122" r="3"/>
+    <circle cx="66" cy="253" r="2.7"/>
+   </g>
+   <g stroke="#fff" opacity=".46"><circle cx="318" cy="122" r="7"/><circle cx="66" cy="253" r="6.5"/></g>
+   <g id="flightPath">
+    <path fill="#fff" d="M14 0c0-1-3-2.1-5-2.1H4L-3.7-14h-2.8l3 11.9-6.8.5-3.1-3.9h-1.8l1.2 5.5-1.2 5.5h1.8l3.1-3.9 6.8.5-3 11.9h2.8L4 2.1h5c2 0 5-1.1 5-2.1Z"/>
+   </g>
+  </svg>
+ </div>
+ <article>
+  <div class="workhead">
+   <div id="tiles" aria-hidden="true"></div>
+   <div class="identity">
+    <h1 id="screenName">Gate Display</h1>
+    <div id="attribution"><strong id="currentCode" hidden>HKG</strong><span id="currentName">通用航显</span><span id="basis"></span><a target="_blank" rel="noopener noreferrer" id="viewRef" hidden>参考来源 <i data-i="external"></i></a></div>
+   </div>
+   <div id="hubArea"><button id="pickHub" aria-label="模板库" aria-haspopup="dialog" title="切换模板 (T)"><i data-i="grid"></i><span>模板<span class="libSuffix">库</span></span><kbd>T</kbd></button></div>
+   <div id="themes" hidden></div>
+  </div>
+  <div class="stage">
+   <div class="matrix" aria-hidden="true"></div>
+   <div id="drawing"><canvas width="1920" height="1080" lang="zh-Hans" id="board" aria-label="航班信息图预览"></canvas><canvas id="proof" aria-hidden="true"></canvas><div class="corners" aria-hidden="true"><b></b><b></b><b></b><b></b></div></div>
+   <div id="wait" role="status">正在载入预览…</div>
+  </div>
+  <div class="toolbar">
+   <div class="tools">
+    <div class="select" id="layoutSwitch"><i data-i="layers"></i><select id="variant" aria-label="屏幕款式"></select></div>
+    <div class="select" id="languageSwitch"><select id="displayLang" aria-label="屏幕语言"><option value="en">English</option><option value="cn">繁體中文</option><option value="both">双语</option></select></div>
+    <div class="select" id="posterRatio"><i data-i="ratio"></i><select aria-label="画布比例" id="ratio"></select></div>
+   </div>
+   <div class="zoom">
+    <button id="out" title="缩小" aria-label="缩小"><i data-i="minus"></i></button>
+    <button id="scale" title="重置缩放">100%</button>
+    <button id="in" title="放大" aria-label="放大"><i data-i="plus"></i></button>
+    <button id="fit" title="适应画布" aria-label="适应画布"><i data-i="fit"></i></button>
+    <button id="expand" aria-label="全屏预览" title="全屏预览"><i data-i="expand"></i></button>
+   </div>
+   <div class="geometry"><span class="meta" id="size"></span>
+    <button id="openRatio" aria-label="导出比例" aria-haspopup="dialog"><i data-i="ratio"></i><span id="ratioText">原生 16:9</span></button>
+   </div>
+  </div>
+  <div class="deck" id="deck">
+   <button class="step" id="prevSet" aria-label="上一页模板"><i data-i="prev"></i></button>
+   <div id="strip" aria-label="快速切换航司或机场"></div>
+   <button class="step" id="nextSet" aria-label="下一页模板"><i data-i="forward"></i></button>
+  </div>
+ </article>
+ <aside aria-label="编辑面板">
+ <section>
+  <div class="editHead"><h2 id="editTitle"><i data-i="plane"></i>航班信息<small>FLIGHT</small></h2><button class="quiet" id="reset" aria-label="重置" title="重置当前模板"><i data-i="reset"></i>重置</button></div>
+  <form class="grid" autocomplete="off" id="fields">
+   <div class="full" id="carrier"><span>航空公司</span>
+    <button type="button" id="chooseAir" aria-haspopup="dialog"><img id="airicon" alt=""><span id="airLabel"></span></button>
+    <select id="air" aria-label="航空公司" hidden></select>
+   </div>
+   <label class="full" id="other" hidden>自定义航司名称<input id="airname" maxlength="38" placeholder="输入航空公司名称"></label>
+   <div id="mainFlight" class="flightInput">
+    <label for="flight">航班号</label>
+    <button id="findFlight" type="button" aria-haspopup="dialog" aria-label="选择航司"></button>
+    <img id="flightLogo" alt="" hidden><input id="flight" maxlength="12" placeholder="CX 548" autocapitalize="characters" autocomplete="off">
+   </div>
+   <label id="gateField">登机口<input id="gate" autocomplete="off" maxlength="6" placeholder="23"></label>
+   <label id="chinese"><span id="cnLabel">目的地（中文）</span><input id="cn" maxlength="18" placeholder="東京"></label>
+   <label id="english"><span id="enLabel">目的地</span><input id="en" maxlength="44" placeholder="Tokyo"></label>
+   <label id="originField" hidden>出发机场代码<input id="origin" placeholder="HKG" autocomplete="off" maxlength="3" autocapitalize="characters"></label>
+   <label id="airportField"><span id="airportLabel">机场代码</span><input id="airport" placeholder="CDG" autocomplete="off" maxlength="3" autocapitalize="characters"></label>
+   <label id="balloonField">柱面效果<div class="select"><select id="balloons">
+    <option value="lilac">气球 · 红紫</option><option value="ocean">气球 · 红蓝</option><option value="rose">气球 · 粉橙</option><option value="leaves">绿植</option><option value="plain">纯蓝</option>
+   </select></div></label>
+   <div class="subhead full" id="schedule"><i data-i="clock"></i>时间安排<small>SCHEDULE</small></div>
+   <label id="timeField">出发时间<div class="time"><input id="time" type="time" aria-describedby="timeHint"></div><small id="timeHint" hidden>请输入 24 小时制时间</small></label>
+   <label id="boardingField">登机时间<input id="boarding" type="time"></label>
+   <div id="nowField" class="timeNow"><label for="now">屏幕时钟</label><input id="now" type="time"><button type="button" id="useTime" title="填入设备当前时间">使用当前时间</button></div>
+   <div id="detailHeading" class="subhead full"><i data-i="ticket"></i><span id="detailName">登机信息</span><small id="detailEn">BOARDING</small></div>
+   <label id="statusField">航班状态<div class="select status"><b id="indicator"></b><select id="status"></select></div></label>
+   <div id="groupField" class="full"><span>登机组别</span><div class="select"><select id="group"></select></div><div id="groupKeys" role="group" aria-label="登机组别"></div></div>
+   <label id="groupNameField" class="full">自定义组别名称<input id="groupName" maxlength="32" placeholder="Group 2A / Zone 0 / Priority"></label>
+   <label id="groupProgressField" class="full">登机进度<div class="select"><select id="groupProgress"></select></div></label>
+   <label id="lineField" class="full"><span id="lineTitle">下一组（选填）</span><input id="lineUp" maxlength="32" placeholder="Group 2B"></label>
+   <div id="sharing" class="full flightInput">
+    <label for="share">共享航班号（选填）</label>
+    <button id="findShare" type="button" aria-haspopup="dialog" aria-label="选择共享航司"></button>
+    <input id="share" maxlength="48" placeholder="例如 PG 4556" autocapitalize="characters" autocomplete="off">
+   </div>
+
+
+   <label id="laxViewField" class="full" hidden>TBIT · 显示范围<div class="select"><select id="laxView"><option value="wall">完整四联屏</option><option value="face">仅右下航班屏</option></select></div></label>
+   <label id="hanedaViewField" class="full" hidden>羽田国际线 · 显示范围<div class="select"><select id="hanedaView"><option value="sign">门牌与航显</option><option value="weather">门牌、航显与天气屏</option><option value="face">仅航班主屏 · 16:9</option></select></div></label>
+   <label id="hanedaLangField" class="full" hidden>主屏语言<div class="select"><select id="hanedaLang"><option value="ec">English / 中文</option><option value="jk">日本語 / 한국어</option></select></div></label>
+   <label id="jpCityField" hidden>目的地（日文）<input id="jpCity" maxlength="35"></label>
+   <label id="krCityField" hidden>目的地（韩文）<input id="krCity" maxlength="35"></label>
+   <label id="forecastField" hidden class="full">三日高低温（空格分隔，°C）<input id="forecast" maxlength="54" placeholder="4/-1  4/-4  6/2"></label>
+   <label id="pvgViewField" class="full" hidden>显示范围<div class="select"><select id="pvgView"><option value="pair">T1 门牌与双屏</option><option value="main">左屏 · 当前航班</option><option value="list">右屏 · 三栏航班</option></select></div></label>
+   <label id="pvgProgressField" class="full" hidden>登机进度<div class="select"><select id="pvgProgress"><option value="0">0%</option><option value="10">10%</option><option value="25">25%</option><option value="35" selected>35%</option><option value="50">50%</option><option value="75">75%</option><option value="90">90%</option><option value="100">100%</option></select></div></label>
+   <label id="pvgViaZhField" hidden>经停地（选填）<input id="pvgViaZh" maxlength="18" placeholder="奥克兰"></label>
+   <label id="pvgViaEnField" hidden>经停地（英文）<input id="pvgViaEn" maxlength="36" placeholder="Auckland"></label>
+   <label id="pvgLaterField" class="full" hidden>后续航班（选填，最多两行）<textarea id="pvgLater" rows="3" maxlength="300" placeholder="18:25 DL038/MU8671 洛杉矶 Los Angeles | 前方起飞 Arriving"></textarea><small>每行填写时间、航班号、中英文目的地。用 | 分隔状态。</small></label>
+   <label id="tfuViewField" class="full" hidden>显示范围<div class="select"><select id="tfuView"><option value="gate">航班屏和登机口门牌</option><option value="face">仅航班屏</option></select></div></label>
+   <label id="closeMinsField" hidden class="full">提前关闭登机口（分钟）<input id="closeMins" inputmode="numeric" maxlength="3" placeholder="15"></label>
+   <label id="tfuNoticeField" class="full" hidden>底部提示（选填）<textarea id="tfuNotice" rows="2" maxlength="240"></textarea></label>
+   <label id="tripleViewField" class="full" hidden>显示范围<div class="select"><select id="tripleView"><option value="stand">三连屏、门牌与落地支架</option><option value="face">仅三连屏</option></select></div></label>
+   <label id="tripleLayoutField" class="full" hidden>三连屏布局<div class="select"><select id="tripleLayout"><option value="status">登机状态 ＋ 后续航班</option><option value="guide">后续航班 ＋ 无线网络指南</option></select></div></label>
+   <label id="tripleSkyField" class="full" hidden>三连屏背景<div class="select"><select id="tripleSky"><option value="auto">自动 · 跟随布局与状态</option><option value="ribbon">蓝色飘带 · E30</option><option value="forest">深蓝林雾 · E13</option><option value="blue">蓝天白云</option><option value="orange">橙色飘带 · E06</option></select></div></label>
+   <label id="followingField" class="full" hidden>后续航班（选填，每行一班，最多 5 班）<textarea id="following" rows="3" maxlength="400" placeholder="07:35 CA183 东京羽田 准时&#10;09:20 CA937 伦敦希思罗 登机"></textarea></label>
+   <label id="phaseField" hidden class="full">T3 背景 · PNG 保存当前画面<div class="select"><select id="phase">
+    <option value="auto">自动切换</option><option value="c11">橙蓝</option><option value="c13">红蓝</option><option value="e28">深蓝</option>
+   </select></div></label>
+   <label id="t2LangField" hidden class="full">屏幕语言<div class="select"><select id="t2Lang"><option value="cn">简体中文</option><option value="en">English</option></select></div></label>
+   <label id="t2PanelField" hidden class="full">右栏内容<div class="select"><select id="t2Panel"><option value="time">预计起飞 · 08 / 18 号口</option><option value="weather">目的地天气 · 21 号口</option></select></div></label>
+   <label id="todayField" hidden>今天（手填）<input id="today" maxlength="18"></label>
+   <label id="tomorrowField" hidden>明天（手填）<input id="tomorrow" maxlength="18"></label>
+   <label id="temperatureField" hidden><span id="tempLabel">高低温（°C）</span><input maxlength="11" id="temperature"></label>
+   <label id="skyZhField" hidden>天气（中文）<input maxlength="8" id="skyZh"></label>
+   <label id="skyEnField" class="full" hidden>天气（英文）<input maxlength="26" id="skyEn"></label>
+   <label id="tickerField" class="full" hidden>登机提示<input maxlength="180" id="ticker"></label>
+   <label id="regionField" hidden>州名 / 地区（选填）<input maxlength="36" id="regionName"></label>
+   <label id="actualField" hidden>实际出发时间<input id="actual" type="time"></label>
+   <label id="dateField" class="full" hidden>屏幕日期<input id="date" type="date"></label>
+   <label id="durationField" class="full" hidden>飞行时长<input maxlength="22" id="duration" placeholder="6 HR 24 MIN"></label>
+   <label id="seatsField" class="full" hidden>提示文字（选填）<input maxlength="96" id="seats"></label>
+   <label id="listField" class="full" hidden><span id="listName">候补名单（每行一项）</span><textarea rows="4" id="names" maxlength="220" placeholder="示例缩写，每行一项"></textarea></label>
+   <label id="localGroupField" class="full" hidden>Group / Zone（可自定义）<input id="localGroup" maxlength="28" placeholder="Group 2"></label>
+   <label id="arrivalField">到达时间<input id="arrive" type="time"></label>
+   <label id="aircraftField" class="full">机型<input maxlength="32" id="aircraft"></label>
+   <label id="nextField" class="full"><span id="nextTitle">下一航班（选填）</span><textarea rows="2" maxlength="72" id="next"></textarea></label>
+   <label class="full" id="customZh" hidden>自定义状态（中文）<input id="zhstatus" maxlength="15" placeholder="优先登机"></label>
+   <label class="full" id="customEn" hidden>自定义状态（英文）<input id="enstatus" maxlength="32" placeholder="Priority Boarding"></label>
+  </form>
+ </section>
+ <section id="appearance">
+  <h2>画面设置</h2>
+  <div class="backgrounds" id="photos">
+   <button data-bg="tokyo"><span></span>东京</button>
+   <button data-bg="sky"><span></span>云端</button>
+   <button data-bg="plain"><span></span>纯色</button>
+   <button data-bg="upload"><span><i data-i="plus"></i></span>上传图片</button>
+  </div>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+  <label class="language">显示语言<div class="select"><select id="lang"><option value="both">简体中文 + English</option><option value="twBoth">繁體中文 + English</option><option value="cn">简体中文</option><option value="tw">繁體中文</option><option value="en">English</option></select></div></label>
+ </section>
+ </aside>
+</main>
+<dialog id="carrierBrowser" aria-labelledby="carrierTitle">
+ <div class="head"><h2 id="carrierTitle">选择航司</h2><button id="closeCarriers" aria-label="关闭航司库"><i data-i="close"></i></button></div>
+ <div class="carrierSearch">
+  <input type="search" id="findCode" aria-label="搜索航司" placeholder="代码、航司名称或简称，如 3U、东航、ANA" autocomplete="off">
+  <select id="carrierRegion" aria-label="航司地区"><option value="">全部地区</option></select>
+ </div>
+ <div class="carrierInfo"><div id="carrierCount" aria-live="polite"></div><button id="customAir" type="button">自定义航司</button></div>
+ <div id="carrierResults"></div>
+ <p>选择航司会保留航班数字。目录包含历史品牌。</p>
+</dialog>
+<dialog id="library" aria-labelledby="libTitle">
+ <div class="head"><h2 id="libTitle">模板库 <small id="count"></small></h2><button id="closeLibrary" aria-label="关闭模板库"><i data-i="close"></i></button></div>
+ <input type="search" id="findAirport" aria-label="搜索模板" placeholder="搜索机场、航司或航班号，如 UA112" autocomplete="off">
+ <div id="quick" aria-label="常用模板"></div>
+ <div class="filters"><div id="regions"></div><select aria-label="样式年代" id="eraFilter"><option value="">全部年代</option><option value="recent">现行参考</option><option value="history">历史样式</option><option value="unknown">年代待核</option></select></div>
+ <div id="airports"></div>
+ <p>现行参考依据近年实拍，具体登机口可能有差异。年代待核的款式单独列出。</p>
+</dialog>
+<dialog id="frameDialog"  aria-labelledby="frameTitle">
+ <div class="head"><h2 id="frameTitle">画幅与背景</h2><button id="frameCancel" aria-label="取消"><i data-i="close"></i></button></div>
+ <div class="framePreview"><canvas lang="zh-Hans" id="frameSample"></canvas></div>
+ <div class="frameSize" id="frameSize"></div>
+ <div id="frameOptions"></div>
+ <div class="pair" id="exact" hidden>
+ <label>宽<input id="frameX" inputmode="numeric" maxlength="4" value="4"></label><b>∶</b>
+ <label>高<input id="frameY" inputmode="numeric" maxlength="4" value="5"></label>
+ </div>
+ <small id="ratioError" role="alert" hidden>请输入 1 至 9999 的整数，宽高比在 1:20 到 20:1 之间。</small>
+ <div id="sceneControls">
+ <div id="sceneViewRow"><label for="sceneView">画面背景</label><div class="select"><select id="sceneView"><option value="hall">主廊 · 自动步道</option><option value="apron">窗边 · 停机坪</option><option value="gallery">闸口 · 登机廊桥</option><option value="solid">纯色</option></select></div><input type="color" id="sceneSolid" aria-label="选择背景色" value="#16181c" hidden></div>
+ <label id="mountField">支架样式<div class="select"><select id="mount"><option value="auto">跟随模板</option><option value="desk">柜台式支架</option><option value="side">侧墙悬挂</option><option value="twin">双柱落地</option><option value="floor">单柱落地</option><option value="hanging">顶部吊装</option></select></div></label>
+ <label class="frameLabel">背景亮度 <output id="lightValue"></output><input type="range" min="20" max="100" id="sceneLight"></label>
+ <label class="frameLabel">背景模糊 <output id="blurValue"></output><input type="range" min="0" max="100" step="5" value="0" id="sceneBlur"></label>
+ <label class="frameLabel">主体大小 <output id="scaleValue"></output><input type="range" min="55" max="100" id="coverage"></label>
+ <label id="placementLabel">主体位置<div class="select"><select id="placement"><option value="0">居中</option><option value="-1">靠左</option><option value="1">靠右</option></select></div></label>
+ </div>
+ <div class="sceneNote"><span>自定义画幅保留航显原比例</span><button id="resetScene" type="button">重置构图</button></div>
+ <button class="primary" id="frameApply">应用画幅</button>
+</dialog>
+<dialog id="dialog">
+ <div class="head"><h2 id="title"></h2><button id="close" aria-label="关闭"><i data-i="close"></i></button></div>
+ <div id="content"></div>
+</dialog>
+<div id="msg" role="status"></div>
+<script>/*SOURCE*/</script>
+</body></html>

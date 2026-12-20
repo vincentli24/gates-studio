@@ -1,0 +1,39 @@
+{
+  "code": "BKK",
+  "name": "曼谷素万那普",
+  "english": "Bangkok",
+  "variants": [
+    {
+      "id": "bkk",
+      "label": "主楼 · D8 横屏",
+      "ratio": "4:3",
+      "reference": "https://note.com/kamakurasachiko/n/nb80f4cc735e9",
+      "evidence": "reference",
+      "sample": {
+        "gate": "D8",
+        "flight": "PG931",
+        "time": "08:50",
+        "en": "Phnom Penh",
+        "share": "QR4483",
+        "actual": "",
+        "next": ""
+      }
+    },
+    {
+      "id": "sat1",
+      "label": "SAT-1 · S108 立柱",
+      "ratio": "1:3",
+      "reference": "https://www.sakky-promiler.com/entry/TG644_BKK-NGO-2411",
+      "evidence": "reference",
+      "sample": {
+        "gate": "S108",
+        "flight": "TG644",
+        "time": "00:05",
+        "en": "Nagoya",
+        "status": "soon",
+        "share": "LY8437",
+        "next": ""
+      }
+    }
+  ]
+}

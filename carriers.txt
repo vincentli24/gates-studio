@@ -1,0 +1,200 @@
+# 中国内地
+CA 中国国际航空 Air China |国航
+MU 中国东方航空 China Eastern |东航 ChinaEasternAirlines
+CZ 中国南方航空 China Southern |南航 ChinaSouthernAirlines
+HU 海南航空 Hainan Airlines |海航
+3U 四川航空 Sichuan Airlines |川航
+MF 厦门航空 XiamenAir |厦航
+ZH 深圳航空 Shenzhen Airlines |深航
+SC 山东航空 Shandong Airlines |山航
+FM 上海航空 Shanghai Airlines |上航
+HO 吉祥航空 Juneyao Air |吉航
+9C 春秋航空 Spring Airlines
+GJ 长龙航空 Loong Air |浙江长龙
+JD 首都航空 Beijing Capital Airlines |北京首都航空
+KN 中国联合航空 China United Airlines |中联航
+EU 成都航空 Chengdu Airlines
+GS 天津航空 Tianjin Airlines
+PN 西部航空 West Air
+G5 华夏航空 China Express Airlines
+8L 祥鹏航空 Lucky Air
+TV 西藏航空 Tibet Airlines |藏航
+KY 昆明航空 Kunming Airlines
+QW 青岛航空 Qingdao Airlines
+DZ 东海航空 Donghai Airlines
+DR 瑞丽航空 Ruili Airlines
+BK 奥凯航空 Okay Airways
+AQ 九元航空 9 Air
+NS 河北航空 Hebei Airlines
+OQ 重庆航空 Chongqing Airlines
+UQ 乌鲁木齐航空 Urumqi Air
+GX 北部湾航空 GX Airlines |广西
+LT 龙江航空 Longjiang Airlines
+JR 幸福航空 Joy Air
+RY 江西航空 Jiangxi Air
+GT 桂林航空 Air Guilin
+Y8 金鹏航空 Suparna Airlines
+CN 大新华航空 Grand China Air
+9H 长安航空 Air Changan
+A6 湖南航空 Hunan Airlines |红土航空
+FU 福州航空 Fuzhou Airlines
+GY 多彩贵州航空 Colorful Guizhou Airlines
+# 港澳台
+CX 国泰航空 Cathay Pacific |國泰
+HX 香港航空 Hong Kong Airlines |港航
+UO 香港快运 HK Express |香港快運
+HB 大湾区航空 Greater Bay Airlines |大灣區
+NX 澳门航空 Air Macau |澳門
+CI 中华航空 China Airlines |華航 华航 中華航空
+BR 长荣航空 EVA Air |長榮
+JX 星宇航空 STARLUX Airlines
+AE 华信航空 Mandarin Airlines |華信
+B7 立荣航空 UNI Air |立榮
+IT 台湾虎航 Tigerair Taiwan |台灣虎航
+# 东北亚
+JL 日本航空 Japan Airlines |日航 JAL
+NH 全日空 All Nippon Airways |ANA 全日空航空 全日空日本航空
+MM 乐桃航空 Peach Aviation
+GK 捷星日本 Jetstar Japan
+7G 星悦航空 StarFlyer
+BC 天马航空 Skymark Airlines
+HD 北海道航空 AIRDO
+ZG ZIPAIR东京 ZIPAIR Tokyo
+IJ 春秋航空日本 Spring Japan
+KE 大韩航空 Korean Air |大韓
+OZ 韩亚航空 Asiana Airlines
+7C 济州航空 Jeju Air
+LJ 真航空 Jin Air
+TW 德威航空 T'way Air
+BX 釜山航空 Air Busan
+RS 首尔航空 Air Seoul
+YP 普莱米娅航空 Air Premia
+ZE 易斯达航空 Eastar Jet
+OM 蒙古航空 MIAT Mongolian Airlines
+# 东南亚及南亚
+SQ 新加坡航空 Singapore Airlines |新航
+TR 酷航 Scoot
+MH 马来西亚航空 Malaysia Airlines |马航
+AK 亚洲航空 AirAsia |亚航
+D7 亚洲航空长途 AirAsia X |亚航长程
+FD 泰国亚洲航空 Thai AirAsia |泰亚航
+XJ 泰国亚洲航空长途 Thai AirAsia X
+QZ 印尼亚洲航空 Indonesia AirAsia
+Z2 菲律宾亚洲航空 Philippines AirAsia
+OD 巴迪航空马来西亚 Batik Air Malaysia |马印航空
+ID 巴迪航空 Batik Air
+JT 狮子航空 Lion Air
+GA 印度尼西亚鹰航 Garuda Indonesia |印尼鹰航
+TG 泰国国际航空 Thai Airways |泰航
+PG 曼谷航空 Bangkok Airways
+SL 泰国狮航 Thai Lion Air
+VZ 泰国越捷航空 Thai Vietjet Air
+DD 皇雀航空 Nok Air
+VN 越南航空 Vietnam Airlines |越航
+VJ 越捷航空 VietJet Air
+QH 竹子航空 Bamboo Airways
+PR 菲律宾航空 Philippine Airlines |菲航
+5J 宿务太平洋航空 Cebu Pacific
+BI 文莱皇家航空 Royal Brunei Airlines
+QV 老挝航空 Lao Airlines
+K6 柬埔寨国家航空 Air Cambodia
+AI 印度航空 Air India
+6E 靛蓝航空 IndiGo
+IX 印度快运航空 Air India Express
+SG 香料航空 SpiceJet
+UL 斯里兰卡航空 SriLankan Airlines
+BG 孟加拉航空 Biman Bangladesh Airlines
+PK 巴基斯坦国际航空 Pakistan International Airlines |PIA
+# 北美
+AA 美国航空 American Airlines |美航
+DL 达美航空 Delta Air Lines |达美 达尔美
+UA 美联航 United Airlines |美国联合航空 美联 联合航空 美联航
+AS 阿拉斯加航空 Alaska Airlines
+WN 西南航空 Southwest Airlines |美国西南
+B6 捷蓝航空 JetBlue Airways
+F9 边疆航空 Frontier Airlines
+HA 夏威夷航空 Hawaiian Airlines
+NK 精神航空 Spirit Airlines
+G4 忠实航空 Allegiant Air
+SY 太阳城航空 Sun Country Airlines |太阳乡村
+MX 微风航空 Breeze Airways
+XP 阿维洛航空 Avelo Airlines
+AC 加拿大航空 Air Canada |加航
+WS 西捷航空 WestJet
+PD 波特航空 Porter Airlines
+TS 越洋航空 Air Transat
+F8 弗莱尔航空 Flair Airlines
+AM 墨西哥航空 Aeromexico
+Y4 沃拉里斯航空 Volaris
+VB 墨西哥万岁航空 Viva Aerobus
+XE 捷思航空 JSX
+# 欧洲
+BA 英国航空 British Airways |英航
+VS 维珍航空 Virgin Atlantic
+AF 法国航空 Air France |法航
+KL 荷兰皇家航空 KLM Royal Dutch Airlines |荷航
+LH 汉莎航空 Lufthansa |德国汉莎
+LX 瑞士国际航空 SWISS
+OS 奥地利航空 Austrian Airlines
+SN 布鲁塞尔航空 Brussels Airlines
+EW 欧洲之翼 Eurowings
+DE 神鹰航空 Condor
+AY 芬兰航空 Finnair |芬航
+SK 北欧航空 SAS Scandinavian Airlines
+DY 挪威航空 Norwegian Air Shuttle
+FI 冰岛航空 Icelandair
+EI 爱尔兰航空 Aer Lingus
+FR 瑞安航空 Ryanair
+U2 易捷航空 easyJet
+LS 捷特二航空 Jet2
+W6 维兹航空 Wizz Air
+IB 西班牙国家航空 Iberia |伊比利亚
+VY 伏林航空 Vueling
+UX 欧罗巴航空 Air Europa
+TP 葡萄牙航空 TAP Air Portugal
+AZ 意大利航空 ITA Airways
+A3 爱琴海航空 Aegean Airlines
+LO 波兰航空 LOT Polish Airlines
+BT 波罗的海航空 airBaltic
+TK 土耳其航空 Turkish Airlines |土航
+PC 飞马航空 Pegasus Airlines
+SU 俄罗斯航空 Aeroflot |俄航
+S7 西伯利亚航空 S7 Airlines
+JU 塞尔维亚航空 Air Serbia
+# 中东及中亚
+EK 阿联酋航空 Emirates |阿航
+EY 阿提哈德航空 Etihad Airways
+QR 卡塔尔航空 Qatar Airways |卡航
+FZ 迪拜航空 flydubai
+G9 阿拉伯航空 Air Arabia
+SV 沙特阿拉伯航空 Saudia |沙航
+WY 阿曼航空 Oman Air
+GF 海湾航空 Gulf Air
+KU 科威特航空 Kuwait Airways
+RJ 约旦皇家航空 Royal Jordanian
+LY 以色列航空 EL AL
+KC 阿斯塔纳航空 Air Astana
+HY 乌兹别克斯坦航空 Uzbekistan Airways
+J2 阿塞拜疆航空 Azerbaijan Airlines
+# 大洋洲
+QF 澳洲航空 Qantas |澳航
+VA 维珍澳洲航空 Virgin Australia
+JQ 捷星航空 Jetstar Airways
+NZ 新西兰航空 Air New Zealand |纽航
+FJ 斐济航空 Fiji Airways
+TN 大溪地航空 Air Tahiti Nui
+# 非洲
+ET 埃塞俄比亚航空 Ethiopian Airlines |埃塞航
+MS 埃及航空 EgyptAir
+KQ 肯尼亚航空 Kenya Airways
+SA 南非航空 South African Airways
+AT 摩洛哥皇家航空 Royal Air Maroc
+MK 毛里求斯航空 Air Mauritius
+WB 卢旺达航空 RwandAir
+# 拉美
+LA 拉美航空 LATAM Airlines
+AV 哥伦比亚航空 Avianca
+CM 巴拿马航空 Copa Airlines
+AR 阿根廷航空 Aerolíneas Argentinas
+G3 高尔航空 GOL Linhas Aéreas
+AD 蓝色巴西航空 Azul Brazilian Airlines

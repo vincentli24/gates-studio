@@ -1,0 +1,40 @@
+{
+  "code": "ICN",
+  "name": "首尔仁川",
+  "english": "Seoul Incheon",
+  "variants": [
+    {
+      "id": "icn2",
+      "label": "T2 · 252 双航班",
+      "ratio": "5:1",
+      "reference": "https://blog.naver.com/tourbout/223505737847",
+      "evidence": "reference",
+      "sample": {
+        "gate": "252",
+        "flight": "KE657",
+        "en": "Bangkok",
+        "time": "09:30",
+        "now": "05:57",
+        "share": "HA6009",
+        "next": "08:00 KE131 Zhengzhou"
+      }
+    },
+    {
+      "id": "icn1",
+      "label": "T1 · 26 号口",
+      "ratio": "4:1",
+      "reference": "https://www.tamazo-diary.net/article/2024/12/22/000000",
+      "evidence": "reference",
+      "sample": {
+        "gate": "26",
+        "flight": "OZ108",
+        "en": "Narita",
+        "time": "18:30",
+        "share": "EY8455",
+        "now": "17:59",
+        "localGroup": "Business / Economy",
+        "seats": "Diamond & Star Gold / Asiana Gold"
+      }
+    }
+  ]
+}

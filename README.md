@@ -1,0 +1,42 @@
+# GATES STUDIO
+
+**简体中文** · [繁體中文](README.zh-Hant.md) · [English](README.en.md)
+
+[打开编辑器](https://vincentli24.github.io/gates-studio/) · [下载离线版](https://github.com/vincentli24/gates-studio/releases/latest/download/GatesStudio.html) · [提供登机口参考](https://github.com/vincentli24/gates-studio/issues/new?template=gate.yml) · [报告问题](https://github.com/vincentli24/gates-studio/issues/new?template=correction.md)
+
+| 香港 · 33 | 北京首都 · E06 | 东京羽田 · 72 |
+|---|---|---|
+| ![香港机场气球立柱](docs/HKG.jpg) | ![首都 T3 三连屏](docs/PEK.jpg) | ![羽田 T2 国际线](docs/HND.jpg) |
+
+Gates Studio 是一个本地运行的航显图片编辑器。选登机口样式，填写航班、目的地、时间和登机状态，导出 PNG。照片、署名和航班信息留在浏览器内。示例是创作素材，不能用于查询航班或指引旅客。
+
+初始版本有 73 个航显款式和旅行海报模式。可以直接导出原生屏幕，也可以把航显放进深色候机楼或纯色背景。保存时可添加黑白信息底栏，勾选「留边保持原比例」可保留画幅。
+
+顶部菜单可切换简体中文、繁体中文和英文。界面语言与作品分开设置。通用航显和旅行海报支持简体中文、繁体中文、英文及两种中英双语组合。机场专属模板保留当地文字与排版。
+
+## 在本地运行
+
+在项目根目录用 Python 3.9 或以上版本运行。构建只依赖标准库。
+
+```sh
+python3 pack.py GatesStudio.html
+python3 tests/check.py
+```
+
+直接打开生成的 `GatesStudio.html`，或运行以下命令后访问 <http://127.0.0.1:8000/>。
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+发布静态页面时只需托管 `dist/`。直接双击多文件版的 `dist/index.html` 可能触发浏览器的本地画布限制，请用单文件版或 HTTP。
+
+## 一起记录登机口
+
+有一张照片就能贡献。请先看 [投稿说明](CONTRIBUTING.md)。最有帮助的线索是出发机场、航站楼、门号、拍摄年月，以及这个屏幕与柜台的位置关系。只提供已脱敏且可公开的来源链接即可。私信和照片不进入仓库。
+
+开发者可从 [LAX 四联屏](airports/LAX/) 入手。已有八座机场的 24 个款式按机场分目录，其他专用屏仍在原绘制模块中。详见 [目录、核验和测试](docs/templates.md)。
+
+## 来源与许可
+
+应用代码按 [MIT](LICENSE) 提供。开源版使用航司名称和二字码，不附带品牌图标库。字体、目录数据和 A350 模型各有来源与许可，见 [素材说明](NOTICE.md)。本项目独立开发，与机场、航空公司及飞机制造商无隶属关系。

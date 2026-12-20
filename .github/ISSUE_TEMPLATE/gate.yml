@@ -1,0 +1,49 @@
+name: 登机口参考 / 登機門參考 / Gate reference
+labels: ["reference", "needs-evidence"]
+description: 提供登机口照片线索、补充航站楼或历史样式 / Suggest a reference
+title: "[Gate] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里是公开讨论区。请只贴允许公开的资料链接。不要上传未打码的原图、私信截图、旅客面孔、登机牌、条码或定位信息。微博私下授权只供参考的原图不要贴到这里。
+        討論區為公開頁面，請只貼已移除個資的公開連結。勿上傳原始相片、私訊、登機證、條碼或定位資訊。
+        This issue is public. Share only safe, public links. Never attach private submissions or identifiable passenger data.
+  - type: input
+    id: airport
+    attributes:
+      label: 出发机场 IATA / Departure airport
+      placeholder: HKG
+    validations:
+      required: true
+  - type: input
+    id: gate
+    attributes:
+      label: 航站楼、登机口、拍摄年月 / 航廈、登機門、拍攝年月 / Terminal, gate, month
+      placeholder: T1 · 49 · 2024-05
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 现场线索 / 現場線索 / Evidence
+      description: 写下航班号、目的地、屏幕所在位置、语言轮播和登机状态。说明如何确认出发机场。未知项可留空。 Include the flight, destination, location, language cycle, boarding phase and how you confirmed the departure airport.
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 可公开的原帖链接 / 原文公開連結 / Public source URL
+  - type: dropdown
+    id: use
+    attributes:
+      label: 照片使用范围 / 相片使用範圍 / Photo use
+      options:
+        - 仅供参考，不转载 / Reference only
+        - 已有公开许可，下方提供链接 / Public license linked below
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: 署名意愿和许可链接 / 署名及授權連結 / Optional credit and license

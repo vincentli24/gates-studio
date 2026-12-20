@@ -1,0 +1,9 @@
+# Credits and scope
+
+- The project [MIT license](LICENSE) applies to original software and documentation. It does not grant rights in third-party marks, photos, fonts or aircraft models.
+- Carrier directory data incorporates [Soaring Symbols](https://github.com/soaring-symbols/soaring-symbols). See the [upstream notice](assets/SOARING-LICENSE.txt). Carrier labels in this build are typeset from codes and names. The upstream mark library is excluded.
+- PEK.woff2 is a simplified Chinese font subset based on Noto Sans SC. Retain the [SIL Open Font License](assets/OFL.txt).
+- The three terminal plates are rendered from terminal.py and a350.py. The optional [Flightradar24 A350 source](models/README.md) has its own [GPLv2 license](models/GPL-2.0.txt). The upstream binary is not bundled. The default build uses the finished renders. The aircraft has neutral clay materials and added ground gear. It is a visual approximation.
+- The terminal study drew on public reference photographs of Hong Kong gates [33](https://www.flyertalk.com/forum/united-airlines-mileageplus/2204796-ua-inaugural-26-october-2025-lax-hkg-bkk-2.html), [49](https://commons.wikimedia.org/wiki/File:Hong_Kong_International_Airport_boarding_gate_49_12-05-2024(4).jpg) and [1](https://www.jakartapotato.com/2023/10/19/review-cathay-pacific-economy-class-a330-hkg-mnl/). The scene combines features from different stands.
+- The Hong Kong close-up backdrop, greenery, wing and Tokyo cityscape are AI-generated illustrations. Thumbnails and README examples are editor outputs. Airport, airline and studio names are used for identification.
+- Reference links point to their respective publishers. Contributor photos are not included. Haneda international gate layouts use contributor observations, with airport maps linked only for location. Example flight times, weather, translated text and some alternate states are illustrative.

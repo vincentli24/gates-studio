@@ -1,0 +1,70 @@
+{
+  "code": "SIN",
+  "name": "新加坡樟宜",
+  "english": "Singapore Changi",
+  "variants": [
+    {
+      "id": "sin3",
+      "label": "T3 · B4 立体字时钟",
+      "ratio": "1:1",
+      "reference": "https://g8906011.pixnet.net/blog/posts/9466583963",
+      "evidence": "reference",
+      "sample": {
+        "gate": "B4",
+        "flight": "SQ356",
+        "time": "23:45",
+        "en": "Milan",
+        "now": "22:36",
+        "date": "2018-11-02",
+        "status": "soon",
+        "next": "0045  LO4003  A5   Sydney"
+      }
+    },
+    {
+      "id": "sin2",
+      "label": "T2 · E7 红顶横屏",
+      "ratio": "3:2",
+      "reference": "https://ameblo.jp/happy-memories-plumeria/entry-12868037831.html",
+      "evidence": "reference",
+      "sample": {
+        "gate": "E7",
+        "flight": "SQ740",
+        "share": "PG4724   VA5738",
+        "time": "18:30",
+        "en": "Phuket",
+        "date": "2024-08-31",
+        "now": "17:33",
+        "status": "soon"
+      }
+    },
+    {
+      "id": "sin1",
+      "label": "T1 · C1 航班屏",
+      "ratio": "16:9",
+      "reference": "https://mothership.sg/2025/05/lady-gaga-changi-airport/",
+      "evidence": "reference",
+      "sample": {
+        "flight": "EK349",
+        "time": "01:40",
+        "en": "Dubai",
+        "status": "closed",
+        "now": "01:15",
+        "date": "2025-05-23"
+      }
+    },
+    {
+      "id": "sin4",
+      "label": "T4 · G14 壁屏",
+      "ratio": "1:1",
+      "reference": "https://brunch.co.kr/%40flysmart/9",
+      "evidence": "reference",
+      "sample": {
+        "gate": "G14",
+        "flight": "AK9726",
+        "time": "23:20",
+        "en": "Kuala Lumpur",
+        "status": "soon"
+      }
+    }
+  ]
+}

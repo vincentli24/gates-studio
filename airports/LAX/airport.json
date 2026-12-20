@@ -1,0 +1,43 @@
+{
+  "code": "LAX",
+  "name": "洛杉矶",
+  "english": "Los Angeles",
+  "variants": [
+    {
+      "id": "lax134",
+      "label": "TBIT · 134 对角四屏",
+      "ratio": "16:9",
+      "reference": "https://www.sfo777.com/content/british-airways-first-class-london-0",
+      "evidence": "reference",
+      "sample": {
+        "gate": "134",
+        "flight": "BA 282",
+        "en": "London",
+        "airport": "LHR",
+        "time": "15:40",
+        "date": "2025-08-07",
+        "now": "14:53",
+        "status": "ontime",
+        "seats": "BOARDING APPROX 2:50PM"
+      }
+    },
+    {
+      "id": "lax148",
+      "label": "TBIT · 148 双门号",
+      "ratio": "16:9",
+      "reference": "https://flight-report.com/en/report/67678/ita-airways-az621-los-angeles-lax-rome-fco/",
+      "evidence": "reference",
+      "sample": {
+        "gate": "148",
+        "flight": "AZ 621",
+        "en": "Rome",
+        "airport": "FCO",
+        "time": "15:15",
+        "date": "2024-05-11",
+        "now": "12:51",
+        "status": "ontime",
+        "seats": "BOARDING AT 14:20"
+      }
+    }
+  ]
+}

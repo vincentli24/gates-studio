@@ -1,0 +1,79 @@
+// Load only resources that the current canvas needs. Neither the logo catalog
+// nor the backgrounds should delay the first preview.
+const loadingAssets=new Map();
+let pendingFrame=0,pekFont,pekReady=false;
+function fetchSceneAsset(key){
+ if(!loadingAssets.has(key)){
+  const task=loadImage(media[key]).catch(()=>loadImage(media[key])).catch(()=>{throw new Error(key)}).then(img=>{images[key]=img}).finally(()=>loadingAssets.delete(key));
+  loadingAssets.set(key,task)
+ }
+ return loadingAssets.get(key)
+}
+function ensureScene(style,shot,w,h){
+ const serial=++pendingFrame,keys=new Set();
+ const identity=code=>{
+  if(!code)return;
+  const lower=code.toLowerCase();
+  for(const key of [lower,lower+'White',lower+'Icon','mark'+code,'wide'+code,'badge'+code]){
+   if(media[key])keys.add(key)
+  }
+ };
+ if(!live||style==='counter'||theme==='std')identity($('air').value.toUpperCase());
+ if(live&&theme==='std'&&media[bg])keys.add(bg);
+ if(live){
+  if(byCode[theme].airline||theme==='hk')identity(theme.toUpperCase());
+  if(theme==='dl')keys.add('dlMono');
+  if(theme==='DEN')identity('UA');
+  if(isGlobal(theme)&&!byCode[theme].airline)identity(flightCode($('flight').value));
+  if(terminalSets[theme]){
+   if(['lhr2','sin1','sin2','sin3','bkk','sat1'].includes(style))keys.add('markAlliance');
+   if(isHanedaIntl(style)||['nrt1','icn2','icn1','sat1','bkk'].includes(style))identity(flightCode($('share').value))
+  }
+  if(theme==='PVG'){
+   const codes=new Set([flightCode($('flight').value),flightCode($('share').value)]);
+   if($('pvgView').value!=='main')for(const row of pudongLater($('pvgLater').value)){
+    codes.add(flightCode(row.flight));codes.add(flightCode(row.share))
+   }
+   for(const code of codes){
+    identity(code);
+    if(code==='MU')identity('FM');
+    if(code==='KE'||code==='DL')keys.add('markSkyTeam')
+   }
+  }
+  if(theme==='TFU'&&flightCode($('flight').value)==='CA')keys.add('markAlliance');
+  if(style==='triple'){
+   keys.add('pekClouds');
+  }
+  if(theme==='PEK'){
+   identity(flightCode($('share').value));
+   identity(flightCode($('next').value.trim().replace(/^\d\d?:\d\d\s+/,'')))
+  }
+  if(theme==='hk'){
+   if(style==='counter')keys.add('sky');
+   if(style==='tower'&&shot.pick==='native')keys.add('hkgate');
+   if($('balloons').value==='leaves')keys.add('leaves')
+  }
+  if(shot.view!=='solid'&&(shot.pick!=='native'||style==='pillar'||isTriptychStand(style)))keys.add(loungeAsset(shot))
+ }else if(media[bg])keys.add(bg);
+ const tasks=[...keys].filter(k=>!images[k]).map(fetchSceneAsset);
+ if(live&&['PEK','YNJ','TFU','PVG'].includes(theme)&&!pekReady){
+  pekFont??=document.fonts.load('700 64px "PEK Sans"','杭州兰州东京羽田').catch(()=>notice('已改用系统简体中文字体')).then(()=>{pekReady=true});
+  tasks.push(pekFont)
+ }
+ const busy=tasks.length>0;
+ $('frameSample').style.opacity=busy?'.25':'1';
+ $('wait').hidden=!busy;$('drawing').setAttribute('aria-busy',busy);
+ $('export').disabled=busy;
+ if(!busy)return true;
+ $('wait').textContent=t('正在载入预览…');
+ Promise.all(tasks).then(()=>{
+  if(serial!==pendingFrame)return;
+  if(frameDialog.open)syncFrame();else render()
+ }).catch(error=>{
+  console.error('Preview resource failed',error);
+  if(serial!==pendingFrame)return;
+  $('wait').textContent=t('载入失败')+' · '+error.message+' · '+t('点击重试');
+  $('wait').onclick=render
+ });
+ return false
+}

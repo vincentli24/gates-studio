@@ -1,0 +1,54 @@
+{
+  "code": "LHR",
+  "name": "伦敦希思罗",
+  "english": "London Heathrow",
+  "variants": [
+    {
+      "id": "lhr5",
+      "label": "T5 · A18 竖屏",
+      "ratio": "1:2",
+      "reference": "https://flight-report.com/en/report/65255/british-airways-ba1394-london-lhr-manchester-man/",
+      "evidence": "reference",
+      "sample": {
+        "gate": "A18",
+        "flight": "BA1394",
+        "time": "12:55",
+        "en": "Manchester",
+        "airport": "",
+        "status": "soon",
+        "localGroup": "Group 3",
+        "date": "2023-11-26",
+        "seats": "Boarding today by group number. Remain seated until your group is shown."
+      }
+    },
+    {
+      "id": "lhr2",
+      "label": "T2 · A26 横屏",
+      "ratio": "3:1",
+      "reference": "https://www.dangan-lucky.com/entry/lufthansa-lhr-muc-express-bus-review",
+      "evidence": "reference",
+      "sample": {
+        "gate": "A26",
+        "flight": "LH2475",
+        "time": "13:45",
+        "en": "Munich",
+        "now": "13:14",
+        "status": "soon"
+      }
+    },
+    {
+      "id": "lhr3",
+      "label": "T3 · 木饰面壁屏",
+      "ratio": "4:5",
+      "reference": "https://v-flyer.com/viewtopic.php?f=6&t=296134",
+      "evidence": "reference",
+      "sample": {
+        "gate": "19",
+        "flight": "VS103",
+        "time": "11:00",
+        "en": "Atlanta",
+        "now": "10:26"
+      }
+    }
+  ]
+}

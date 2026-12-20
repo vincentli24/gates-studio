@@ -1,0 +1,28 @@
+"""Build parity and evidence checks. No network or third-party dependencies."""
+import base64
+import hashlib
+import json
+import re
+from pathlib import Path
+
+def media(path):
+    return json.loads(Path(path).read_text().split('const media=',1)[1].split(';\n',1)[0])
+
+web=media('dist/index.html')
+embedded=media('GatesStudio.html')
+assert web.keys()==embedded.keys()
+for key,relative in web.items():
+    path=Path('dist',relative)
+    assert path.resolve().is_relative_to(Path('dist/media').resolve())
+    raw=path.read_bytes()
+    assert raw==base64.b64decode(embedded[key].split(',',1)[1]),key
+    assert path.stem==hashlib.sha256(raw).hexdigest()[:20]
+for view in ('hall','gallery','apron'):
+    assert 'terminal-'+view in web
+for p in Path('airports').glob('*/airport.json'):
+    data=json.loads(p.read_text())
+    for i,entry in enumerate(data['variants']):
+        key='thumb'+data['code']+('-'+entry['id'] if i else '')
+        assert key in web and web[key].endswith('.jpg'),f'{key} needs a thumbnail'
+assert not any(p.suffix.lower() in ('.jpg','.jpeg','.heic','.png') for p in Path('airports').rglob('*'))
+print(len(web),'media entries, parity OK')

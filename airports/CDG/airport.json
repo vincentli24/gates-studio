@@ -1,0 +1,37 @@
+{
+  "code": "CDG",
+  "name": "巴黎戴高乐",
+  "english": "Paris Charles de Gaulle",
+  "variants": [
+    {
+      "id": "cdg2f",
+      "label": "T2F · 分区登机",
+      "ratio": "16:9",
+      "reference": "https://flight-report.com/fr/report/67702/air-france-af7468-paris-cdg-montpellier-mpl/",
+      "evidence": "reference",
+      "sample": {
+        "flight": "AF7468",
+        "share": "MK9068",
+        "time": "20:50",
+        "en": "Montpellier",
+        "localGroup": "Zone 2"
+      }
+    },
+    {
+      "id": "cdg2e",
+      "label": "T2E · L53 双竖屏",
+      "ratio": "7:6",
+      "reference": "https://flight-report.com/fr/report/74416/air-france-af816-paris-cdg-fort-de-france-fdf/",
+      "evidence": "reference",
+      "sample": {
+        "gate": "L53",
+        "flight": "AF816",
+        "time": "15:05",
+        "en": "Fort de France",
+        "temperature": "27",
+        "now": "08:50",
+        "seats": "Heure locale à destination    10:05"
+      }
+    }
+  ]
+}

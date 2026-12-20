@@ -1,0 +1,15 @@
+dist/
+GatesStudio.html
+node_modules/
+.DS_Store
+__pycache__/
+*.pyc
+models/*.blend*
+*.log
+*.zip
+.env*
+.openai/
+incoming/
+private/
+*.heic
+*.HEIC

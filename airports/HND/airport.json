@@ -1,0 +1,115 @@
+{
+  "code": "HND",
+  "name": "东京羽田",
+  "english": "Tokyo Haneda",
+  "variants": [
+    {
+      "id": "hnd72",
+      "label": "T2 · 72 国际线",
+      "ratio": "5:2",
+      "reference": "https://tokyo-haneda.com/site_resource/whats_new/pdf/000006786.pdf#page=8",
+      "evidence": "contributor-photo",
+      "sample": {
+        "gate": "72",
+        "flight": "NH160",
+        "cn": "纽约",
+        "en": "New York",
+        "airport": "JFK",
+        "time": "22:55",
+        "now": "22:17",
+        "boarding": "22:25",
+        "share": "UA7924",
+        "jpCity": "ニューヨーク",
+        "krCity": "뉴욕",
+        "forecast": "4 / -1   4 / -4   6 / 2"
+      }
+    },
+    {
+      "id": "hnd114",
+      "label": "T3 · 114 分组",
+      "ratio": "9:2",
+      "reference": "https://tokyo-haneda.com/site_resource/floor/pdf/floor__pdf_floor_map_t3.pdf#page=6",
+      "evidence": "contributor-photo",
+      "sample": {
+        "gate": "114",
+        "flight": "JL12",
+        "cn": "达拉斯-沃思堡",
+        "en": "Dallas Fort Worth",
+        "airport": "",
+        "time": "10:55",
+        "now": "10:20",
+        "boarding": "10:30",
+        "share": "AA8478",
+        "localGroup": "Group 1",
+        "jpCity": "ダラス",
+        "krCity": "댈러스"
+      }
+    },
+    {
+      "id": "hnd110",
+      "label": "T3 · 110 顺序",
+      "ratio": "17:2",
+      "reference": "https://tokyo-haneda.com/site_resource/floor/pdf/floor__pdf_floor_map_t3.pdf#page=6",
+      "evidence": "contributor-photo",
+      "sample": {
+        "gate": "110",
+        "flight": "NH110",
+        "cn": "纽约",
+        "en": "New York",
+        "airport": "JFK",
+        "time": "11:00",
+        "now": "10:29",
+        "boarding": "10:30",
+        "share": "TG6096",
+        "localGroup": "Group 2",
+        "jpCity": "ニューヨーク",
+        "krCity": "뉴욕"
+      }
+    },
+    {
+      "id": "hnd2",
+      "label": "T2 · ANA 分组",
+      "ratio": "4:1",
+      "reference": "https://note.com/asamaru_trips/n/n573906d74bbf",
+      "evidence": "reference",
+      "sample": {
+        "gate": "509",
+        "flight": "NH315",
+        "cn": "富山",
+        "en": "Toyama",
+        "time": "10:05",
+        "localGroup": "Group 4",
+        "seats": "Middle seats   中央席"
+      }
+    },
+    {
+      "id": "hnd2a",
+      "label": "T2 · 65 号口",
+      "ratio": "11:4",
+      "reference": "https://4travel.jp/travelogue/11948481",
+      "evidence": "reference",
+      "sample": {
+        "gate": "65",
+        "flight": "NH245",
+        "time": "09:00",
+        "cn": "福岡",
+        "en": "Fukuoka"
+      }
+    },
+    {
+      "id": "hnd1",
+      "label": "T1 · 国内线",
+      "ratio": "11:4",
+      "reference": "https://4travel.jp/travelogue/11910286",
+      "evidence": "reference",
+      "sample": {
+        "gate": "14",
+        "flight": "JL553",
+        "cn": "旭川",
+        "time": "10:55",
+        "actual": "11:05",
+        "status": "delayed"
+      }
+    }
+  ]
+}
