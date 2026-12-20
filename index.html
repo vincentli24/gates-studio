@@ -46,12 +46,18 @@
    <div id="tiles" aria-hidden="true"></div>
    <div class="identity">
     <h1 id="screenName">Gate Display</h1>
-    <div id="attribution"><strong id="currentCode" hidden>HKG</strong><span id="currentName">通用航显</span><span id="basis"></span><a target="_blank" rel="noopener noreferrer" id="viewRef" hidden>参考来源 <i data-i="external"></i></a></div>
+    <div id="attribution"><strong id="currentCode" hidden>HKG</strong><span id="currentName">通用航显</span><span id="currentStyle"></span><span id="basis"></span><a target="_blank" rel="noopener noreferrer" id="viewRef" hidden>参考来源 <i data-i="external"></i></a></div>
    </div>
-   <div id="hubArea"><button id="pickHub" aria-label="模板库" aria-haspopup="dialog" title="切换模板 (T)"><i data-i="grid"></i><span>模板<span class="libSuffix">库</span></span><kbd>T</kbd></button></div>
+   <div id="hubArea">
+    <button id="pickHub" aria-haspopup="dialog" aria-controls="library" title="切换模板 (T)"><i data-i="grid"></i>换模板<kbd aria-hidden="true">T</kbd></button>
+    <button id="shuffle" title="随机换一个模板"><i data-i="shuffle"></i>随机</button>
+   </div>
    <div id="themes" hidden></div>
   </div>
-  <button type="button" id="enterStudio" aria-controls="workspace">进入工作区<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></button>
+  <div class="heroActions">
+   <button id="heroPick" aria-haspopup="dialog" aria-controls="library"><i data-i="grid"></i>换模板</button>
+   <button type="button" id="enterStudio" aria-controls="workspace">开始编辑<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></button>
+  </div>
 </div>
 <main id="workspace" tabindex="-1">
  <article>
@@ -198,10 +204,14 @@
  <p>选择航司会保留航班数字。目录包含历史品牌。</p>
 </dialog>
 <dialog id="library" aria-labelledby="libTitle">
- <div class="head"><h2 id="libTitle">模板库 <small id="count"></small></h2><button id="closeLibrary" aria-label="关闭模板库"><i data-i="close"></i></button></div>
- <input type="search" id="findAirport" aria-label="搜索模板" placeholder="机场、航司或航班号" autocomplete="off">
- <div id="quick" aria-label="常用模板"></div>
- <div class="filters"><div id="regions"></div><select aria-label="样式年代" id="eraFilter"><option value="">全部年代</option><option value="recent">现行参考</option><option value="history">历史样式</option><option value="unknown">年代待核</option></select></div>
+ <div class="head"><h2 id="libTitle">选择模板 <small id="count" aria-live="polite"></small></h2><button id="closeLibrary" aria-label="关闭模板库"><i data-i="close"></i></button></div>
+ <input type="search" id="findAirport" aria-label="搜索模板" placeholder="机场、航司或航班号" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+ <div class="filters">
+  <div id="regions">
+   <button data-section="all">全部</button><button data-section="ports">机场</button><button data-section="airlines">航司</button>
+  </div>
+  <select aria-label="样式年代" id="eraFilter"><option value="">全部年代</option><option value="recent">现行参考</option><option value="history">历史样式</option><option value="unknown">年代待核</option></select>
+ </div>
  <div id="airports"></div>
  <p>现行参考依据近年实拍，具体登机口可能有差异。年代待核的款式单独列出。</p>
 </dialog>

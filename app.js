@@ -10,6 +10,7 @@ const icons={
  prev:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',
  external:'M6 18 18 6M6 6h12v12',
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ shuffle:'M3 6h2.5c4.5 0 8.5 12 13 12H21m-3-3 3 3-3 3M3 18h2.5c1.75 0 3.25-1.7 4.6-3.45M14 9.5C15.5 7.5 17 6 18.5 6H21m-3-3 3 3-3 3',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.6 2.5Q12 12.4 12 14 M12 17h.01',
  download:'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
  layers:'M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
@@ -154,7 +155,7 @@ function groupSetup(k){
  $('groupProgress').value=def;
  $('groupName').value='';$('lineUp').value='';
 }
-function changeTheme(k,reset=false){
+function changeTheme(k,reset=false,style){
  const old=theme;
  if(old!==k&&live&&!switchingMode)rememberGroups();
  if(reset&&live)groupDrafts.delete(k);
@@ -172,6 +173,7 @@ function changeTheme(k,reset=false){
   fillVariants(k);
   groupSetup(k)
  }else if(reset)groupSetup(k);
+ if(style)$('variant').value=style;
  if(reset){
   $('szxView').value='stand';
   $('balloons').value='lilac';$('phase').value=matchMedia('(prefers-reduced-motion: reduce)').matches?'c11':'auto';
@@ -633,7 +635,7 @@ function modal(title,content){
 $('close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target!==dialog)return;const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()};
 $('help').onclick=()=>modal('使用说明',
- '<p><b>机场航显</b><br>按 T 搜索机场、航司或航班号。找不到专用模板时，输入出发机场三字码，选择通用航显。再次点击已选缩略图可以切换款式。</p>'+
+ '<p><b>机场航显</b><br>点「换模板」或按 T，按机场、航司或航班号搜索，点缩略图直接使用。找不到专用模板时，可输入出发机场三字码，选择通用航显。点「随机」试试其他模板。</p>'+
  '<p><b>界面语言</b><br>顶部菜单切换编辑器语言。屏幕语言单独设置，部分机场模板固定使用当地文字。航班、天气和时间均为手动填写的示例。</p>'+
  '<p><b>航空公司</b><br>点航司名称可按代码、简称或全名搜索。航司专用模板固定品牌。首都机场下一航班可填「13:05 CA1533 上海虹桥」。</p>'+
  '<p><b>导出</b><br>选择画幅可调整背景、支架和位置。选择透明白字或透明黑字可直接叠印在图片下方，并调节不透明度。六款底栏水印可勾选留边保持原尺寸。手机上可长按图片保存。</p>'+
@@ -676,5 +678,5 @@ ready=true;
 
 const refreshCopy=bindCopy(document);
 startLanguage();
-changeTheme('std',true);
+startTemplate();
 recordDraft();

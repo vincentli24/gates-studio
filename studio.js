@@ -45,16 +45,13 @@ const strip=$('strip'),quickList=['std','ua','dl','aa','as','hk','PEK','PVG','TF
 const railButtons=new Map(),lastVariant=new Map();
 for(const key of new Set([...quickList,...hubs.map(h=>h.code)])){
  const b=document.createElement('button'),img=new Image(),text=document.createElement('span');
- const h=byCode[key];
  img.alt='';img.loading='lazy';img.src=media['thumb'+key];
  text.textContent=key==='std'?'通用':codeOf(key);
- b.title=h.name+' · '+h.english+(Object.keys(variants[key]).length>1?' · 再点切换款式':'');
- b.setAttribute('aria-label',codeOf(key)+' '+h.name);
+ b.classList.toggle('hasStyles',Object.keys(variants[key]).length>1);
  b.append(img,text);strip.append(b);railButtons.set(key,b);
  b.onclick=()=>{
   if(theme!==key)return pickTemplate(key,lastVariant.get(key));
-  const items=Object.keys(variants[key]);
-  if(items.length>1)pickTemplate(key,items[(items.indexOf($('variant').value)+1)%items.length])
+  openLibrary(b.classList.contains('hasStyles')?codeOf(key):'')
  }
 }
 function railEnds(){
@@ -155,6 +152,7 @@ function refreshStudio(){
   lastScene=key;
   if(theme!=='std')flipCode(codeOf(theme));
   if(live){
+   try{sessionStorage.setItem(lastTemplateKey,theme)}catch{}
    lastVariant.set(theme,style);
    for(const [k,b] of railButtons)b.setAttribute('aria-pressed',k===theme);
    const active=railButtons.get(theme);
@@ -226,9 +224,12 @@ function historyUI(j){
  $('undo').disabled=j.pos<=0;
  $('redo').disabled=j.pos>=j.items.length-1
 }
+function snapshotDraft(){
+ return {theme,bg,autoPhoto,manualFlight,changed:[...changed],shots:live?[...shots]:[],groups:live?[...groupDrafts]:[],values:draftFields.map(el=>el.value)}
+}
 function recordDraft(){
  const chain=journeys[+live],id=editBurst;editBurst='';
- const state=JSON.stringify({theme,bg,autoPhoto,manualFlight,changed:[...changed],shots:live?[...shots]:[],groups:live?[...groupDrafts]:[],values:draftFields.map(el=>el.value)});
+ const state=JSON.stringify(snapshotDraft());
  if(modeBefore!==live){modeBefore=live;lastKey='';historyUI(chain)}
  if(chain.items[chain.pos]===state)return;
  const now=performance.now();
@@ -242,7 +243,9 @@ function recordDraft(){
 }
 function travel(dir){
  const j=journeys[+live],state=j.items[j.pos+dir];if(!state)return;
- j.pos+=dir;lastKey='';const draft=JSON.parse(state);
+ j.pos+=dir;lastKey='';restoreDraft(JSON.parse(state));historyUI(j)
+}
+function restoreDraft(draft){
  const prev=theme;theme=draft.theme;
  if(live){
   lastLive=theme;
@@ -254,7 +257,31 @@ function travel(dir){
  draftFields.forEach((el,i)=>el.value=draft.values[i]);
  $('timeHint').hidden=true;
  if(theme!==prev){zoom=1;document.querySelector('aside').scrollTop=0}
- render();historyUI(j)
+ render()
+}
+// Keep an edited display through a reload of this tab. Never restore a draft
+// on a new visit, and don't serialize uploaded photos or the undo history.
+const reloadKey='gates-studio.reload:'+location.pathname;
+addEventListener('pagehide',e=>{
+ if(e.persisted||!live||!(changed.size||shots.size||groupDrafts.size||!autoPhoto))return;
+ try{
+  sessionStorage.setItem(reloadKey,JSON.stringify({fields:draftFields.map(el=>el.id),draft:snapshotDraft()}))
+ }catch{}
+});
+function resumeDisplay(){
+ try{
+  const raw=sessionStorage.getItem(reloadKey);
+  if(!raw)return false;
+  sessionStorage.removeItem(reloadKey);
+  if(performance.getEntriesByType('navigation')[0]?.type!=='reload')return false;
+  const {fields,draft}=JSON.parse(raw);
+  if(fields.length!==draftFields.length||draftFields.some((el,i)=>el.id!==fields[i]))return false;
+  const style=draft.values[fields.indexOf('variant')];
+  if(!designs.some(d=>d.h.code===draft.theme&&d.style===style))return false;
+  if(draft.bg==='upload')draft.bg='sky';
+  restoreDraft(draft);
+  return true
+ }catch{return false}
 }
 $('undo').onclick=()=>travel(-1);$('redo').onclick=()=>travel(1);
 document.addEventListener('keydown',e=>{

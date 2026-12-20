@@ -44,13 +44,9 @@ function applyLanguage(){
   if(a)opt.text=code+' · '+airlineName(code,a)+(locale==='en'?'':'  '+a.en)
  }
  for(const opt of $('ratio').options)opt.text=opt.value+'  '+t(formats[opt.value][2]);
- for(const b of all('#regions button')){
-  const name=b.dataset.section==='ports'?'机场航显':'美国航司';
-  b.textContent=t(name)+' · '+b.textContent.split(' · ').pop()
- }
  for(const [key,b] of railButtons){
   const h=byCode[key];
-  b.title=t(h.name)+(locale==='en'?'':' · '+h.english)+(Object.keys(variants[key]).length>1?' · '+t('再点切换款式'):'');
+  b.title=t(h.name)+(locale==='en'?'':' · '+h.english);
   b.setAttribute('aria-label',codeOf(key)+' '+t(h.name))
  }
 }

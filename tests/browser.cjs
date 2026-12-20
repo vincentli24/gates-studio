@@ -33,6 +33,40 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     assert(await page.evaluate(code=>!!media['airport'+code],code),'Missing airport mark '+code)
    }
   }
+  // A fresh start offers a different design, without pre-filtering the picker.
+  const first=await page.evaluate(()=>theme);
+  await page.reload();
+  await page.waitForFunction(()=>typeof ready!=='undefined'&&ready&&!$('export').disabled);
+  assert.notEqual(await page.evaluate(()=>theme),first);
+  await page.click('#heroPick');
+  assert(await page.evaluate(()=>library.open&&$('airports').childElementCount===designs.length&&
+   $('airports').firstElementChild.getAttribute('aria-pressed')==='true'&&
+   $('airports').scrollTop===0&&document.activeElement!==$('findAirport')));
+  await page.click('[data-section="airlines"]');
+  assert(await page.evaluate(()=>[...$('airports').children].every(el=>byCode[el.dataset.template.split('-')[0]].airline)));
+  await page.fill('#findAirport','PEK');
+  await page.click('#airports .fallback');
+  assert.equal(await page.locator('#airports button').count(),3);
+  await page.click('[data-template="PEK-triple"]');
+  await page.waitForFunction(()=>!$('export').disabled&&Math.abs($('workspace').getBoundingClientRect().top)<2);
+  assert.equal(await page.inputValue('#variant'),'triple');
+  await page.click('#strip [aria-pressed=true]');
+  assert.equal(await page.locator('#airports button').count(),3);
+  await page.click('[data-template="PEK-t2"]');
+  assert.equal(await page.inputValue('#variant'),'t2');
+  await page.fill('#time','06:47');
+  await page.click('#shuffle');
+  assert.notEqual(await page.evaluate(()=>theme),'PEK');
+  assert.equal(await page.inputValue('#time'),'06:47');
+  await page.click('#undo');
+  assert.equal(await page.inputValue('#variant'),'t2');
+  await page.click('#pickHub');
+  await page.fill('#findAirport','UA 812');
+  await page.press('#findAirport','Enter');
+  assert.equal(await page.inputValue('#flight'),'UA 812');
+  await page.click('#pickHub');
+  await page.click('[data-template="std-local"]');
+  assert.equal(await page.inputValue('#flight'),'UA 812');
   // Editor language is a preference. Changing it must preserve artwork and draft data.
   await page.fill('#flight','CX 812');
   await page.fill('#cn','紐約');
@@ -60,12 +94,15 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   }
   await page.reload();await page.waitForFunction(()=>typeof ready!=='undefined'&&ready&&!$('export').disabled);
   assert.equal(await page.inputValue('#uiLocale'),'en');
+  assert.equal(await page.inputValue('#variant'),'local');
+  assert.equal(await page.inputValue('#flight'),'CX 812');
+  assert.equal(await page.inputValue('#cn'),'紐約');
   assert.deepEqual(await page.evaluate(()=>Object.values(variants).flatMap(Object.values).filter(s=>!messages.en[s]||!messages['zh-Hant'][s])),[]);
   const table=await page.evaluate(()=>hubs.flatMap(h=>Object.keys(variants[h.code]).map((id,i)=>[h.code,id,i])));
   assert(table.length>=80);
   for(const [k,s,index] of table){
    const jpg=await page.evaluate(async([k,s])=>{
-    changeTheme(k,true);$('variant').value=s;configureFields(true);render();
+    changeTheme(k,true,s);
     const until=performance.now()+7000;
     while($('export').disabled){
      if(performance.now()>until)throw Error(k+' '+s+' '+$('wait').textContent);
@@ -458,6 +495,8 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
      &&box('#mobileSettings').top>=box('header').bottom-1
      &&box('#screenName').top>=box('#tiles').bottom+10
      &&getComputedStyle($('screenName')).textAlign==='center'
+     &&box('#heroPick').height>=44&&box('#heroPick').right<box('#enterStudio').left
+     &&box('#heroPick').bottom<=innerHeight
      &&box('#pickHub').top>box('.stage').bottom
      &&box('.geometry').top>=box('#layoutSwitch').bottom-1
      &&fields.length>5&&fields.every((r,i)=>r.width>innerWidth*.8&&(!i||r.top>=fields[i-1].bottom-1))
@@ -479,7 +518,9 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     const [a,b]=$('airports').querySelectorAll('button');
     const close=$('closeLibrary').getBoundingClientRect();
     return close.top>=0&&close.bottom<innerHeight&&$('library').scrollWidth<=$('library').clientWidth+1
-     &&a.getBoundingClientRect().bottom<=b.getBoundingClientRect().top+1
+     &&a.getBoundingClientRect().right<b.getBoundingClientRect().left
+     &&a.getBoundingClientRect().top===b.getBoundingClientRect().top
+     &&a.getBoundingClientRect().top<innerHeight
    }), 'Library at '+width);
    await page.click('#closeLibrary')
   }

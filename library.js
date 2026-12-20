@@ -1,11 +1,42 @@
-let lastLive='std',section='airlines';
+let lastLive='std',section='all';
 const library=$('library');
-function pickTemplate(k,style=Object.keys(variants[k])[0]){
- lastLive=k;changeTheme(k);document.querySelector('aside').scrollTop=0;
- if($('variant').value!==style){$('variant').value=style;$('variant').onchange()}
+// One entry per design, including the terminal-specific and historic layouts.
+const designs=hubs.flatMap(h=>Object.keys(variants[h.code]).map((style,index)=>({h,style,index})));
+// Start with a mix of pillars, multi-panel signs and airline screens. Category
+// tabs and searches keep variants of each airport or airline together.
+const highlights=['std','hk','PEK','ua','HND','TFU','dl','PVG','LAX','SZX'];
+function browseOrder({h,index}){
+ const i=highlights.indexOf(h.code);
+ return index===0&&i>=0?i:highlights.length
 }
+const gallery=[...designs].sort((a,b)=>browseOrder(a)-browseOrder(b));
+const lastTemplateKey='gates-studio.last-template';
+function randomTemplate(previous){
+ const pool=designs.filter(({h})=>h.code!==previous);
+ return pool[Math.floor(Math.random()*pool.length)]
+}
+function startTemplate(){
+ if(resumeDisplay())return;
+ let previous;
+ try{previous=sessionStorage.getItem(lastTemplateKey)}catch{}
+ const {h,style}=randomTemplate(previous);
+ lastLive=h.code;changeTheme(h.code,true,style)
+}
+function pickTemplate(k,style=Object.keys(variants[k])[0]){
+ lastLive=k;
+ if(style==='balloon'&&!usesBalloons())$('balloons').value='lilac';
+ if(theme!==k)changeTheme(k,false,style);
+ else if($('variant').value!==style){
+  $('variant').value=style;$('variant').onchange()
+ }
+ document.querySelector('aside').scrollTop=0
+}
+$('shuffle').onclick=()=>{
+ const {h,style}=randomTemplate(theme);
+ pickTemplate(h.code,style)
+};
 function refreshHub(){
- $('hubArea').hidden=!live;$('themes').hidden=live;
+ $('hubArea').hidden=$('heroPick').hidden=!live;$('themes').hidden=live;
  const h=byCode[theme],style=$('variant').value;
  const title=theme==='YNJ'?'Yanji':h.airline?carriers[theme.toUpperCase()]?.en||h.english:h.english;
  $('screenName').textContent=live?title:'Travel Poster';
@@ -46,6 +77,7 @@ function refreshHub(){
  }
  $('currentCode').textContent=theme==='hk'?'HKG':theme.toUpperCase();
  $('currentName').textContent=t(h.name);
+ $('currentStyle').textContent=t(variants[theme][style]);
  const terminal=theme==='std'?'':terminalModels[matchedModel(style)]?.[1];
  if(terminal)$('currentName').dataset.terminal=terminal;
  else delete $('currentName').dataset.terminal;
@@ -65,75 +97,74 @@ function showHubs(){
  list.replaceChildren();
  const selected=$('eraFilter').value;
  const flight=q.toUpperCase().match(/^([A-Z][A-Z0-9]|\d[A-Z])[ -]?(\d{1,5}[A-Z]?)$/);
+ const words=q.split(/\s+/);
+ const exact=hubs.find(h=>codeOf(h.code).toLowerCase()===words[0]);
  function choose(key,style){
   library.close();pickTemplate(key,style);
   if(flight){
    $('flight').value=flight[1]+' '+flight[2];
    $('flight').dispatchEvent(new Event('input',{bubbles:true}))
   }
-  $('pickHub').focus({preventScroll:true})
+  // Also enter the editor when the selected card was already current.
+  if(mobile.matches)$('enterStudio').click();
+  else $('pickHub').focus({preventScroll:true})
  }
- for(const h of hubs){
-  if(!q&&(section==='airlines')!==h.airline)continue;
+ const current=({h,style})=>theme===h.code&&$('variant').value===style;
+ // Keep the selection visible without scrolling past the first choices.
+ const ordered=(!q&&section==='all')?gallery:designs;
+ for(const item of ordered){
+  const {h,style}=item,title=variants[h.code][style];
+  if(section==='airlines'&&!h.airline||section==='ports'&&h.airline)continue;
+  if(exact&&h!==exact)continue;
   const op=h.airline?carriers[h.code.toUpperCase()]:null;
   const common=[op?.icao,op?.aliases,op?.zh,h.code,h.name,h.english,carriers[h.code.toUpperCase()]?.en,h.code==='std'?'通用 机场 默认 自定义 default generic travel poster':h.code==='hk'?'hkg 香港机场':'',h.code==='LAX'?'Tom Bradley International Terminal Terminal B 汤姆布拉德利 洛杉矶国际机场 B航站楼':'',h.code==='TPE'?'臺北桃園 台北桃園':'',h.code==='WN'?'西南航空 Southwest':''].join(' ');
-  for(const [style,title] of Object.entries(variants[h.code])){
-   const era=eraFor(h.code,style),label=eras[era];
-   if(selected&&selected!==era)continue;
-   const terms=[common,title,label,messages.en[title],messages['zh-Hant'][title],messages['zh-Hant'][h.name],terminalSets[h.code]?.[style]?.[3]?.gate,style==='triple'?'E06 E13 E30 三联屏 三连屏 三号航站楼 3屏 无线网络指南 WiFi 飘带':h.code==='PVG'?'上海浦东国际机场 一号航站楼 T1 18号登机口 双联屏 KE888 MU8935':h.code==='TFU'?'天府机场 成都天府国际机场 四川航空 38 118':style==='t3'?'c11 c13 e28 三号航站楼 橙蓝 红蓝 深蓝':style==='t2'?'二号航站楼 08 18 21':h.code==='YNJ'?'延吉机场 延边 연길':'' ].join(' ').toLowerCase();
-   if(flight){
-    if(!h.airline||h.code.toUpperCase()!==flight[1])continue
-   }else if(q&&!q.split(/\s+/).every(t=>terms.includes(t))&&!compact(terms).includes(compact(q)))continue;
-   const el=document.createElement('button');el.type='button';
-   const ratio=ratioString(...screenSize(style,h.code));
-   el.setAttribute('aria-pressed',theme===h.code&&$('variant').value===style);
-   el.innerHTML='<div class="mini"></div><div class="caption"><strong>'+(h.code==='std'?'ALL':h.code==='hk'?'HKG':h.code.toUpperCase())+'</strong> '+t(h.name)+'<em>'+ratio+'</em></div><small>'+t(title)+' · '+t(label)+'</small>';
-   const src=media['thumb'+h.code+'-'+style]||media['thumb'+h.code];
-   if(src){const im=new Image();im.alt='';im.loading='lazy';im.src=src;el.firstChild.append(im)}
-   el.onclick=()=>choose(h.code,style);
-   list.append(el)
-  }
+  const era=eraFor(h.code,style),label=eras[era];
+  if(selected&&selected!==era)continue;
+  const terms=[common,title,label,messages.en[title],messages['zh-Hant'][title],messages['zh-Hant'][h.name],terminalSets[h.code]?.[style]?.[3]?.gate,style==='triple'?'E06 E13 E30 三联屏 三连屏 三号航站楼 3屏 无线网络指南 WiFi 飘带':h.code==='PVG'?'上海浦东国际机场 一号航站楼 T1 18号登机口 双联屏 KE888 MU8935':h.code==='TFU'?'天府机场 成都天府国际机场 四川航空 38 118':style==='t3'?'c11 c13 e28 三号航站楼 橙蓝 红蓝 深蓝':style==='t2'?'二号航站楼 08 18 21':h.code==='YNJ'?'延吉机场 延边 연길':'' ].join(' ').toLowerCase();
+  if(flight){
+   if(!h.airline||h.code.toUpperCase()!==flight[1])continue
+  }else if(q&&!words.every(t=>terms.includes(t))&&!compact(terms).includes(compact(q)))continue;
+  const el=document.createElement('button');el.type='button';
+  const ratio=ratioString(...screenSize(style,h.code));
+  el.setAttribute('aria-pressed',current(item));
+  el.dataset.template=h.code+'-'+style;
+  const id=h.code==='std'?'ALL':codeOf(h.code);
+  el.innerHTML='<div class="mini"></div><div class="caption"><strong>'+id+'</strong> '+t(h.name)+'<em>'+ratio+'</em></div><small>'+t(title)+' · '+t(label)+'</small>';
+  const src=media['thumb'+h.code+'-'+style]||media['thumb'+h.code];
+  if(src){const im=new Image();im.alt='';im.loading='lazy';im.src=src;el.firstChild.append(im)}
+  el.onclick=()=>choose(h.code,style);
+  if(!q&&current(item))list.prepend(el);
+  else list.append(el)
  }
  $('count').textContent=list.childElementCount+' '+t('款');
- $('quick').hidden=!!q||!!selected;
- all('#regions button').forEach((btn,i)=>btn.setAttribute('aria-pressed',!q&&i===(section==='airlines'?0:1)));
+ for(const btn of $('regions').children)btn.setAttribute('aria-pressed',section===btn.dataset.section);
  if(!list.childElementCount){
-  const code=/^[a-z]{3}$/.test(q)?q.toUpperCase():'';
   const b=document.createElement('button');b.type='button';b.className='fallback';
-  b.textContent=t('使用通用航显')+(flight?' · '+flight[1]+' '+flight[2]:code?' · '+t('出发地')+' '+code:'')+'  →';
-  b.onclick=()=>{
-   choose('std');
-   if(code){$('origin').value=code;$('origin').dispatchEvent(new Event('input',{bubbles:true}))}
-   $('pickHub').focus({preventScroll:true})
-  };
+  if(selected||section!=='all'){
+   b.textContent=t('清除筛选')+' →';
+   b.onclick=()=>{section='all';$('eraFilter').value='';showHubs()}
+  }else{
+   const code=/^[a-z]{3}$/.test(q)?q.toUpperCase():'';
+   b.textContent=t('使用通用航显')+(flight?' · '+flight[1]+' '+flight[2]:code?' · '+t('出发地')+' '+code:'')+'  →';
+   b.onclick=()=>{
+    choose('std');
+    if(code){$('origin').value=code;$('origin').dispatchEvent(new Event('input',{bubbles:true}))}
+   }
+  }
   list.append(b)
  }
  list.scrollTop=0
 }
-for(const [key,name] of [['airlines','美国航司'],['ports','机场航显']]){
- const b=document.createElement('button');b.dataset.section=key;b.textContent=name+' · '+hubs.filter(h=>h.airline===(key==='airlines')).reduce((n,h)=>n+Object.keys(variants[h.code]).length,0);
- b.onclick=()=>{section=key;$('findAirport').value='';all('#regions button').forEach(a=>a.setAttribute('aria-pressed',a===b));showHubs()};
- $('regions').append(b)
-}
+for(const b of $('regions').children)b.onclick=()=>{section=b.dataset.section;showHubs()};
 $('findAirport').oninput=$('eraFilter').onchange=showHubs;
-$('pickHub').onclick=()=>{$('eraFilter').value='';$('regions').children[byCode[theme].airline?0:1].click();library.showModal();
- const active=$('airports').querySelector('[aria-pressed=true]');
- if(active)active.scrollIntoView({block:'nearest'});
- library.scrollTop=0;
- if(!mobile.matches)$('findAirport').focus()};
+function openLibrary(query=''){
+ section='all';$('eraFilter').value='';$('findAirport').value=query;
+ showHubs();library.showModal();library.scrollTop=0;
+ if(!mobile.matches){$('findAirport').focus();$('findAirport').select()}
+}
+$('heroPick').onclick=$('pickHub').onclick=()=>openLibrary();
 $('closeLibrary').onclick=()=>library.close();
 library.onclick=e=>{if(e.target===library){const r=library.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)library.close()}};
-for(const k of ['std','ua','dl','aa','as','hk','PEK','WN','B6']){
- const btn=document.createElement('button');btn.dataset.theme=k;btn.textContent=byCode[k].name;
- if(k==='std'){
-  const glyph=document.createElement('i');glyph.innerHTML=icon('screen');btn.prepend(glyph)
- }else if(k==='PEK'){
-  const code=document.createElement('strong');code.textContent='PEK';btn.prepend(code)
- }else{
-  const im=new Image();im.alt='';im.src=media[['WN','B6'].includes(k)?'mark'+k:k+'Icon'];btn.prepend(im)
- }
- btn.onclick=()=>{library.close();pickTemplate(k);$('pickHub').focus({preventScroll:true})};$('quick').append(btn)
-}
 
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.matches('input,textarea,select')||document.querySelector('dialog[open]'))return;
