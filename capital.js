@@ -160,7 +160,7 @@ function capitalTriptych(d,v){
 function capitalStand(d,v,w,h,shot){
  // E30 reference: 456 × 270 screen on a 600 × 638 free-standing frame.
  const scale=Math.min(w/1200,h/1276)*shot.coverage/100,sw=1200*scale;
- const x=(w-sw)*(.5+.44*shot.placement),y=floorTop(h,1276*scale,shot);
+ const {x,y}=subjectPosition(shot,w,h,sw,1276*scale,true);
  const base=y+1268*scale;
  lounge(w,h,shot,base);
  contactShadow(x+sw/2,base,1160*scale,158*scale,shot);

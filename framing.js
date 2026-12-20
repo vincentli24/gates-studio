@@ -10,7 +10,7 @@ function frameDefaults(style=$('variant').value){
   ({BKK:style==='sat1'?86:78,LHR:style==='lhr2'?86:73,SIN:style==='sin3'||style==='sin4'?71:81,
     MAD:72,CDG:77,PEK:80,PVG:82,LAX:69,TPE:70,PHX:77,DEN:85,DEL:73,DOH:79,
     YNJ:72,ICN:86,JFK:78,NRT:85,BCN:83,FCO:82})[theme]||90;
- return {model:'auto',coverage,placement:0,brightness:63,blur:0,view:preferredView(style),solid:'#16181c',mount:'auto'}
+ return {model:'auto',coverage,posX:null,posY:null,brightness:63,blur:0,view:preferredView(style),solid:'#16181c',mount:'auto'}
 }
 function frameFor(style){
  return shots.get(shotId(style))||{pick:'native',ratio:[4,5],...frameDefaults(style)}
@@ -210,6 +210,17 @@ function heroAsset(style,shot){
 function floorTop(h,height,shot){
  return shot.view==='solid'?(h-height)/2:Math.max((h-height)/2,h*.826-height)
 }
+// Store the center in frame coordinates. Keep the unedited floor alignment
+// until the user moves vertically. Always fit the visible rim or plinth.
+let sampleBounds;
+function subjectPosition(shot,w,h,sw,sh,grounded=false,padX=0,padY=0){
+ const limitX=Math.min(.5,(sw/2+padX)/w),limitY=Math.min(.5,(sh/2+padY)/h);
+ const homeY=grounded?(floorTop(h,sh,shot)+sh/2)/h:.5;
+ const x=Math.max(limitX,Math.min(1-limitX,shot.posX??.5));
+ const y=Math.max(limitY,Math.min(1-limitY,shot.posY??homeY));
+ if(ctx.canvas===$('frameSample'))sampleBounds={x,y,limitX,limitY};
+ return {x:w*x-sw/2,y:h*y-sh/2}
+}
 /*DEPTH_RENDERER*/
 function lounge(w,h,shot,base){
  if(shot.view==='solid'){rect(shot.solid||'#16181c',0,0,w,h);return}
@@ -278,8 +289,8 @@ function floorReflection(x,base,width,depth,shot){
 }
 function framedTower(d,w,h,shot){
  const f=Math.min(w/675,h/3370*shot.coverage/100),sw=f*600,sh=f*3300;
- const x=(w-sw)*(.5+.29*shot.placement),y=floorTop(h,sh,shot),base=y+sh;
  const ledge=sw*.035;
+ const {x,y}=subjectPosition(shot,w,h,sw,sh,true,ledge,3*f),base=y+sh;
  lounge(w,h,shot,base);
  contactShadow(x+sw/2,base,sw+2*ledge,sw*.56,shot);
  ctx.save();ctx.translate(x,y);ctx.scale(f,f);
@@ -301,7 +312,7 @@ function composeFrame(d,style,val,w,h,shot){
  }else if(cabinet){
   lounge(w,h,shot);
   const width=Math.min(w,h*16/9)*shot.coverage/100;
-  const x=(w-width)*(.5+.40*shot.placement),y=(h-width*9/16)*.5;
+  const {x,y}=subjectPosition(shot,w,h,width,width*9/16);
   ctx.translate(x,y);ctx.scale(width/1200,width/1200);
   pudongDisplay({...d,share:val('share')},val,(h-y)*1200/width)
  }else if(isTriptychStand(style)){
@@ -310,14 +321,12 @@ function composeFrame(d,style,val,w,h,shot){
   framedTower({...d,style,state:val('status'),share:val('share').toUpperCase(),airport:val('airport').toUpperCase()},w,h,shot);
  }else{
   const [nw,nh]=screenSize(style),side=mount==='side';
-  const f=Math.min(w/nw,h/nh)*(side?.67:1)*shot.coverage/100;
-  // On portrait signs, let the walkway recede beside the sign. For broad
-  // panels reserve more of the frame for the floor and boarding lanes.
-  const sw=nw*f,sh=nh*f,offset=nw<nh?(w<h?.31:.21):.15;
-  const x=(w-sw)*(.5+(side?.29:offset)*shot.placement);
+  const rim=Math.min(nw,nh)*.013;
+  const f=Math.min(Math.min(w/nw,h/nh)*(side?.67:1)*shot.coverage/100,w/(nw+2.8*rim),h/(nh+3*rim));
+  const sw=nw*f,sh=nh*f;
   const freestanding=style==='sat1'&&(!shot.mount||shot.mount==='auto');
-  const y=freestanding?floorTop(h,sh,shot):(h-sh)/2;
-  const line=Math.max(1,Math.min(sw,sh)*.013);
+  const line=Math.min(sw,sh)*.013;
+  const {x,y}=subjectPosition(shot,w,h,sw,sh,freestanding,1.4*line,1.5*line);
   // Size the post by the shorter edge so it stays proportional in both orientations.
   const base=y+sh+line*1.5;
   lounge(w,h,shot,freestanding?base:undefined);

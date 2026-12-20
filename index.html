@@ -203,8 +203,17 @@
 </dialog>
 <dialog id="frameDialog"  aria-labelledby="frameTitle">
  <div class="head"><h2 id="frameTitle">画幅与背景</h2><button id="frameCancel" aria-label="取消"><i data-i="close"></i></button></div>
- <div class="framePreview"><canvas lang="zh-Hans" id="frameSample"></canvas></div>
- <div class="frameSize" id="frameSize"></div>
+ <div class="framePreview">
+  <canvas lang="zh-Hans" id="frameSample" aria-label="拖动调整位置，也可用方向键微调"></canvas>
+  <div id="frameGuides" aria-hidden="true" hidden><i id="guideX"></i><i id="guideY"></i></div>
+ </div>
+ <div class="frameFooter">
+  <div><span id="moveHint" hidden><i data-i="move"></i>拖动定位</span><span id="positionReadout" hidden></span><div class="frameSize" id="frameSize"></div></div>
+  <div id="positionTools" hidden>
+   <button id="snapPosition" type="button" aria-pressed="true" title="吸附到中线和三分线"><i data-i="magnet"></i>吸附</button>
+   <button id="centerPosition" type="button"><i data-i="center"></i>居中</button>
+  </div>
+ </div>
  <div class="frameSettings">
  <div id="frameOptions"></div>
  <div class="pair" id="exact" hidden>
@@ -214,13 +223,12 @@
  <small id="ratioError" role="alert" hidden>请输入 1 至 9999 的整数，宽高比在 1:20 到 20:1 之间。</small>
  <button type="button" id="addTerminal" hidden><img id="airportExample" alt=""><span><b>加入机场场景</b><small id="exampleName"></small></span><i data-i="plus"></i></button>
  <div id="sceneControls">
+ <label class="frameLabel" id="coverageField">主体大小 <output id="scaleValue"></output><input type="range" min="55" max="100" id="coverage"></label>
  <label id="modelField">机场与航站楼<div class="select"><select id="sceneModel"></select></div></label>
  <div id="sceneViewRow"><label for="sceneView">画面背景</label><div class="select"><select id="sceneView"><option value="hall">航站楼主廊</option><option value="apron">窗边 · 机坪方向</option><option value="gallery">登机口前</option><option value="solid">纯色</option></select></div><input type="color" id="sceneSolid" aria-label="选择背景色" value="#16181c" hidden></div>
  <label id="mountField">支架样式<div class="select"><select id="mount"><option value="auto">跟随模板</option><option value="desk">柜台式支架</option><option value="side">侧墙悬挂</option><option value="twin">双柱落地</option><option value="floor">单柱落地</option><option value="hanging">顶部吊装</option></select></div></label>
  <label class="frameLabel">背景亮度 <output id="lightValue"></output><input type="range" min="20" max="100" id="sceneLight"></label>
  <label class="frameLabel">景深虚化 <output id="blurValue"></output><input type="range" min="0" max="100" step="5" value="0" id="sceneBlur"></label>
- <label class="frameLabel">主体大小 <output id="scaleValue"></output><input type="range" min="55" max="100" id="coverage"></label>
- <label id="placementLabel">主体位置<div class="select"><select id="placement"><option value="0">居中</option><option value="-1">靠左</option><option value="1">靠右</option></select></div></label>
  </div>
  <div class="sceneNote"><span>自定义画幅保留航显原比例</span><button id="resetScene" type="button">重置构图</button></div>
  </div>

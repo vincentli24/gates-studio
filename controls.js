@@ -37,16 +37,19 @@ function syncFrame(){
  $('resetScene').hidden=$('sceneControls').hidden;
  $('coverage').max=column?100:hasFloorPost()||isTriptychStand(activeStyle)?92:98;
  $('coverage').value=working.coverage;
- $('placement').value=working.placement;
  $('scaleValue').textContent=working.coverage+'%';
  const ratio=exact?[$('frameX').value.trim(),$('frameY').value.trim()].map(Number):working.ratio;
  const valid=ratio.every(v=>Number.isInteger(v)&&v>=1&&v<=9999)&&Math.max(...ratio)<=20*Math.min(...ratio);
  $('ratioError').hidden=valid;$('frameApply').disabled=!valid;
+ setupPosition(valid&&!$('sceneControls').hidden);
  all('#frameOptions button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.value===working.pick));
  if(!valid)return;
  working.ratio=ratio;
  const [w,h]=outputSize(activeStyle,working);
  $('frameSize').textContent=w+' × '+h+' px';
+ requestSample()
+}
+function requestSample(){
  if(!sampleRequest)sampleRequest=requestAnimationFrame(()=>{
   sampleRequest=0;
   if(frameDialog.open&&!$('frameApply').disabled)render(working)
@@ -77,7 +80,7 @@ $('frameX').oninput=$('frameY').oninput=syncFrame;
 $('addTerminal').onclick=()=>{
  working.pick='4:5';working.ratio=[4,5];syncFrame();
  $('sceneModel').focus({preventScroll:true});
- if(matchMedia('(max-width:980px)').matches)$('modelField').scrollIntoView({block:'start'})
+ if(matchMedia('(max-width:980px)').matches)$('coverageField').scrollIntoView({block:'start'})
 };
 $('sceneModel').onchange=()=>{working.model=$('sceneModel').value;syncFrame()};
 $('mount').onchange=()=>{working.mount=$('mount').value;syncFrame()};
@@ -87,10 +90,10 @@ $('sceneBlur').oninput=()=>{working.blur=+$('sceneBlur').value;syncFrame()};
 $('sceneLight').oninput=()=>{working.brightness=+$('sceneLight').value;syncFrame()};
 $('resetScene').onclick=()=>{Object.assign(working,frameDefaults());syncFrame()};
 $('coverage').oninput=()=>{working.coverage=Number($('coverage').value);syncFrame()};
-$('placement').onchange=()=>{working.placement=Number($('placement').value);syncFrame()};
 $('frameApply').onclick=()=>{applied=true;frameDialog.close()};
 $('frameCancel').onclick=()=>frameDialog.close();
 frameDialog.onclose=()=>{
+ endPositionDrag();
  cancelAnimationFrame(sampleRequest);sampleRequest=0;
  if(applied&&JSON.stringify(lastShot)!==JSON.stringify(working)){
   zoom=1;shots.set(shotId(activeStyle),working)

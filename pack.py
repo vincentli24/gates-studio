@@ -107,7 +107,7 @@ def sources(*files):
     return '\n'.join(read(name+'.js') for name in files)
 source=source.replace('/*CATALOG*/','const carriers='+json.dumps(carriers,ensure_ascii=False)+';\n'+sources('carriers','catalog','terminals','beijing'))
 source=source.replace('/*LIBRARY*/',sources('library','carrier-picker')).replace('/*SCREENS*/',sources('screens','framing','world','terminal-signs','capital','pudong','mounts','airport-signs'))
-source=source.replace('/*FRAME_EVENTS*/',sources('controls','imprint')).replace('/*ASSET_LOADER*/',sources('scene-loader','studio'))
+source=source.replace('/*FRAME_EVENTS*/',sources('controls','placement','imprint')).replace('/*ASSET_LOADER*/',sources('scene-loader','studio'))
 source=source.replace('/*AIRPORT_ART*/','\n'.join(art)).replace('/*AIRPORT_PRESETS*/',json.dumps(presets)).replace('/*AIRPORT_LIST*/',json.dumps(listing))
 source=source.replace('/*TERMINAL_MODELS*/',json.dumps(terminals,ensure_ascii=False))
 source=source.replace('/*DEPTH_RENDERER*/',read('depth.js')).replace('/*CAMERAS*/',json.dumps(cameras))

@@ -2,6 +2,9 @@
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 /*LOCALE*/
 const icons={
+ move:'M12 2v20M2 12h20M8 6l4-4 4 4M6 8l-4 4 4 4M18 8l4 4-4 4M8 18l4 4 4-4',
+ center:'M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 12h.01',
+ magnet:'M4 4h5v9a3 3 0 1 0 6 0V4h5v9a8 8 0 0 1-16 0ZM4 8h5m6 0h5',
  undo:'M9 4 3 10l6 6M4 10h9q8 0 8 9',redo:'M15 4l6 6-6 6m5-6h-9q-8 0-8 9',
  ticket:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v3m0 3v2m0 3v3',
  prev:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',
@@ -538,9 +541,10 @@ function render(candidate){
  const val=id=>$(id).value.trim();
 
  const style=val('variant'),langMode=displayLanguage(style);
- updateFields(style,langMode);updateCarrierButtons();
- const codeOnly=live&&style==='balloon';
+ if(!sample){updateFields(style,langMode);updateCarrierButtons()}
  const air=val('air'),st=val('status'),lang=langMode,s=states[st];
+ if(!sample){
+ const codeOnly=live&&style==='balloon';
  $('other').hidden=$('carrier').hidden||air!=='other';$('airicon').hidden=air==='other';
  if(air!=='other'&&$('airicon').dataset.code!==air){$('airicon').src=media[air+'Icon']||badgeSrc(air.toUpperCase());$('airicon').dataset.code=air}
  const noStatus=codeOnly||$('statusField').hidden;
@@ -553,6 +557,7 @@ function render(candidate){
  all('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===theme));
  photos.forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===bg));
  refreshHub();
+ }
  if(!ready)return;
  const shot=sample?candidate:frameFor(style),[w,h]=live?outputSize(style,shot):formats[val('ratio')],cn=lang!=='en',en=lang!=='cn';
  if(!sample){
@@ -575,8 +580,10 @@ function render(candidate){
  const main=ctx;
  if(sample){
   const scale=Math.min(1120/w,600/h);
-  sample.width=Math.max(1,Math.round(w*scale));sample.height=Math.max(1,Math.round(h*scale));
+  const pw=Math.max(1,Math.round(w*scale)),ph=Math.max(1,Math.round(h*scale));
+  if(sample.width!==pw||sample.height!==ph){sample.width=pw;sample.height=ph}
   ctx=sample.getContext('2d');
+  ctx.clearRect(0,0,pw,ph);
   ctx.imageSmoothingQuality='high';
   ctx.save();
   // Compose at the proof's pixel dimensions. Keep the export bitmap intact.

@@ -281,6 +281,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   });
   await page.waitForFunction(()=>!$('export').disabled);
   await page.click('#openRatio');
+  assert(await page.isHidden('#positionTools'));
   await page.click('#addTerminal');
   assert.equal(await page.inputValue('#sceneModel'),'auto');
   assert.equal(await page.locator('#sceneModel option').count(),await page.evaluate(()=>Object.keys(terminalModels).length+1));
@@ -296,18 +297,57 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.waitForFunction(()=>lensCache?.amount===55&&!$('export').disabled);
   assert.equal(await page.getAttribute('#sceneBlur','aria-valuetext'),'55%');
   assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-HND2-hall');
+  // Move relative to the proof, including when it is letterboxed. The
+  // full-size export must remain untouched until Apply.
+  await page.fill('#coverage','60');
+  const settled=()=>page.waitForFunction(()=>sampleBounds&&!sampleRequest&&!$('export').disabled);
+  await settled();
+  const beforeDrag=await page.evaluate(()=>board.toDataURL().slice(-300));
+  const dragProof=async(x,y)=>{
+   const r=await page.locator('#frameSample').boundingBox();
+   const [w,h,cx,cy]=await page.evaluate(()=>{
+    const {width,height}=$('frameSample').getBoundingClientRect(),h=Math.min(height,width*5/4);
+    return [h*4/5,h,sampleBounds.x,sampleBounds.y]
+   });
+   const u=r.x+r.width/2,v=r.y+r.height/2;
+   await page.mouse.move(u,v);await page.mouse.down();
+   await page.mouse.move(u+(x-cx)*w,v+(y-cy)*h,{steps:6});await settled();
+   const result=await page.evaluate(()=>[sampleBounds.x,sampleBounds.y,!$('guideX').hidden,!$('guideY').hidden]);
+   await page.mouse.up();await settled();
+   assert(await page.isHidden('#frameGuides'));
+   return result
+  };
+  assert.deepEqual(await dragProof(.34,.66),[1/3,2/3,true,true]);
+  await page.click('#snapPosition');
+  const free=await dragProof(.515,.345);
+  assert(Math.abs(free[0]-.515)<.008&&Math.abs(free[1]-.345)<.008&&!free[2]&&!free[3]);
+  await page.click('#centerPosition');await settled();
+  assert.deepEqual(await page.evaluate(()=>[sampleBounds.x,sampleBounds.y]),[.5,.5]);
+  await page.locator('#frameSample').press('ArrowUp');await settled();
+  assert.equal(await page.evaluate(()=>working.posY),.5-1/2880);
+  await page.click('#snapPosition');
+  assert.deepEqual(await dragProof(.664,.501),[2/3,.5,true,true]);
+  assert.equal(await page.evaluate(()=>board.toDataURL().slice(-300)),beforeDrag);
   await page.click('#frameApply');
   await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled&&board.width===2304);
   assert.equal(await page.evaluate(()=>frameFor('hnd72').blur),55);
+  assert.equal(await page.evaluate(()=>frameFor('hnd72').posX),2/3);
+  await page.click('#undo');
+  await page.waitForFunction(()=>frameFor('hnd72').pick==='native'&&!$('export').disabled);
+  await page.click('#redo');
+  await page.waitForFunction(()=>frameFor('hnd72').posX===2/3&&!$('export').disabled);
   assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-PEK2-hall');
   await page.click('#openRatio');
   assert.equal(await page.inputValue('#sceneModel'),'PEK2');
   await page.click('#resetScene');
+  await settled();
+  assert.equal(await page.evaluate(()=>sampleBounds.x),.5);
   assert.equal(await page.inputValue('#sceneModel'),'auto');
   assert.equal(await page.inputValue('#sceneBlur'),'0');
   await page.click('#frameCancel');
   await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled);
   assert.equal(await page.evaluate(()=>loungeAsset(frameFor('hnd72'))),'terminal-PEK2-hall');
+  assert.equal(await page.evaluate(()=>frameFor('hnd72').posX),2/3);
   assert.equal(await page.evaluate(()=>frameFor('hnd72').blur),55);
   assert.equal(await page.getAttribute('#hero','data-scene'),'terminal-PEK2-hall');
   await page.evaluate(()=>shots.delete(shotId('hnd72')));

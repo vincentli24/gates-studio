@@ -16,7 +16,7 @@ function standModel(kind,x,y,sw,sh,w,h,shot){
  const z=Math.min(sw,sh);
  if(kind==='side'){
   // The wall continues past the crop. A deep single bracket carries the bezel.
-  if(shot.placement<0){ctx.translate(w,0);ctx.scale(-1,1);x=w-x-sw}
+  if(x+sw/2>w*.5+.001){ctx.translate(w,0);ctx.scale(-1,1);x=w-x-sw}
   const gap=Math.min(x*.30,z*.23),wall=x-gap,cy=y+sh*.49;
   const t=Math.min(z*.088,wall*.21);
   const panel=grad(0,0,wall,0,[[0,'#292d34'],[.87,'#34383f'],[1,'#30343b']]);
@@ -58,8 +58,8 @@ function boardingDesk(d,style,v,w,h,shot,cabinet){
  const ratio=nw/nh,signW=cabinet?620:Math.min(590,Math.max(425,ratio*196),ratio*469);
  const signH=signW/ratio,gap=cabinet?92:252,total=signH+gap+294;
  const scale=shot.coverage/100*Math.min(w/1040,h/total);
- const cx=(w-1040*scale)*(.5+.44*shot.placement)+520*scale;
- const y=floorTop(h,total*scale,shot);
+ const {x,y}=subjectPosition(shot,w,h,1040*scale,total*scale,true,0,cabinet?0:Math.min(signW,signH)*.026*scale);
+ const cx=x+520*scale;
  lounge(w,h,shot,y+(total-3)*scale);
  contactShadow(cx,y+(signH+gap+291)*scale,930*scale,134*scale,shot);
  ctx.save();ctx.translate(cx,y);ctx.scale(scale,scale);

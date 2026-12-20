@@ -245,9 +245,26 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #carrierResults span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 #carrierResults small{display:block;font-size:12px;color:#aaa;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
 #carrierResults b{margin-right:8px}
-.framePreview{display:grid;place-items:center;background:#090909;border-radius:9px;height:min(225px,26dvh);padding:12px;grid-template-rows:minmax(0,1fr)}
-#frameSample{object-fit:contain;min-height:0}
-.frameSize{text-align:center;margin:10px 0 18px;font-size:12px;color:#ccc}
+.framePreview{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:#090909;border-radius:9px;height:min(225px,26dvh);padding:12px;grid-template-rows:minmax(0,1fr)}
+#frameSample{object-fit:contain;min-width:0;min-height:0}
+#frameSample.movable{touch-action:none;cursor:grab;-webkit-touch-callout:none}
+#frameSample.dragging{cursor:grabbing}
+#frameSample:focus-visible{outline:1px solid #fff9;outline-offset:3px}
+#frameGuides{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+#frameGuides i{position:absolute;background:#80f3ff;box-shadow:0 0 2px #001831c9}
+#guideX{width:1px;height:100%;top:0}
+#guideY{width:100%;height:1px;left:0}
+.frameFooter{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;user-select:none}
+.frameFooter:has(#positionTools[hidden]){justify-content:center}
+#moveHint,#positionTools{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500}
+#positionReadout{font:12px/18px var(--mono);white-space:nowrap}
+#moveHint svg{width:15px;height:15px}
+#positionTools button{border:1px solid #ffffff27;background:#ffffff06;min-height:40px;border-radius:10px;padding:0 14px;gap:6px}
+#positionTools button:hover{border-color:#ffffff65}
+#positionTools button[aria-pressed=true]{background:#ededee;color:#16171a}
+#positionTools button[aria-pressed=false]{color:var(--muted)}
+.frameFooter:has(#positionTools:not([hidden])) #frameSize{text-align:left;font-size:11px;margin-top:4px;color:#a2a4ab}
+.frameSize{text-align:center;font-size:12px;color:#ccc}
 #frameOptions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 #frameOptions button{border:1px solid #393939;border-radius:7px;padding:10px 0;font-size:14px}
 #frameOptions button:hover{border-color:#aaa}
@@ -394,16 +411,13 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #sceneSolid::-webkit-color-swatch{border:1px solid #ffffff35;border-radius:5px}
 #sceneModel,#mount{margin:0;min-width:0;text-overflow:ellipsis;height:39px;font-size:14px}
 #pvgLaterField small{font-size:12px;line-height:1.5;color:#999ca5}
-#placementLabel{grid-column:2;align-self:center;display:flex;flex-direction:row;gap:9px;align-items:center;justify-content:space-between}
-#placementLabel .select{flex:1;max-width:110px;min-width:0}
-@media(max-width:470px){#placementLabel{display:grid;justify-content:stretch;gap:3px}#placementLabel .select{width:100%;max-width:none}#placementLabel select{height:34px}}
-#placementLabel select{padding-inline:12px 23px}
+#coverageField{grid-column:1/-1}
 .frameLabel output{font:13px ui-monospace,monospace}
 .frameLabel input{height:23px;margin:0;accent-color:#eee}
 .sceneNote{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9fa1aa;min-height:32px;margin-top:6px}
 #resetScene{flex:none;font-size:13px;color:#eee;min-height:34px}
 #frameApply{margin-top:8px;position:sticky;bottom:0;box-shadow:0 8px 0 7px #18181a}
-@media(max-height:750px){#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:clamp(76px,calc(100dvh - 551px),155px);padding:6px}#frameDialog .head{margin-bottom:10px}#sceneControls{margin-top:11px}.framePreview{height:21dvh}#sceneControls{gap:7px 20px}.frameSize{margin:7px 0 10px}}
+@media(max-height:750px){#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:clamp(76px,calc(100dvh - 551px),155px);padding:6px}#frameDialog .head{margin-bottom:10px}#sceneControls{margin-top:11px}.framePreview{height:21dvh}#sceneControls{gap:7px 20px}}
 
 @media(max-width:980px){
  article.big{padding-bottom:env(safe-area-inset-bottom)}
@@ -667,8 +681,10 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #carrierResults small{margin-top:4px}
  #carrierResults img{width:clamp(76px,23vw,98px);height:48px;padding:5px}
  #carrierBrowser p,#library p{font-size:12px;line-height:1.55;text-align:center;padding-top:14px}
- #frameDialog .framePreview,#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:clamp(96px,22dvh,210px);flex:none;padding:10px}
- #frameSize,#exportProofSize{text-align:center;font-size:13px;margin:12px 0 16px}
+ #frameDialog .framePreview,#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:clamp(148px,30dvh,310px);flex:none;padding:9px}
+ .frameFooter{margin:10px 0 14px;min-height:22px}
+ #positionTools button{min-height:44px;padding:0 11px}
+ #exportProofSize{text-align:center;font-size:13px;margin:12px 0 16px}
  .frameSettings,.stampSettings{
   min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-block:12px;
   padding:16px 1px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)
@@ -678,11 +694,10 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #exact{margin-top:18px}
  #sceneControls{grid-template-columns:minmax(0,1fr);margin-top:26px;gap:22px}
  #sceneControls label{font-size:15px;line-height:1.5}
- #modelField,#sceneViewRow,#mountField,#placementLabel{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;grid-column:1}
+ #modelField,#sceneViewRow,#mountField{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;grid-column:1}
  #sceneViewRow:has(#sceneSolid:not([hidden])){grid-template-columns:minmax(0,1fr) 54px}
  #sceneViewRow label{grid-column:1/-1}
  #sceneSolid{height:48px}
- #placementLabel .select{width:100%;max-width:none}
  #sceneControls select{padding-right:36px;font-size:16px;text-align:right;text-align-last:right;height:48px}
  #sceneControls input[type=range]{height:38px}
  .frameLabel output{font:15px var(--mono)}
@@ -706,10 +721,17 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #stampZoom{margin:15px 0 6px}
  .saveNote{margin-top:10px;font-size:13px;line-height:1.5}
 }
+@media(max-width:365px),(min-width:550px) and (max-width:700px) and (max-height:510px){
+ #positionReadout{font-size:10px}
+ #moveHint,#positionTools{font-size:13px;gap:5px}
+ #positionTools button{padding:0 8px;gap:4px}
+ #positionTools svg{width:16px;height:16px}
+ .frameFooter:has(#positionTools:not([hidden])) #frameSize{font-size:10px}
+}
 @media(max-width:980px) and (max-height:680px){
  #library #quick,#library p,#carrierBrowser p,.saveNote{display:none}
  #library[open],#carrierBrowser[open],#frameDialog[open],#dialog[open]:has(.stampPanel){max-height:98dvh;height:98dvh}
- #frameDialog .framePreview,#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:18dvh}
+ #frameDialog .framePreview,#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:clamp(150px,27dvh,184px)}
  #content #exportProof img,#content:has(#stampZoom:not([hidden])) #exportProof img{max-height:19dvh}
 }
 @media(max-width:980px) and (max-height:480px){
@@ -722,6 +744,23 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #airports button:not(.fallback){grid-template-columns:145px minmax(0,1fr)}
 }
 
+/* Short phones have room for the inspector beside the touch area. */
+@media(min-width:550px) and (max-width:980px) and (max-height:510px){
+ #frameDialog[open]{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr) auto;
+  gap:10px 18px;overflow:hidden;padding:8px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))
+ }
+ #frameDialog[open] .head{grid-column:1/-1;position:relative;top:0;margin:0;box-shadow:none}
+ #frameDialog .framePreview,#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:auto;min-height:0;padding:6px}
+ .frameFooter{grid-area:3/1;margin:0}
+ #frameDialog .frameSettings{grid-area:2/2}
+ #frameApply{grid-area:3/2;margin:0}
+ #frameOptions button{min-height:42px;font-size:14px}
+}
+@media(min-width:550px) and (max-width:630px) and (max-height:510px){
+ .frameFooter:has(#positionTools:not([hidden])) #frameSize{display:none}
+ #moveHint svg{display:none}
+}
 /* Keep the full proof visible while changing airports or adjusting the lens. */
 @media(min-width:981px){
  #frameDialog[open]{
@@ -733,7 +772,7 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #frameDialog .framePreview,#frameDialog:has(#sceneControls:not([hidden])) .framePreview{
   height:auto;min-height:0;grid-template-columns:minmax(0,1fr);padding:14px
  }
- #frameSize{grid-area:3/1;align-self:center;margin:12px 0 0}
+ .frameFooter{grid-area:3/1;align-self:center;margin:12px 0 0}
  #frameDialog .frameSettings{grid-area:2/2;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 5px 7px 2px}
  #frameApply{grid-area:3/2;position:static;box-shadow:none;margin:12px 4px 0 2px}
  #sceneControls label,#sceneViewRow .select select{font-size:14px}

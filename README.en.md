@@ -14,6 +14,8 @@ Open **Frame and background** and choose **Add airport scene** or a custom aspec
 
 Use **Depth of field** in an airport scene to soften the terminal with distance while keeping the display sharp. It starts off. Try 40% for a subtle effect.
 
+Drag the preview to position the display on a terminal or solid background. The display snaps to the center and thirds on each axis. Toggle **Snap** for free movement or choose **Center** to recenter it. Reduce **Display size** for more room. With the preview focused, use the arrow keys to move one output pixel at a time or hold Shift for ten. Choose **Apply** to keep the layout. Guides stay out of the PNG.
+
 Use the header menu to choose Simplified Chinese, Traditional Chinese or English. Universal displays and posters have their own language settings, including two bilingual combinations. Airport-specific designs retain local signage.
 
 [Contributing](CONTRIBUTING.md) · [Credits and licensing](NOTICE.md)
