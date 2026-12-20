@@ -163,12 +163,12 @@ function showExport(prefix){
  const swatches=Object.entries(stampStyles).map(([key,[label]])=>
   '<button data-mode="'+key+'"><canvas width="600" height="80" aria-hidden="true"></canvas><span>'+label+'</span></button>').join('');
  modal('保存图片','<div id="exportProof"><img alt="导出预览"><div id="exportProofSize" aria-live="polite"></div></div>'+
- '<div class="stampPanel"><div class="stampHead"><b>相机水印</b><button data-mode="off">无水印</button></div>'+
+ '<div class="stampPanel"><div class="stampSettings"><div class="stampHead"><b>相机水印</b><button data-mode="off">无水印</button></div>'+
  '<div id="stampButtons" role="group" aria-label="水印样式">'+swatches+'</div>'+
- '<div id="stampDetails"><input id="stampRoute" aria-label="水印航线" maxlength="56" placeholder="航线或标题"><input id="stampMeta" aria-label="水印航班信息" maxlength="70" placeholder="航班信息"><input id="stampCredit" aria-label="署名" maxlength="24" placeholder="署名（选填）"><label id="fitLabel"><input type="checkbox" id="stampFit">留边保持原比例</label>'+
- '<label id="inkControls" hidden><input id="inkOpacity" type="range" min="20" max="100" step="1" aria-label="水印不透明度"><output for="inkOpacity" id="inkValue"></output></label></div>'+
+ '<div id="stampDetails"><span class="rowLabel" aria-hidden="true">航线或标题</span><input id="stampRoute" aria-label="水印航线" maxlength="56" placeholder="航线或标题"><span class="rowLabel" aria-hidden="true">航班信息</span><input id="stampMeta" aria-label="水印航班信息" maxlength="70" placeholder="航班信息"><span class="rowLabel" aria-hidden="true">署名</span><input id="stampCredit" aria-label="署名" maxlength="24" placeholder="署名（选填）"><label id="fitLabel"><input type="checkbox" id="stampFit">留边保持原比例</label>'+
+ '<label id="inkControls" hidden><span class="rowLabel" aria-hidden="true">水印不透明度</span><input id="inkOpacity" type="range" min="20" max="100" step="1" aria-label="水印不透明度"><output for="inkOpacity" id="inkValue"></output></label></div>'+
  '<canvas id="stampZoom" role="img" aria-label="水印细节预览" hidden></canvas>'+
- '<a class="primary" id="save">下载 PNG</a><small class="saveNote">'+(touch?'也可以长按预览图保存到相册':'也可右键点击预览图另存为')+'</small></div>');
+ '</div><a class="primary" id="save">下载 PNG</a><small class="saveNote">'+(touch?'也可以长按预览图保存到相册':'也可右键点击预览图另存为')+'</small></div>');
  const {route,meta}=imprintDefaults(),save=$('save');
  $('stampRoute').value=route;$('stampMeta').value=meta;
  $('stampCredit').value=imprint.credit;$('stampFit').checked=imprint.fit;

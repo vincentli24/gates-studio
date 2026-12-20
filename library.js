@@ -115,7 +115,8 @@ $('findAirport').oninput=$('eraFilter').onchange=showHubs;
 $('pickHub').onclick=()=>{$('eraFilter').value='';$('regions').children[byCode[theme].airline?0:1].click();library.showModal();
  const active=$('airports').querySelector('[aria-pressed=true]');
  if(active)active.scrollIntoView({block:'nearest'});
- if(innerWidth>800)$('findAirport').focus()};
+ library.scrollTop=0;
+ if(!mobile.matches)$('findAirport').focus()};
 $('closeLibrary').onclick=()=>library.close();
 library.onclick=e=>{if(e.target===library){const r=library.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)library.close()}};
 for(const k of ['std','ua','dl','aa','as','hk','PEK','WN','B6']){

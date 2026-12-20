@@ -172,6 +172,38 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     shots.delete(shotId(id))
    }
   });
+  // The phone header, display settings and form should never share a crowded row.
+  await page.evaluate(()=>changeTheme('ua',true));
+  await page.waitForFunction(()=>!$('export').disabled);
+  const flight=await page.inputValue('#flight');
+  for(const [width,height,language] of [[320,568,'en'],[393,852,'zh-Hans'],[430,932,'zh-Hant'],[844,390,'en'],[932,430,'zh-Hant']]){
+   await page.setViewportSize({width,height});
+   await page.selectOption('#uiLocale',language);
+   await page.evaluate(()=>window.scrollTo(0,0));
+   await page.waitForFunction(()=>scrollY===0&&$('mobileSettings').contains($('uiLocale')));
+   assert(await page.evaluate(()=>{
+    const box=selector=>document.querySelector(selector).getBoundingClientRect();
+    const fields=Array.from($('fields').children).map(el=>el.getBoundingClientRect()).filter(r=>r.height);
+    return document.documentElement.scrollWidth<=innerWidth
+     &&box('#mobileSettings').top>=box('header').bottom-1
+     &&box('#screenName').top>=box('#tiles').bottom+10
+     &&getComputedStyle($('screenName')).textAlign==='center'
+     &&box('#pickHub').top>box('.stage').bottom
+     &&box('.geometry').top>=box('#layoutSwitch').bottom-1
+     &&fields.length>5&&fields.every((r,i)=>r.width>innerWidth*.8&&(!i||r.top>=fields[i-1].bottom-1))
+   }),language+' at '+width);
+   await page.click('#pickHub');
+   assert(await page.evaluate(()=>{
+    const [a,b]=$('airports').querySelectorAll('button');
+    const close=$('closeLibrary').getBoundingClientRect();
+    return close.top>=0&&close.bottom<innerHeight&&$('library').scrollWidth<=$('library').clientWidth+1
+     &&a.getBoundingClientRect().bottom<=b.getBoundingClientRect().top+1
+   }), 'Library at '+width);
+   await page.click('#closeLibrary')
+  }
+  await page.setViewportSize({width:1280,height:850});
+  await page.waitForFunction(()=>document.querySelector('header').contains($('uiLocale'))&&document.querySelector('.workhead').contains($('pickHub')));
+  assert.equal(await page.inputValue('#flight'),flight);
   assert.deepEqual(errors,[]);console.log(table.length+' templates, six concourse views, offline assets, eight watermark styles and PNG exports passed')
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

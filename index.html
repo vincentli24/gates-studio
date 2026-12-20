@@ -18,6 +18,7 @@
   <button id="poster" aria-pressed="false"><i data-i="image"></i>旅行海报</button>
  </nav>
  <div class="mobileMode select">
+  <i data-i="screen"></i>
   <select id="mobileMode" aria-label="切换创作模式"><option value="live">机场航显</option><option value="poster">旅行海报</option></select>
  </div>
  <div id="returnToBoard" hidden>
@@ -27,7 +28,7 @@
  <div class="actions">
   <label class="localeMenu" title="界面语言">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></svg>
-   <span id="languageCode" aria-hidden="true">简</span>
+   <span id="languageCode" aria-hidden="true">简</span><span id="languageName" aria-hidden="true"></span>
    <select id="uiLocale" aria-label="界面语言">
     <option value="zh-Hans" lang="zh-Hans">简体中文</option>
     <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
@@ -44,6 +45,7 @@
  </div>
 </header>
 <main>
+ <div id="mobileSettings"></div>
  <div class="horizon" aria-hidden="true">
   <!-- Orthographic land dots drawn from Natural Earth 1:110m land. Illustration only. -->
   <svg viewBox="0 0 460 300" fill="none" preserveAspectRatio="none">
@@ -81,9 +83,9 @@
   </div>
   <div class="toolbar">
    <div class="tools">
-    <div class="select" id="layoutSwitch"><i data-i="layers"></i><select id="variant" aria-label="屏幕款式"></select></div>
-    <div class="select" id="languageSwitch"><select id="displayLang" aria-label="屏幕语言"><option value="en">English</option><option value="cn">繁體中文</option><option value="both">双语</option></select></div>
-    <div class="select" id="posterRatio"><i data-i="ratio"></i><select aria-label="画布比例" id="ratio"></select></div>
+    <div class="select" id="layoutSwitch"><span class="rowLabel">屏幕款式</span><i data-i="layers"></i><select id="variant" aria-label="屏幕款式"></select></div>
+    <div class="select" id="languageSwitch"><span class="rowLabel">屏幕语言</span><select id="displayLang" aria-label="屏幕语言"><option value="en">English</option><option value="cn">繁體中文</option><option value="both">双语</option></select></div>
+    <div class="select" id="posterRatio"><span class="rowLabel">画布比例</span><i data-i="ratio"></i><select aria-label="画布比例" id="ratio"></select></div>
    </div>
    <div class="zoom">
     <button id="out" title="缩小" aria-label="缩小"><i data-i="minus"></i></button>
@@ -92,7 +94,7 @@
     <button id="fit" title="适应画布" aria-label="适应画布"><i data-i="fit"></i></button>
     <button id="expand" aria-label="全屏预览" title="全屏预览"><i data-i="expand"></i></button>
    </div>
-   <div class="geometry"><span class="meta" id="size"></span>
+   <div class="geometry"><span class="rowLabel">导出比例</span><span class="meta" id="size"></span>
     <button id="openRatio" aria-label="导出比例" aria-haspopup="dialog"><i data-i="ratio"></i><span id="ratioText">原生 16:9</span></button>
    </div>
   </div>
@@ -200,7 +202,7 @@
 <dialog id="carrierBrowser" aria-labelledby="carrierTitle">
  <div class="head"><h2 id="carrierTitle">选择航司</h2><button id="closeCarriers" aria-label="关闭航司库"><i data-i="close"></i></button></div>
  <div class="carrierSearch">
-  <input type="search" id="findCode" aria-label="搜索航司" placeholder="代码、航司名称或简称，如 3U、东航、ANA" autocomplete="off">
+  <input type="search" id="findCode" aria-label="搜索航司" placeholder="航司名称或代码" autocomplete="off">
   <select id="carrierRegion" aria-label="航司地区"><option value="">全部地区</option></select>
  </div>
  <div class="carrierInfo"><div id="carrierCount" aria-live="polite"></div><button id="customAir" type="button">自定义航司</button></div>
@@ -209,7 +211,7 @@
 </dialog>
 <dialog id="library" aria-labelledby="libTitle">
  <div class="head"><h2 id="libTitle">模板库 <small id="count"></small></h2><button id="closeLibrary" aria-label="关闭模板库"><i data-i="close"></i></button></div>
- <input type="search" id="findAirport" aria-label="搜索模板" placeholder="搜索机场、航司或航班号，如 UA112" autocomplete="off">
+ <input type="search" id="findAirport" aria-label="搜索模板" placeholder="机场、航司或航班号" autocomplete="off">
  <div id="quick" aria-label="常用模板"></div>
  <div class="filters"><div id="regions"></div><select aria-label="样式年代" id="eraFilter"><option value="">全部年代</option><option value="recent">现行参考</option><option value="history">历史样式</option><option value="unknown">年代待核</option></select></div>
  <div id="airports"></div>
@@ -219,6 +221,7 @@
  <div class="head"><h2 id="frameTitle">画幅与背景</h2><button id="frameCancel" aria-label="取消"><i data-i="close"></i></button></div>
  <div class="framePreview"><canvas lang="zh-Hans" id="frameSample"></canvas></div>
  <div class="frameSize" id="frameSize"></div>
+ <div class="frameSettings">
  <div id="frameOptions"></div>
  <div class="pair" id="exact" hidden>
  <label>宽<input id="frameX" inputmode="numeric" maxlength="4" value="4"></label><b>∶</b>
@@ -234,6 +237,7 @@
  <label id="placementLabel">主体位置<div class="select"><select id="placement"><option value="0">居中</option><option value="-1">靠左</option><option value="1">靠右</option></select></div></label>
  </div>
  <div class="sceneNote"><span>自定义画幅保留航显原比例</span><button id="resetScene" type="button">重置构图</button></div>
+ </div>
  <button class="primary" id="frameApply">应用画幅</button>
 </dialog>
 <dialog id="dialog">

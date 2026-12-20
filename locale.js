@@ -36,6 +36,7 @@ function bindCopy(root){
 function applyLanguage(){
  document.documentElement.lang=locale;
  $('uiLocale').value=locale;
+ $('languageName').textContent=$('uiLocale').selectedOptions[0].text;
  $('languageCode').textContent=({'zh-Hans':'简','zh-Hant':'繁',en:'EN'})[locale];
  refreshCopy();
  for(const opt of $('air').options){

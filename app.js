@@ -349,7 +349,7 @@ function big(){
  $('expand').innerHTML=icon(active?'close':'expand');
  $('expand').title=t(active?'退出全屏':'全屏预览');$('expand').setAttribute('aria-label',$('expand').title);
  document.body.style.overflow=active?'hidden':'';
- document.querySelector('aside').inert=active;document.querySelector('header').inert=active;zoom=1;layout();
+ document.querySelector('aside').inert=active;document.querySelector('header').inert=active;$('mobileSettings').inert=active;zoom=1;layout();
  if(!active)window.scrollTo({top:returnScroll,behavior:'instant'});
  backToPreview();
  (active?$('expand'):returnFocus||$('expand')).focus({preventScroll:true});

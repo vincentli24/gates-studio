@@ -20,12 +20,12 @@ a{color:var(--muted);text-decoration:none}
 a:hover{color:#fff}
 header{height:var(--head);display:flex;align-items:center;padding:0 var(--pad);border-bottom:1px solid var(--line);background:#0c0d0ff5;z-index:4;gap:clamp(26px,3.6vw,65px)}
 .brand svg{display:block;width:88px;height:auto}
-.horizon,.brand svg+svg{display:none}
+.horizon,.brand svg+svg,#mobileSettings,#languageName,.rowLabel{display:none}
 .brand{flex:none}
 .mobileMode{display:none}
 .editHead{display:flex;align-items:center;margin-bottom:20px}
 .editHead h2{margin-bottom:0}
-@media(max-height:830px) and (min-width:881px){.editHead{margin-bottom:16px}}
+@media(max-height:830px) and (min-width:981px){.editHead{margin-bottom:16px}}
 #mode{height:100%;gap:30px}
 #mode button{height:100%;color:#929398;font-weight:550;font-size:15px;letter-spacing:.015em;position:relative;gap:9px;white-space:nowrap}
 #mode button:after{content:"";position:absolute;bottom:-1px;height:2px;left:0;right:0;background:white;transform:scaleX(0);transition:transform .36s var(--ease)}
@@ -252,8 +252,8 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #groupKeys button{flex-basis:22px}
 #groupKeys button:last-child{flex-basis:55px}
 #groupKeys [value=Priority]{flex-basis:58px}
-@media(min-width:691px){#returnToBoard{position:fixed;bottom:14px;right:18px;padding:9px 15px;background:#191a1c;box-shadow:0 1px 8px #0009;border:1px solid #444;height:50px;border-radius:10px}}
-@media(max-height:830px) and (min-width:881px){
+@media(min-width:981px){#returnToBoard{position:fixed;bottom:14px;right:18px;padding:9px 15px;background:#191a1c;box-shadow:0 1px 8px #0009;border:1px solid #444;height:50px;border-radius:10px}}
+@media(max-height:830px) and (min-width:981px){
  :root{--head:66px}.brand svg{width:76px}
  .workhead,section{padding-top:20px}.stage{margin-block:23px 16px}.toolbar{height:50px}
  .grid{gap:12px}.deck{padding-block:8px 9px}#strip img{width:89px}#strip button{gap:8px}
@@ -262,7 +262,7 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
  input,select,#nowField.wideRow button{height:38px}#fields .subhead{padding-top:15px;margin-top:5px}
  #flightLogo{bottom:10px}
 }
-@media(max-height:630px) and (min-width:881px){
+@media(max-height:630px) and (min-width:981px){
  .deck{display:none}article{grid-template-rows:auto minmax(0,1fr) auto}.stage{margin-block:18px}
 }
 @media(max-width:1239px){.meta{display:none}#fit{display:none}.toolbar{padding-inline:18px}.zoom{gap:0}.tools{gap:9px}.toolbar select{font-size:13px;max-width:150px}}
@@ -273,159 +273,51 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
  #scale{width:42px}.zoom button{width:28px}.deck{padding-inline:9px;gap:5px}
  .toolbar{gap:9px}.identity{overflow-wrap:anywhere}
 }
-@media(max-width:880px){
- :root{--head:68px;--pad:clamp(18px,4vw,33px)}
- header{padding-inline:var(--pad);position:sticky;top:0;gap:25px;backdrop-filter:blur(12px)}
- .brand svg{width:80px}
- .actions{gap:5px}.history{gap:0}#help{margin-right:7px}
+@media(max-width:980px){
+ :root{
+  --head:clamp(99px,13.8svh,128px);--panel:#18191c;--touch:48px;
+  --pad:max(clamp(20px,6vw,48px),env(safe-area-inset-left),env(safe-area-inset-right))
+ }
+ header{padding-inline:var(--pad);position:sticky;top:0}
+ .actions{gap:5px}
  main{display:flex;flex-direction:column;height:auto}
- article{height:clamp(380px,calc((100vw - 2 * var(--pad)) / var(--aspect,1.78) + 245px),min(77svh,740px));flex:none}
- article.poster{height:clamp(285px,calc((100vw - 2 * var(--pad)) / var(--aspect,1.78) + 153px),min(66svh,680px))}
- .workhead{padding-top:19px;gap:12px}
- h1{font-size:28px}#tiles{font-size:33px}
- .stage{margin-block:22px 12px}.toolbar{height:52px;padding-inline:var(--pad);gap:8px}
- .deck{padding:8px 0 10px}#strip{padding-inline:var(--pad);scroll-padding-inline:var(--pad);gap:13px}#strip img{width:87px}#strip button{gap:8px}.step{display:none}
+ article{flex:none}
+ #strip{padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
+ .step{display:none}
  article.big{height:100dvh!important}
- aside{border-left:none;border-top:1px solid var(--line);overflow:visible;min-height:0;padding:0 var(--pad) calc(82px + env(safe-area-inset-bottom))}
- section{padding-top:22px}section h2{margin-bottom:17px}
- input,select,textarea{font-size:16px}input[type=time],input[type=date]{text-align:left}
- #fields input,#fields textarea{scroll-margin:100px 0}
- #themes{gap:7px}
-}
-@media(max-width:690px){
- :root{--head:clamp(99px,13.8svh,128px);--pad:clamp(17px,5.7vw,30px)}
+ aside{border-left:none;border-top:1px solid var(--line);overflow:visible;min-height:0;padding:0 var(--pad) calc(60px + env(safe-area-inset-bottom))}
+ section h2{margin-bottom:17px}
+ input,select,textarea{font-size:16px}
  header{--lift:0px;--logo-scale:1;transform:translateY(calc(-1 * var(--lift)));border-color:transparent;background:var(--base);backdrop-filter:none}
  header>*{translate:0 calc(var(--lift) * .5)}
  header .brand{transform:scale(var(--logo-scale));transform-origin:left center}
  header.scrolled{box-shadow:0 1px 0 #ffffff16}
  .horizon{display:block;position:relative;flex:none;overflow:hidden;pointer-events:none;
-  height:clamp(148px,calc(42svh - var(--head)),min(74vw,334px));background:var(--base)}
- .horizon svg{display:block;position:absolute;inset:0;width:100%;height:100%;background:url("/*HORIZON*/") no-repeat center/cover}
+  height:clamp(148px,22svh,min(58vw,270px));background:var(--base)}
+ .horizon svg{display:block;position:absolute;inset:0;width:100%;height:100%;background:url("/*HORIZON*/") no-repeat center/cover;mask-image:linear-gradient(transparent,#000 24%,#000 63%,transparent)}
  #flightPath{offset-path:path('M66 253C98 96 193 53 318 122');offset-distance:65%;filter:drop-shadow(0px 1px 4px #000b);animation:takeoff 1.8s var(--ease)}
  #routeLine{stroke-dasharray:65 101;animation:takeoffTrail 1.8s var(--ease)}
  @keyframes takeoff{from{offset-distance:26%;opacity:0}to{offset-distance:65%;opacity:1}}
  @keyframes takeoffTrail{from{stroke-dasharray:26 101;opacity:0}to{stroke-dasharray:65 101;opacity:1}}
  @supports not (offset-path:path('M0 0H10')){#flightPath{transform:translate(207px,90px)}}
- article:not(.big){background:linear-gradient(var(--base),#17181b 52%,#101113 88%)}
- @media(max-aspect-ratio: 1/2){.horizon{height:clamp(148px,calc(43svh - var(--head)),79vw)}}
+
  @media(min-aspect-ratio: 3/4){
   :root{--head:94px}
   .horizon{height:clamp(105px,25svh,200px)}
   .horizon svg{width:100%;height:auto;top:-4vw;mask-image:linear-gradient(black 22%,transparent 60%)}
  }
- header{display:flex;gap:clamp(12px,4.2vw,25px);padding-top:env(safe-area-inset-top);height:calc(var(--head) + env(safe-area-inset-top))}
+ header{display:flex;padding-top:env(safe-area-inset-top);height:calc(var(--head) + env(safe-area-inset-top))}
  #mode{display:none}
- .brand svg{width:clamp(88px,24vw,112px)}
  header:has(#returnToBoard:not([hidden])) .brand{display:none}
- #returnToBoard{order:-1;position:static;font-size:14px;gap:9px;color:#eee;height:46px}
- #pocket{width:65px;height:36px}
- .mobileMode{display:block;margin-left:auto}
- .mobileMode select{width:5.7em;height:44px;font-size:16px;line-height:1;font-weight:500;padding:0 18px 0 0;background:none;border:0;cursor:pointer;color:#eaebee}
- .mobileMode:after{right:4px;border-color:#c4c4ca}
- .mobileMode select:focus-visible{outline:1px solid #aaa;outline-offset:2px}
- .actions{margin:0}
- .primary{min-height:40px;font-size:14px;padding-inline:15px;gap:7px}
- .filetype{display:none}
- #export{border-radius:12px;min-height:43px;padding-inline:17px}
+ #returnToBoard{order:-1;position:static;color:#eee;height:46px}
  article:not(.big),article.poster:not(.big){height:auto;grid-template-rows:auto auto auto auto}
- .workhead{padding-top:5px;gap:clamp(10px,3.4vw,16px)}
- #tiles{font-size:clamp(27px,8.1vw,38px);gap:3px}
- #tiles b{height:1.43em;border-radius:4px}
- #tiles:has(b:nth-child(3)){font-size:clamp(23px,6.9vw,35px)}
- h1{font-size:clamp(21px,6.4vw,31px);line-height:1.09;letter-spacing:-.045em}
- .identity{container-type:inline-size}
- h1.tianfu{font-size:clamp(17px,13cqi,29px)}
- #attribution{margin-top:6px;font-size:13px;gap:9px;line-height:16px}
- #attribution #basis{display:none}
- #viewRef:before{margin-right:9px}
- #pickHub{height:42px;min-height:0;padding-inline:11px;gap:7px;background:#ffffff08;border-color:#ffffff26;font-size:14px;border-radius:10px}
- #pickHub svg{width:17px;height:17px}
- .libSuffix{display:none}
  article:not(.big) .stage{margin-block:clamp(24px,7.1vw,35px) 10px;height:min(calc((100vw - 2 * var(--pad)) / var(--aspect,1.78)),max(275px,47svh))}
  .stage .matrix{opacity:.36}
  .corners{inset:-7px;color:#68696d}.corners b{width:6px;height:6px}
- .toolbar{height:52px;gap:6px}
  .zoom{order:3}.zoom #scale,.zoom #fit,.zoom #out,.zoom #in{display:none}
  .big .zoom #scale,.big .zoom #out,.big .zoom #in{display:flex}
  .big .tools,.big .geometry{display:none}.big .toolbar{justify-content:center}
- .toolbar select,.toolbar button{font-size:14px;min-height:42px}
- .toolbar select{max-width:128px;padding-right:18px}
- .toolbar .select:after{width:6px;height:6px}
- #openRatio{gap:8px}#openRatio:before{display:none}#languageSwitch select{max-width:80px}
- .geometry{margin-left:auto;margin-right:5px}.toolbar .tools{gap:12px}
- #expand{width:36px;margin-right:-7px}
- #expand svg{width:19px;height:19px}
- .deck{padding-block:10px 11px;background:#101113}
- #strip{gap:clamp(13px,3.6vw,21px)}
- #strip img{width:clamp(69px,18.4vw,98px);border-radius:4px}
- #strip button{gap:8px}#strip button:not([aria-pressed=true]) img{opacity:.64}
- #strip button[aria-pressed=true] img{outline-width:1.5px}
- #themes{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#themes button{width:28px;height:30px}#themes button[aria-pressed=true]{outline-offset:1px}
- #themes img{width:20px;height:17px}.poster #tiles{display:none}
- aside{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
- aside section{padding-top:13px}
- .editHead{display:flex;align-items:center;gap:2px;margin-bottom:9px}
- .editHead .history{margin-left:auto}
- #help,.history button{width:36px;height:40px}
- #help{order:3;margin:0 0 0 1px}
- #reset{order:2;margin:0 1px;width:36px;height:40px;gap:0;font-size:0}
- #reset i svg{width:17px;height:17px}
- .editHead h2,#fields .subhead,section h2{font-size:17px;gap:8px;font-weight:550}
- section h2{margin-bottom:11px}
- .editHead h2{margin:0}
- #fields{gap:0;align-items:stretch;--cell:#202125;--stroke:#35363a;--radius:11px}
- #fields .subhead{margin:0;padding:19px 0 12px;border:0}
- #fields.paired>#mainFlight.leftCell:has(+ #gateField:not([hidden])){grid-column:span 5}
- #fields.paired>#mainFlight.leftCell + #gateField{grid-column:span 3}
- #fields>:not(.subhead){
-  background:var(--cell);gap:2px 6px;font-size:13px;color:#b4b5bc;line-height:17px;
-  padding:8px 13px 7px;min-height:55px;
-  border:1px solid var(--stroke);border-top-width:0;
-  transition:background-color .2s,box-shadow .2s
- }
- #fields>.leftCell{border-right:0}
- #fields>.firstRow{border-top-width:1px}
- #fields>.firstRow:not(.rightCell){border-top-left-radius:var(--radius)}
- #fields>.firstRow:not(.leftCell){border-top-right-radius:var(--radius)}
- #fields>.lastRow:not(.rightCell){border-bottom-left-radius:var(--radius)}
- #fields>.lastRow:not(.leftCell){border-bottom-right-radius:var(--radius)}
- #fields>:not(.subhead):focus-within{background:#27292e;box-shadow:inset 0 0 0 1px #ffffff50}
- #fields :is(input,textarea,select){appearance:none;outline:0;border:0;box-shadow:none;padding:0;height:24px;background:transparent;font-size:16px;font-weight:500;line-height:1.35;min-width:0}
- #fields :is(input,textarea,select){scroll-margin-top:calc(var(--head) + 32px)}
- #fields textarea{height:auto;min-height:44px;font-size:15px;line-height:1.4;resize:vertical}
- #fields select{padding-right:22px}
- #fields .select:after{right:3px}
- #fields .status select{padding-left:17px}
- #fields .status b{left:1px;width:8px;height:8px}
- #fields .airline select{padding-left:30px}
- #fields .airline img{left:0;width:21px;height:21px}
- #fields #flightLogo{bottom:10px;left:13px;width:18px;height:18px}
- #fields #flightLogo:not([hidden])+input{padding-left:26px}
- #fields .flightInput label,#fields #nowField label{font-size:13px;color:#b4b5bc;line-height:17px}
- #fields .flightInput button{height:18px;min-width:0}
- #fields .flightInput button img{width:15px;height:15px}
- #fields #nowField.wideRow input{padding-right:107px}
- #fields #nowField.wideRow button{bottom:0;height:100%;right:13px}
- #fields #groupField{gap:8px;padding-block:11px}
- #groupKeys button{background:#303136;border-color:#47484b}
- #groupKeys button[aria-pressed=true]{background:#fafafa}
- #fields #groupField>span{color:#b4b5bc}
- #fields input::-webkit-date-and-time-value{text-align:left;margin:0}
- #fields :is(label,div.timeNow,.flightInput){cursor:text}
- #fields label:has(select){cursor:pointer}
- .language{margin-top:15px}
- dialog,#library,#carrierBrowser{padding:17px}
- #carrierResults{grid-template-columns:1fr}#carrierRegion{max-width:103px}
- #airports{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .mini,.mini img{height:86px}#airports small{font-size:11px;white-space:normal}.caption{font-size:13px}
- #quick{margin-top:12px}#quick button{font-size:12px}
- #regions{gap:12px}#regions button,#eraFilter{font-size:12px}
- .filters{margin:12px 0 8px;padding-top:10px}
- #library p,#carrierBrowser p,.tip{font-size:12px}
- #frameOptions button{font-size:12px}
- .flightInput button{font-size:12px}
 }
-@media(max-width:370px){.toolbar{padding-inline:12px}#attribution #viewRef{font-size:0}#attribution #viewRef:before{display:none}#themes button{width:25px;height:28px}#regions{gap:7px}#regions button{font-size:11px}#eraFilter{padding:0 3px}}
 @font-face{font-family:"PEK Sans";font-weight:100 900;src:url(data:font/woff2;base64,/*PEK_FONT*/) format('woff2');font-display:swap}
 
 #fields .wideRow{grid-column:1/-1}
@@ -434,13 +326,6 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #groupKeys button{transition:background-color .17s,color .17s,border-color .17s,transform .18s var(--ease)}
 #groupKeys button[aria-pressed=true]{animation:pop .24s var(--ease)}
 @keyframes pop{0%{transform:scale(.92)}75%{transform:scale(1.02)}100%{transform:scale(1)}}
-@media(max-width:380px){
- #groupKeys button{flex-basis:19px}
-
- input,select,textarea{padding-inline:9px}select{padding-right:26px}
- .flightInput button span{max-width:58px}
- .toolbar:has(#languageSwitch:not([hidden])) #openRatio{font-size:12px}
-}
 
 #drawing[aria-busy=true]{opacity:0}
 
@@ -448,30 +333,6 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #wait{cursor:pointer}
 #wait:empty{display:none}
 
-@media(max-width:385px){
- .toolbar select{max-width:109px}.toolbar:has(#languageSwitch:not([hidden])) select{font-size:13px}
- #pickHub{padding-inline:10px}
- #languageSwitch select{max-width:71px}
- .toolbar .tools{gap:7px}
- #fields>:not(.subhead){padding-inline:10px}
- #fields #flightLogo{left:10px}
- #tiles:has(b:nth-child(3))~#hubArea #pickHub{font-size:0;gap:0;width:40px}
-}
-@media(max-width:354px){
- :root{--pad:15px}
- header{gap:9px}.brand svg:first-child{display:none}.brand svg+svg{display:block;width:68px}.mobileMode select{font-size:14px}
- #export{padding-inline:12px}
- #pickHub{font-size:0;gap:0;width:40px}
- #attribution{font-size:12px}
- #tiles{font-size:24px}.workhead{gap:9px}
- #fields>:not(.subhead){padding-inline:8px}
- #fields #flightLogo{left:8px}
- .toolbar:has(#languageSwitch:not([hidden])) #variant{max-width:92px}
- .toolbar .geometry{margin-right:1px}
- .editHead small{display:none}
- #themes{gap:4px}
- .poster h1{font-size:19px}
-}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -501,7 +362,7 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #frameApply{margin-top:8px;position:sticky;bottom:0;box-shadow:0 8px 0 7px #18181a}
 @media(max-height:750px){#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:clamp(76px,calc(100dvh - 551px),155px);padding:6px}#frameDialog .head{margin-bottom:10px}#sceneControls{margin-top:11px}.framePreview{height:21dvh}#sceneControls{gap:7px 20px}.frameSize{margin:7px 0 10px}}
 
-@media(max-width:690px){
+@media(max-width:980px){
  #returnToBoard{font-size:13px;gap:7px;white-space:nowrap}
  #pocket{width:clamp(57px,19vw,86px);height:43px}
  header:has(#returnToBoard:not([hidden])){gap:10px}
@@ -528,23 +389,7 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #strip button{position:relative}
 #strip button[aria-pressed=true] span{font-weight:600}
 #layoutSwitch select:not(:disabled),#openRatio{font-weight:500}
-@media(min-width:881px) and (max-height:830px){#chooseAir{height:38px}}
-@media(max-width:690px){
- #chooseAir{height:25px;background:none;border:none;padding:0}
- #airicon{width:21px;height:21px}
- #carrier{gap:4px}
- .caption em{font-size:11px}
- #library,#carrierBrowser{width:100%;max-width:100%;height:93dvh;max-height:93dvh;border-radius:20px 20px 0 0;border-inline:0;margin:auto auto 0;padding:22px var(--pad) max(12px,env(safe-area-inset-bottom))}
- #airports .caption{margin-inline:1px}
- #airports small{margin-inline:1px;line-height:1.45}
- #airports button{padding:6px}
- #airports{padding:3px}
- #frameDialog{padding:17px}
- #fields .flightInput button{position:relative}
- #fields .flightInput button:before{content:"";position:absolute;inset:-10px -4px}
-}
-@media(max-width:375px){#airports .caption{padding:0}.caption em{display:none}}
-
+@media(min-width:981px) and (max-height:830px){#chooseAir{height:38px}}
 #dialog:has(.stampPanel) .head{margin-bottom:12px}
 #exportProof,.stampPanel{min-width:0}
 #stampZoom{display:block;width:100%;height:auto;margin:10px auto 0;border-radius:2px}
@@ -569,7 +414,7 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
 #stampDetails #inkOpacity{appearance:auto;flex:1;min-width:0;width:0;cursor:pointer;accent-color:#f0f1f2;padding:0;margin:0;height:30px;background:transparent;border:none}
 #inkValue{width:4ch;text-align:right;font:12px var(--mono);color:#d0d1d6}
 #save[aria-disabled=true]{opacity:.45;pointer-events:none}
-@media(min-width:820px){
+@media(min-width:981px){
  #dialog:has(.stampPanel){width:min(960px,94vw)}
  #content:has(.stampPanel){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(318px,1fr);gap:26px}
  #exportProof{background:#0d0e11;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;border-radius:10px;min-height:410px}
@@ -580,20 +425,14 @@ dialog::backdrop{animation:dim .24s;background:#000a;backdrop-filter:blur(9px)}
  #stampDetails{margin-bottom:12px}
  #stampZoom{margin:0 0 16px}
 }
-@media(max-width:819px){
+@media(max-width:980px){
  #dialog:has(.stampPanel){padding:16px;max-height:94dvh}
  #content #save{margin-top:12px}
  #content:has(#stampZoom:not([hidden])) #exportProof img{max-height:clamp(100px,calc(94dvh - 540px),350px)}
  #stampDetails label{white-space:normal}
  #stampDetails input[type=checkbox]{height:17px}
 }
-@media(max-width:375px){
- #stampButtons button{padding-inline:2px;font-size:11px}
- #content #stampDetails #inkControls{width:112px}
- #content #stampDetails label{max-width:120px}
-}
 html:lang(en) #stampButtons button{font-size:11px}
-@media(max-width:390px){html:lang(en) #stampButtons button{padding-inline:2px;font-size:10.5px}}
 /* Interface language is independent of the airport display language. */
 .localeMenu{display:inline-flex;flex-direction:row;position:relative;align-items:center;justify-content:center;gap:6px;min-width:44px;height:40px;color:#c5c7cc;font-size:13px;font-weight:550;border-radius:8px;flex:none}
 .localeMenu svg{width:17px;height:17px}
@@ -601,32 +440,230 @@ html:lang(en) #stampButtons button{font-size:11px}
 .localeMenu:hover,.localeMenu:focus-within{background:#ffffff10;color:white}
 .localeMenu:focus-within{outline:1px solid currentColor}
 html:lang(en) :is(#editTitle,.subhead) small{display:none}
-html:lang(en) .mobileMode select{width:5.6em}
 html:lang(en) article:not(.poster) #currentName{display:none}
 html:lang(en) #basis:before{display:none}
 html:lang(en) #stampDetails label{font-size:12px}
 html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","Microsoft JhengHei",sans-serif}
-@media(max-width:690px){
- header{gap:clamp(7px,2.2vw,15px)}
- .localeMenu{min-width:36px;gap:4px}
- html:lang(en) #attribution #basis{display:inline}
- html:lang(en) article.poster #basis{display:none}
- html:lang(en) #attribution #viewRef:before{display:inline-block}
- .actions{gap:10px}
- #export{padding-inline:13px;white-space:nowrap}
+
+/* On phones each area gets its own line. Only the brand and export stay pinned. */
+@media(max-width:980px){
+ header{justify-content:space-between;gap:18px}
+ .brand svg{width:clamp(84px,25vw,108px)}
+ .actions{margin:0}
+ .primary{min-height:var(--touch);font-size:16px;border-radius:12px}
+ #export{min-height:46px;padding-inline:20px;font-size:15px}
+ .filetype,#mode,#languageCode{display:none}
+ #mobileSettings{display:flex;justify-content:space-between;align-items:center;padding:0 var(--pad) 6px;gap:14px}
+ .mobileMode,.localeMenu{display:flex;align-items:center;gap:9px;min-height:var(--touch);color:#e0e1e5}
+ .mobileMode i{position:absolute;left:0;pointer-events:none}
+ .mobileMode select{width:auto;background:none;border:0;padding:0 23px 0 28px;height:var(--touch);font-size:16px}
+ .mobileMode:after{right:4px}
+ .localeMenu{font-size:15px;font-weight:450}
+ #languageName{display:inline}
+ article:not(.big){background:linear-gradient(var(--base),#17181b 52%,#101113 88%);grid-template-columns:minmax(0,1fr)}
+ .workhead{display:flex;flex-direction:column;padding-top:14px;gap:18px;text-align:center}
+ #tiles{font-size:clamp(30px,8.6vw,41px);gap:4px}
+ #tiles b{height:1.34em}
+ .identity{width:100%}
+ h1{font-size:clamp(28px,8vw,38px);line-height:1.13;letter-spacing:-.04em}
+ #attribution{margin-top:8px;justify-content:center;gap:12px;font-size:14px;line-height:24px}
+ #viewRef:before{margin-right:12px}
+ #attribution #basis{display:none}
+ html:lang(en) article:not(.poster) #attribution #basis{display:inline}
+ #viewRef{min-height:32px}
+ .poster #tiles{display:none}
+ #themes{justify-content:center;flex-wrap:wrap;gap:12px}
+ #themes button{width:44px;height:44px}
+ #themes{column-gap:clamp(9px,3vw,18px)}
+ .toolbar{height:auto;padding:16px var(--pad);gap:12px}
+ article:not(.big) .toolbar{display:grid;grid-template-columns:minmax(0,1fr) var(--touch);row-gap:0}
+ .tools{display:contents}
+ .toolbar .select,.geometry{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;border-top:1px solid var(--line);min-height:60px}
+ .toolbar .select{order:1}
+ .geometry{order:2}
+ .geometry:has(#openRatio[hidden]){display:none}
+ .toolbar .rowLabel{display:block;color:var(--muted);font-size:14px;line-height:1.4;max-width:40%}
+ .toolbar select,.toolbar button{font-size:16px;min-height:var(--touch)}
+ .toolbar .select select{flex:1;text-align:right;text-align-last:right;max-width:none;padding:0 23px 0 0}
+ .toolbar .select:has(select:disabled) select{padding-right:0}
+ #openRatio{gap:12px;padding-right:3px}
+ #openRatio:before{display:none}
+ article:not(.big) .zoom{grid-area:1/2;justify-content:flex-end;margin-bottom:18px}
+ article.big #hubArea{display:none}
+ article.poster:not(.big) .zoom{grid-column:1/-1;justify-content:center}
+ #pickHub,#expand{height:var(--touch);border:1px solid #ffffff29;border-radius:12px;background:#ffffff08;gap:10px}
+ #pickHub{width:100%}
+ #hubArea{margin-bottom:18px}
+ #expand{width:var(--touch)}
+ .deck{padding:22px 0 24px}
+ #strip{gap:20px}
+ #strip img{width:clamp(87px,26vw,135px)}
+ #strip button{font-size:13px;gap:12px}
+ aside section{padding-top:32px}
+ .editHead{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-bottom:14px}
+ .editHead h2{order:-2;width:100%;margin-bottom:12px}
+ .history{gap:4px}
+ .history button,#help,#reset{min-width:44px;height:44px;margin:0;font-size:14px}
+ #reset{order:-1;margin-right:auto;gap:9px}
+ .editHead h2,#fields .subhead,section h2{justify-content:center;font-size:21px;font-weight:550;gap:10px;line-height:1.4}
+ #fields,#fields.paired{grid-template-columns:minmax(0,1fr);gap:0}
+ #fields.grid>*{grid-column:1/-1}
+ #fields.paired.grid>:is(#mainFlight,#gateField,#english,#airportField){grid-column:1/-1}
+ #fields .subhead{gap:10px;border:0;padding:34px 0 22px;margin:0}
+ #fields>:not(.subhead),.language{
+  min-height:72px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);
+  color:#bcbfc6;font-size:14px;line-height:1.45;gap:6px;padding:16px 0;align-items:center
+ }
+ #fields :is(input,select,textarea),#lang,#chooseAir{
+  text-align:right;text-align-last:right;min-width:0;color:var(--fg);font-size:17px;line-height:1.4;
+  background:transparent;box-shadow:none;border:0;border-radius:0;padding:0;min-height:40px;font-weight:500
+ }
+ #fields :is(input,select,textarea),#lang{scroll-margin-block:95px}
+ #fields>:focus-within,.language:focus-within{border-color:#acafb7}
+ #fields textarea{min-height:68px;line-height:1.55;resize:vertical}
+ #fields select,#lang{padding-right:28px}
+ #fields .select:after,.language .select:after{right:4px}
+ #fields :is(#gateField,#airportField,#originField,#timeField,#boardingField,#arrivalField,#actualField,#dateField,#statusField,#nowField,#chinese,#english,#jpCityField,#krCityField){
+  grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:18px
+ }
+ #fields :is(#english,#chinese,#jpCityField,#krCityField)>span{max-width:32vw}
+ #fields .flightInput{grid-template-columns:auto minmax(0,1fr);column-gap:16px}
+ #fields .flightInput label,#nowField label{font-size:14px;color:#bcbfc6}
+ #fields .flightInput button{height:44px;font-size:14px;gap:8px}
+ #fields .flightInput button img{width:21px;height:21px}
+ #fields .flightInput button span{white-space:normal;overflow-wrap:anywhere;text-align:right;line-height:1.3}
+ #fields #mainFlight:has(#findFlight[hidden]){grid-template-columns:auto minmax(0,1fr)}
+ #mainFlight:has(#findFlight[hidden]) input{grid-column:2;padding:0}
+ #fields .flightInput #flightLogo{background:#fff;border-radius:5px;padding:2px;position:static;grid-area:1/2;justify-self:start;width:24px;height:24px;pointer-events:none}
+ #fields #flightLogo:not([hidden])+input{grid-area:1/2;padding-left:32px}
+ #chooseAir{justify-content:flex-end;min-height:var(--touch)}
+ #chooseAir:after{margin:-4px 3px 0 5px}
+ #chooseAir span{white-space:normal}
+ #fields #nowField input{padding-right:0}
+ #fields #nowField button{grid-column:1/-1;display:flex;position:static;justify-self:end;height:40px;gap:6px}
+ #fields input::-webkit-date-and-time-value{text-align:right;margin-left:auto}
+ #fields input::-webkit-datetime-edit{display:flex;justify-content:flex-end}
+ #fields .status b{left:0}
+ #fields .status select{padding-left:15px}
+ #timeHint{grid-column:1/-1;text-align:right}
+ #fields #groupField{gap:16px}
+ #groupKeys{gap:10px;justify-content:flex-end}
+ #groupKeys button{flex:1 0 48px;min-height:46px;font-size:15px;border-radius:10px}
+ #groupKeys button:last-child,#groupKeys [value=Priority]{flex-basis:95px}
+ @media(max-width:385px){
+  #groupKeys:has(button:nth-child(6)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #groupKeys button[value=custom]{grid-column:1/-1}
+ }
+ .backgrounds{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+ .backgrounds button{font-size:14px;gap:10px}
+ .backgrounds button span{aspect-ratio:1.85}
+ .backgrounds svg{width:32px;height:32px}
 }
-@media(max-width:380px){
- .localeMenu svg{display:none}
- .localeMenu{min-width:28px}
- .actions{gap:6px}
- #export{padding-inline:11px}
- .mobileMode select{font-size:14px}
+
+/* Let the list or settings scroll independently of the preview and action. */
+@media(max-width:980px){
+ :root:has(dialog[open]){overflow:hidden}
+ dialog[open],#dialog[open]:has(.stampPanel),#library[open],#carrierBrowser[open],#frameDialog[open]{
+  width:100%;max-width:none;max-height:94dvh;margin:auto 0 0;
+  border-width:1px 0 0;border-radius:22px 22px 0 0;padding:16px var(--pad) max(20px,env(safe-area-inset-bottom));
+  background:var(--panel);overscroll-behavior:contain
+ }
+ dialog .head,#frameDialog .head,#dialog:has(.stampPanel) .head{
+  position:relative;justify-content:center;text-align:center;flex:none;min-height:46px;
+  margin-bottom:16px;padding-inline:43px
+ }
+ dialog h2{display:block;font-size:20px;line-height:1.24;text-wrap:balance}
+ .head button{position:absolute;right:0;width:42px;height:42px;background:#ffffff0d}
+ #content{font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+ #content p{margin-top:20px}
+ #content p b{display:inline-block;margin-bottom:6px}
+ dialog input,dialog select,#carrierRegion,#eraFilter,#mount{height:48px;font-size:16px;border-radius:10px}
+ #library[open],#carrierBrowser[open],#frameDialog[open],#dialog[open]:has(.stampPanel){height:94dvh;display:flex;flex-direction:column;overflow:hidden}
+ #count{display:inline-block;margin-left:5px;font-size:12px}
+ #quick{gap:11px;margin-top:14px;padding:2px}
+ #quick button{min-height:44px;font-size:14px;padding-inline:14px}
+ .filters{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;border:0;padding:0;margin:14px 0 18px}
+ #regions{justify-content:space-around;border-bottom:1px solid var(--line);gap:12px}
+ #regions button{min-height:46px;height:auto;flex:1;font-size:14px;padding:8px 0;border-bottom:2px solid transparent}
+ #regions [aria-pressed=true]{border-bottom-color:#f5f5f6}
+ .carrierSearch{flex-direction:column;gap:12px}
+ #carrierRegion,#eraFilter{width:100%;text-align:right;text-align-last:right;padding-inline:12px}
+ .carrierInfo{min-height:54px;text-align:right}
+ #carrierCount{padding-block:14px;line-height:1.5;text-align:left}
+ #customAir{min-height:44px}
+ #airports,#carrierResults{
+  grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;gap:0;padding:0;
+  min-height:0;border-block:1px solid var(--line);scroll-padding-block:8px
+ }
+ #airports button,#carrierResults button{
+  border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;
+  text-align:right;outline-offset:-2px;min-height:84px;padding:16px 4px;gap:14px
+ }
+ #airports button[aria-pressed=true],#carrierResults button[aria-pressed=true]{background:#ffffff0a;box-shadow:inset -2px 0 #ffffffa6;padding-right:12px;outline:0}
+ #airports button:not(.fallback){display:grid;grid-template-columns:34% minmax(0,1fr);gap:6px 16px;align-items:center}
+ #airports button.fallback{padding:22px 14px;line-height:1.55}
+ #airports .mini{grid-row:1/3;align-self:center;height:auto;grid-template-rows:minmax(0,1fr);aspect-ratio:16/10}
+ #airports .mini img{width:100%;height:100%;min-height:0}
+ #airports .caption,#airports small,#carrierResults span,#carrierResults small{white-space:normal;overflow-wrap:anywhere;line-height:1.45;margin:0;padding:0}
+ #airports .caption{font-size:15px;align-self:end}
+ .caption em{position:static;display:inline-block;margin-left:8px;font-size:12px}
+ #airports small,#carrierResults small{font-size:13px;align-self:start}
+ #carrierResults button{justify-content:space-between;gap:18px}
+ #carrierResults span{font-size:16px}
+ #carrierResults small{margin-top:4px}
+ #carrierResults img{width:72px;height:44px}
+ #carrierBrowser p,#library p{font-size:12px;line-height:1.55;text-align:center;padding-top:14px}
+ #frameDialog .framePreview,#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:clamp(96px,22dvh,210px);flex:none;padding:10px}
+ #frameSize,#exportProofSize{text-align:center;font-size:13px;margin:12px 0 16px}
+ .frameSettings,.stampSettings{
+  min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-block:12px;
+  padding:16px 1px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)
+ }
+ #frameOptions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #frameOptions button{min-height:46px;font-size:15px}
+ #exact{margin-top:18px}
+ #sceneControls{grid-template-columns:minmax(0,1fr);margin-top:26px;gap:22px}
+ #sceneControls label{font-size:15px;line-height:1.5}
+ #sceneViewRow,#mountField,#placementLabel{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;grid-column:1}
+ #sceneViewRow:has(#sceneSolid:not([hidden])){grid-template-columns:minmax(0,1fr) 54px}
+ #sceneViewRow label{grid-column:1/-1}
+ #sceneSolid{height:48px}
+ #placementLabel .select{width:100%;max-width:none}
+ #sceneControls select{padding-right:36px;font-size:16px;text-align:right;text-align-last:right;height:48px}
+ #sceneControls input[type=range]{height:38px}
+ .frameLabel output{font:15px var(--mono)}
+ .sceneNote{font-size:13px;margin-top:24px;gap:10px;flex-direction:column;line-height:1.5;text-align:center}
+ #resetScene{min-height:44px;font-size:15px}
+ #frameApply,#content #save{flex:none;position:static;box-shadow:none;margin-top:16px}
+ #content:has(.stampPanel),.stampPanel{display:flex;flex-direction:column;flex:1;min-height:0}
+ #content #exportProof img,#content:has(#stampZoom:not([hidden])) #exportProof img{max-height:min(25dvh,240px)}
+ #stampButtons{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #stampButtons button,html:lang(en) #stampButtons button{padding:12px 8px;min-height:72px;gap:10px;font-size:14px}
+ .stampHead{margin:0 0 16px}
+ .stampHead button{font-size:14px;min-height:42px;padding-inline:18px}
+ #stampDetails{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:22px}
+ #stampDetails .rowLabel{display:block;color:var(--muted);font-size:14px;margin:4px 0 -7px}
+ #stampDetails #inkControls .rowLabel{margin:0;max-width:38%;white-space:normal}
+ #stampDetails input{height:48px;padding-inline:15px;text-align:right}
+ #content #stampDetails label,#content #stampDetails #inkControls{width:100%;max-width:none;justify-content:flex-end;gap:12px;font-size:15px;min-height:44px}
+ #stampDetails #inkOpacity{height:44px}
+ #stampDetails input[type=checkbox]{height:21px;width:21px}
+ #inkValue{font-size:15px}
+ #stampZoom{margin:15px 0 6px}
+ .saveNote{margin-top:10px;font-size:13px;line-height:1.5}
 }
-@media(max-width:350px){
- #export i{display:none}
- header:has(#returnToBoard:not([hidden])) #jump{display:none}
+@media(max-width:980px) and (max-height:680px){
+ #library #quick,#library p,#carrierBrowser p,.saveNote{display:none}
+ #library[open],#carrierBrowser[open],#frameDialog[open],#dialog[open]:has(.stampPanel){max-height:98dvh;height:98dvh}
+ #frameDialog .framePreview,#frameDialog:has(#sceneControls:not([hidden])) .framePreview{height:18dvh}
+ #content #exportProof img,#content:has(#stampZoom:not([hidden])) #exportProof img{max-height:19dvh}
 }
-@media(max-width:425px){
- .filters{flex-wrap:wrap}
- #regions button{white-space:nowrap}
+@media(max-width:980px) and (max-height:480px){
+ #library[open],#carrierBrowser[open],#frameDialog[open],#dialog[open]:has(.stampPanel){overflow:auto;display:block}
+ #airports,#carrierResults{max-height:none;overflow:visible}
+ dialog[open] .head,#frameDialog[open] .head,#dialog[open]:has(.stampPanel) .head{
+  position:sticky;top:-16px;z-index:2;background:var(--panel);box-shadow:0 8px 0 var(--panel)
+ }
+ dialog[open]{scroll-padding-top:64px}
+ #airports button:not(.fallback){grid-template-columns:145px minmax(0,1fr)}
 }

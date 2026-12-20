@@ -109,23 +109,35 @@ function showGroups(){
  for(const b of keys.children)b.setAttribute('aria-pressed',b.value===$('group').value)
 }
 let lastScene='',lastBoard='',highlight='',queueDraft=false;
-const phone=matchMedia('(max-width:690px)');
+const mobile=matchMedia('(max-width:980px)');
 const historyTools=document.querySelector('.history');
 function pinEditTools(){
- const end=phone.matches?$('reset'):$('export');
- end.before(historyTools,$('help'))
+ const end=mobile.matches?$('reset'):$('export');
+ end.before(historyTools,$('help'));
+ // Move the actual controls so the desktop and phone views share their state.
+ const mode=document.querySelector('.mobileMode'),lang=document.querySelector('.localeMenu');
+ if(mobile.matches){
+  $('mobileSettings').append(mode,lang);
+  document.querySelector('.toolbar').prepend($('hubArea'))
+ }else{
+  $('returnToBoard').before(mode);
+  document.querySelector('.actions').prepend(lang);
+  $('themes').before($('hubArea'))
+ }
 }
-phone.addEventListener('change',pinEditTools);
+mobile.addEventListener('change',pinEditTools);
 pinEditTools();
 // Tapping the cell padding should work like tapping its input.
 $('fields').addEventListener('click',e=>{
- if(!phone.matches||e.target.closest('button,input,textarea,select,label'))return;
+ if(!mobile.matches||e.target.closest('button,input,textarea,select,label'))return;
  const control=e.target.closest('.flightInput,.timeNow')?.querySelector('input');
  if(control)control.focus()
 });
 $('mobileMode').onchange=e=>{const next=e.target.value==='live';if(live!==next)pickMode(next)};
 function refreshStudio(){
  $('mobileMode').value=live?'live':'poster';
+ const modeIcon=$('mobileMode').previousElementSibling,modeKey=live?'screen':'image';
+ if(modeIcon.dataset.i!==modeKey){modeIcon.dataset.i=modeKey;modeIcon.innerHTML=icon(modeKey)}
  const style=$('variant').value,key=(live?'screen':'poster')+theme+style;
  $('deck').hidden=!live;article.classList.toggle('poster',!live);
  $('schedule').hidden=scheduleIds.every(id=>$(id).hidden);
@@ -258,12 +270,11 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();travel(e.shiftKey?1:-1)
  }
 });
-const mobile=matchMedia('(max-width:880px)');
 const topbar=document.querySelector('header');
 function focusPreview(force=true){
  if(article.classList.contains('big'))return;
  const inset=parseFloat(getComputedStyle(topbar).paddingTop)||0;
- const top=phone.matches?Math.max(0,article.getBoundingClientRect().top+scrollY-88-inset):0;
+ const top=mobile.matches?Math.max(0,article.getBoundingClientRect().top+scrollY-88-inset):0;
  // Keep the preview in view while trying templates, without replaying the masthead.
  if(force||scrollY>top||stage.getBoundingClientRect().bottom>innerHeight-12){
   window.scrollTo({top,behavior:motion()})
@@ -271,10 +282,10 @@ function focusPreview(force=true){
 }
 function backToPreview(){
  const height=topbar.offsetHeight;
- const delta=phone.matches?Math.min(Math.max(height-parseFloat(getComputedStyle(topbar).paddingTop)-68,0),Math.max(0,scrollY*.52)):0;
+ const delta=mobile.matches?Math.min(Math.max(height-parseFloat(getComputedStyle(topbar).paddingTop)-68,0),Math.max(0,scrollY*.52)):0;
  topbar.style.setProperty('--lift',delta+'px');
  topbar.style.setProperty('--logo-scale',Math.max(.65,1-delta/128));
- topbar.classList.toggle('scrolled',phone.matches&&scrollY>90);
+ topbar.classList.toggle('scrolled',mobile.matches&&scrollY>90);
  $('returnToBoard').hidden=!mobile.matches||article.classList.contains('big')||stage.getBoundingClientRect().top>=height-delta-6
 }
 let scrollFrame=0;

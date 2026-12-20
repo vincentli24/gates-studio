@@ -54,7 +54,8 @@ function openCarriers(field){
  $('customAir').hidden=field!=='flight'||$('carrier').hidden;
  carrierField=field;$('carrierTitle').textContent=t(field==='share'?'选择共享航司':'选择航司');
  $('findCode').value='';$('carrierRegion').value='';showCarriers();carrierBrowser.showModal();
- if(innerWidth>630)$('findCode').focus()
+ carrierBrowser.scrollTop=0;
+ if(!mobile.matches)$('findCode').focus()
 }
 $('customAir').onclick=()=>{
  carrierBrowser.close();$('air').value='other';
