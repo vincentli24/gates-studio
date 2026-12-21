@@ -8,7 +8,7 @@ from __main__ import (box, member, column, face, mesh, finish, steel, spar, ston
 # Reuse each building's own ceiling, side glazing, trusses and column pitches
 # along the axis. The second value describes the passenger route through it.
 PIERS = {
-    'HKG1': (92, (-1.34, 1.34)), 'PEK3': (84, (-4.1, 4.1)),
+    'HKG1': (92, (-1.34, 1.34)),
     'BKK': (84, ()),
     'BKKS1': (84, (-1.6, 1.6)), 'CDG2E': (84, (-2.4,)),
     'MAD4S': (84, (0,)), 'BCN1': (84, (-4.5, 4.5)),
@@ -56,7 +56,7 @@ def through(code, groups):
             for side in (-1, 1):
                 box(spar, x+side*.68, y, .53, .077, 33, 1.07)
                 box(steel, x+side*.68, y, 1.08, .094, 33, .047)
-    if code in ('LHR5', 'LAX', 'ICN2', 'BOM2', 'PEK3'):
+    if code in ('LHR5', 'LAX', 'ICN2', 'BOM2'):
         for x in (-6, 6):column(al, x, 80, 0, 4.2, .33)
         box(steel, 0, 80, 4.3, 29, 4.5, .54)
         for z in (4.62, 5.63):box(al, 0, 77.8, z, 29, .08, .067)

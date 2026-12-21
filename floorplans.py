@@ -152,7 +152,7 @@ def planter(x,y,r,high):
 
 
 def build(code):
-    if code in ('PEK3','PVG1','YNJ'):return mainland(code)
+    if code in ('PVG1','YNJ'):return mainland(code)
     if code[:3] in ('MAD','BCN','CDG','LHR','FCO'):return europe(code)
     if code[:3] in ('HND','NRT','ICN','TPE'):return east(code)
     if code[:3] in ('DEN','PHX','LAX','JFK'):return usa(code)
@@ -160,31 +160,6 @@ def build(code):
 
 
 def mainland(code):
-    if code=='PEK3':
-        # E pier: unobstructed glazing directly behind the low black framed LED.
-        # The glazed bridge leaves on the left, rather than below the gate sign.
-        pavement(1.44)
-        for y in (17,45,62):
-            jetway(y,3.56,3.67,12.06)
-            desk(10.8,y+3.28,2.66)
-            lanes(9.3,y-.96,3,.92)
-            belt((9,y-1.3),(6.25,y-1.3),(6.25,y-3.8))
-        for s in SIDES:
-            for x in (2.25,2.42,6.23):box(border,s*x,30,.01,.084,84,.014)
-        rail(13.04,19.3,42.8)
-        for y in (25,27,35,37):
-            bench(8.43,y,8,180 if y in (25,35) else 0)
-        for y in (15,23,31,39,47,55):
-            bench(-8.1,y,11,180)
-            bench(-8.1,y+1,11)
-        for x in (-4.64,4.64):
-            for y in (23,39,55):
-                column(wall,x,y,0,8.66,.34,40)
-                column(steel,x,y,5.72,.18,.41,40)
-                for k in SIDES:member(al,(x,y,5.76),(x+2.15*k,y,8.33),.19,.21)
-        # Face the centre of the clear window bay. The row at Y=35 must
-        # stay outside the E06 stand's footprint, including portrait crops.
-        return [(1.76,17,1.55,0,23),(2.68,17.45,1.51,-90,27),(7.65,32.4,1.02,-90,29)],'hills'
     if code=='PVG1':
         import pudong
         return pudong.rooms()

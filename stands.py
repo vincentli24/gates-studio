@@ -45,7 +45,12 @@ class Stand:
 # The stand stretches into +X except for the reversed view at PEK T2 and TFU T2.
 STANDS = {
     'HKG1': Stand(31.4, 15.3, .46, 3),
-    'PEK3': Stand(35, 40.1, -.39, 17),
+    'PEK3C': Stand(35.2, 32.8, .37, 17),
+    'PEK3': Stand(35, 36.3, -.38, 17),
+    'ORD1C': Stand(35, 29, .42, 14),
+    'DFWD': Stand(36, 35, -.47, 18),
+    'ATLB': Stand(34, 28.5, .24, 16),
+    'SEAN': Stand(38, 38.5, -.32, 20),
     'PEK2': Stand(-32, 46, 3.33, 60, -11.72, -21),
     'SZX3': Stand(36, -40.3, .45, -57),
     'PVG1': Stand(40, 31, -.22, 15.47),

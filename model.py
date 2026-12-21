@@ -22,7 +22,8 @@ scene.view_settings.view_transform='Standard'
 assert width%16==0
 scene.render.resolution_y=width*11//16
 scene.cycles.samples=2 if width>=1600 else 1
-if width>=1600 and model in ('TFU127','TFU216','SZX3'):
+us_scenes=('ORD1C','DFWD','ATLB','SEAN')
+if width>=1600 and model in ('TFU127','TFU216','SZX3','PEK3','PEK3C',*us_scenes):
     # Resolve the fine mullions, floor reflections and ventilation blades.
     scene.cycles.samples=6
 if width>=1600 and model in ('PVG1','PEK2'):
@@ -130,8 +131,15 @@ if model.startswith('TFU'):
     tianfu.envelope(model)
     part='02  Gate rooms and passenger routes'
     views,terrain=tianfu.rooms(model,groups)
-elif model in ('PEK2','SZX3'):
-    if model=='SZX3':
+elif model in ('PEK2','PEK3','PEK3C','SZX3',*us_scenes):
+    if model=='PEK3C':
+        import capital_t3 as study
+    elif model=='PEK3':
+        from capital_t3 import Satellite as study
+    elif model in us_scenes:
+        import us_hubs
+        study=us_hubs.studies[model]
+    elif model=='SZX3':
         import baoan as study
     else:
         import capital_t2 as study
@@ -215,9 +223,6 @@ for key,(x,y,h,yaw,lens) in zip(('hall','gallery','apron'),views):
         sx,sy={'TFU127':(.067,.018),'TFU216':(-.176,-.089)}.get(model,(0,.092))
         camera.shift_x=sx if key=='hall' else 0
         camera.shift_y={'hall':sy,'gallery':.187,'apron':.195}[key]
-    elif model=='PEK3' and key=='apron':
-        # Shift the level lens instead of pitching up at the triptych.
-        camera.shift_y=.118
     elif model=='PVG1':
         # The two long views look in opposite directions along the same
         # pier. Shift away from the shops, keeping the face dead square.

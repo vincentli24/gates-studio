@@ -84,6 +84,9 @@ h1{font-size:clamp(28px,2.6vw,52px);line-height:1.05;font-weight:550;letter-spac
 #tiles em{transform:rotateX(-94deg)}
 #attribution{color:var(--muted);margin-top:8px;font-size:13px;gap:11px;line-height:18px;flex-wrap:wrap}
 #currentName{color:#cecfd3}
+#sceneLink{font-size:inherit;line-height:inherit;letter-spacing:.035em;gap:8px;color:#fff;min-height:32px}
+#sceneLink:after{content:"";width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+#sceneLink:not([hidden])~#currentName{display:none}
 #currentStyle{display:none}
 #basis:before,#viewRef:before{content:"";display:inline-block;vertical-align:middle;height:10px;width:1px;background:#424347;margin-right:11px}
 #viewRef{display:inline-flex;align-items:center}
@@ -547,6 +550,7 @@ html:lang(zh-Hant){font-family:"Helvetica Neue",Helvetica,Arial,"PingFang TC","M
  #attribution #basis{display:none}
  .hero:not(.poster) #currentStyle{display:inline}
  html:not(:lang(en)) .hero:not(.poster) #currentStyle:before{content:"·";margin-right:12px}
+ html:lang(en) #sceneLink:not([hidden])~#currentStyle:before{content:"·";margin-right:12px}
  #viewRef{min-height:32px}
  .poster #tiles{display:none}
  @media(max-height:480px){

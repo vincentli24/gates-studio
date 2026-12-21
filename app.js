@@ -67,8 +67,8 @@ const liveDefaults={
  hk:['cx','CX 261','33','00:05','巴黎','Paris','CDG','','23:25','23:12','Airbus A330-300',''],
  ua:['ua','UA 112','C17','10:00','圣巴巴拉','Santa Barbara, CA','SBA','','09:30','09:40','Boeing 737-800','New York/LaGuardia, NY (LGA)      UA144    1:00 pm'],
  dl:['dl','DL 2325','B31','07:10','纽瓦克','Newark','EWR','LY 4524','06:30','06:40','Airbus A321',''],
- aa:['aa','AA 217','D31','10:45','波士顿','Boston, MA','BOS','IB 4419','10:05','10:18','Boeing 737-800',''],
- as:['as','AS 1022','D11','08:30','纽约','New York Kennedy','JFK','SQ 1626','07:50','08:02','Airbus A321','']
+ aa:['aa','AA 217','D3','10:45','波士顿','Boston, MA','BOS','IB 4419','10:05','10:18','Boeing 737-800',''],
+ as:['as','AS 1022','N17','08:30','纽约','New York Kennedy','JFK','SQ 1626','07:50','08:02','Airbus A321','']
 };
 const variants={hk:{pillar:'一体式立柱',face:'整柱正面',balloon:'气球三字码',tower:'闸口特写',bare:'独立屏幕',counter:'柜台横屏'},ua:{group:'分组登机屏',back:'登机口背屏'},dl:{destination:'目的地大字屏',dark:'航班信息屏',zoneNow:'红色分区屏',zone:'绿色分区 · 2016'},aa:{standard:'分组登机屏',info:'航班详情屏'},as:{standard:'分组登机屏',upgrades:'升舱名单屏',legacy:'经典登机屏'}};
 const liveKeys=['air','flight','gate','time','cn','en','airport','share','boarding','now','aircraft','next'];
@@ -95,7 +95,7 @@ function fillVariants(k){
 }
 function deltaExample(style){
  const city=style==='destination',b2=['dark','zoneNow'].includes(style);
- const initial=city?liveDefaults.dl:b2?['dl','DL 553','B2','17:10','盐湖城','Salt Lake City, UT','SLC','','16:30','16:13','','DL5836 to Boston, MA']:['dl','DL 2441','A17','09:30','孟菲斯','Memphis, TN','MEM','','08:40','08:41','',''];
+ const initial=city?liveDefaults.dl:b2?['dl','DL 553','B2','17:10','盐湖城','Salt Lake City, UT','SLC','','16:30','16:13','','DL5836 to Boston, MA']:['dl','DL 2441','B13','09:30','孟菲斯','Memphis, TN','MEM','','08:40','08:41','',''];
  const values=Object.fromEntries(liveKeys.map((k,i)=>[k,initial[i]]));
  if(changed.has('en')||changed.has('cn'))values.airport=codeFor($('en').value);
  return {...values,group:city?'5':b2?'4':'2',actual:changed.has('time')?'':'07:05',regionName:changed.has('en')?'':'New Jersey'}

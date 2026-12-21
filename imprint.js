@@ -56,7 +56,19 @@ function prepareStampLogo(source,code,ink){
  if(ink){
   pen.globalCompositeOperation='source-in';pen.fillStyle=ink;pen.fillRect(0,0,art.width,art.height)
  }
- const correction=Math.max(-4,Math.min(4,(t+sh/2-moment/mass)*scale*.62));
+ let correction=Math.max(-4,Math.min(4,(t+sh/2-moment/mass)*scale*.62));
+ // The Cathay brushwing rises well above the capitals. Align the word
+ // itself to the credit line, independent of the logo's source resolution.
+ if(code==='CX'){
+  let top=b,bottom=t;
+  for(let y=t;y<=b;y++){
+   for(let x=l+Math.floor(sw*.33);x<=r;x++){
+    if(pixels[4*(y*art.width+x)+3]<80)continue;
+    top=Math.min(top,y);bottom=Math.max(bottom,y);break
+   }
+  }
+  if(top<bottom)correction=(t+b-top-bottom)*scale/2
+ }
  return {art,l,t,sw,sh,width:sw*scale,height:sh*scale,correction}
 }
 

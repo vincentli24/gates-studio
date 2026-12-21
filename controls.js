@@ -2,8 +2,8 @@ const frameDialog=$('frameDialog');
 const ratios=['native','1:1','3:4','4:5','9:16','16:9','2:1','other'];
 let lastShot,working,activeStyle,applied=false,sampleRequest=0;
 function modelLabel(id){
- const [code,terminal]=terminalModels[id],airport=byCode[code==='HKG'?'hk':code];
- return [code,terminal].filter(Boolean).join(' ')+' · '+(locale==='en'?airport.english:t(airport.name))
+ const [code,terminal,,pair]=terminalModels[id],airport=byCode[code==='HKG'?'hk':code];
+ return [code,terminal].filter(Boolean).join(' ')+' · '+(pair?t(pair.name):locale==='en'?airport.english:t(airport.name))
 }
 function syncFrame(){
  const exact=working.pick==='other';
@@ -82,6 +82,10 @@ $('addTerminal').onclick=()=>{
  working.pick='4:5';working.ratio=[4,5];syncFrame();
  $('sceneModel').focus({preventScroll:true});
  if(matchMedia('(max-width:980px)').matches)$('coverageField').scrollIntoView({block:'start'})
+};
+$('sceneLink').onclick=()=>{
+ $('openRatio').click();
+ if(!hasScene(activeStyle,working))$('addTerminal').click()
 };
 $('sceneModel').onchange=()=>{working.model=$('sceneModel').value;syncFrame()};
 $('mount').onchange=()=>{working.mount=$('mount').value;syncFrame()};

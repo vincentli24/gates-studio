@@ -13,7 +13,8 @@ const gallery=[...designs].sort((a,b)=>browseOrder(a)-browseOrder(b));
 const lastTemplateKey='gates-studio.last-template';
 // Sample by airport first so six variants at one terminal don't crowd out
 // single-design airports. Only start on a sign backed by its own concourse.
-const startingAirports=hubs.filter(h=>h.code!=='std'&&!h.airline).map(h=>{
+const startingAirports=hubs.filter(h=>h.code!=='std'&&(!h.airline||carrierScenes[h.code])).map(h=>{
+ if(h.airline)return designs.filter(d=>d.h===h);
  const styles=Object.values(terminalModels).filter(([code])=>code===codeOf(h.code)).flatMap(entry=>entry[2]);
  return designs.filter(d=>d.h===h&&styles.includes(d.style))
 }).filter(group=>group.length);
@@ -77,6 +78,14 @@ function refreshHub(){
    if(boundary(i+1))cell.classList.add('lastRow')
   }
  });
+ const showScene=live&&(!!carrierScenes[theme]||theme==='PEK'&&style!=='t2');
+ $('sceneLink').hidden=!showScene;
+ if(showScene){
+  const shot=frameFor(style);
+  const id=hasScene(style,shot)&&shot.view!=='solid'?sceneModelId(shot,style):autoModel(style);
+  $('sceneLink').textContent=terminalModels[id].slice(0,2).filter(Boolean).join(' ');
+  $('sceneLink').title=modelLabel(id)+' · '+t('画幅与背景')
+ }
  if(!live){
   $('currentCode').textContent=theme==='hk'?'HKG':theme.toUpperCase();
   $('currentName').textContent=t(templates[theme]);$('basis').textContent=t('旅行海报');$('viewRef').hidden=true;
@@ -84,7 +93,8 @@ function refreshHub(){
  }
  $('currentCode').textContent=theme==='hk'?'HKG':theme.toUpperCase();
  $('currentName').textContent=t(h.name);
- $('currentStyle').textContent=t(variants[theme][style]);
+ const styleName=t(variants[theme][style]);
+ $('currentStyle').textContent=showScene&&theme==='PEK'?styleName.replace(/^T3 · /,''):styleName;
  const terminal=theme==='std'?'':terminalModels[matchedModel(style)]?.[1];
  if(terminal)$('currentName').dataset.terminal=terminal;
  else delete $('currentName').dataset.terminal;
@@ -105,7 +115,8 @@ function showHubs(){
  const selected=$('eraFilter').value;
  const flight=q.toUpperCase().match(/^([A-Z][A-Z0-9]|\d[A-Z])[ -]?(\d{1,5}[A-Z]?)$/);
  const words=q.split(/\s+/);
- const exact=hubs.find(h=>codeOf(h.code).toLowerCase()===words[0]);
+ const exact=hubs.find(h=>codeOf(h.code).toLowerCase()===words[0]||
+  terminalModels[carrierScenes[h.code]]?.[0].toLowerCase()===words[0]);
  function choose(key,style){
   library.close();pickTemplate(key,style);
   if(flight){
@@ -121,13 +132,16 @@ function showHubs(){
  const ordered=(!q&&section==='all')?gallery:designs;
  for(const item of ordered){
   const {h,style}=item,title=variants[h.code][style];
-  if(section==='airlines'&&!h.airline||section==='ports'&&h.airline)continue;
+  if(section==='airlines'&&!h.airline)continue;
   if(exact&&h!==exact)continue;
   const op=h.airline?carriers[h.code.toUpperCase()]:null;
-  const common=[op?.icao,op?.aliases,op?.zh,h.code,h.name,h.english,carriers[h.code.toUpperCase()]?.en,h.code==='std'?'通用 机场 默认 自定义 default generic travel poster':h.code==='hk'?'hkg 香港机场':'',h.code==='LAX'?'Tom Bradley International Terminal Terminal B 汤姆布拉德利 洛杉矶国际机场 B航站楼':'',h.code==='TPE'?'臺北桃園 台北桃園':'',h.code==='WN'?'西南航空 Southwest':''].join(' ');
+  const [base,concourse,,pair]=terminalModels[carrierScenes[h.code]]||[];
+  const city=pair?[base,concourse,pair.name,messages['zh-Hant'][pair.name],messages.en[pair.name],messages.en[pair.name].replace('’',"'")].join(' '):'';
+  if(section==='ports'&&h.airline&&(!q||!pair||!words.some(word=>city.toLowerCase().includes(word))))continue;
+  const common=[city,op?.icao,op?.aliases,op?.zh,h.code,h.name,h.english,carriers[h.code.toUpperCase()]?.en,h.code==='std'?'通用 机场 默认 自定义 default generic travel poster':h.code==='hk'?'hkg 香港机场':'',h.code==='LAX'?'Tom Bradley International Terminal Terminal B 汤姆布拉德利 洛杉矶国际机场 B航站楼':'',h.code==='TPE'?'臺北桃園 台北桃園':'',h.code==='WN'?'西南航空 Southwest':''].join(' ');
   const era=eraFor(h.code,style),label=eras[era];
   if(selected&&selected!==era)continue;
-  const terms=[common,title,label,messages.en[title],messages['zh-Hant'][title],messages['zh-Hant'][h.name],terminalSets[h.code]?.[style]?.[3]?.gate,style==='triple'?'E06 E13 E30 三联屏 三连屏 三号航站楼 3屏 无线网络指南 WiFi 飘带':h.code==='PVG'?'上海浦东国际机场 一号航站楼 T1 18号登机口 双联屏 KE888 MU8935':h.code==='TFU'?'天府机场 成都天府国际机场 四川航空 38 118':style==='t3'?'c11 c13 e28 三号航站楼 橙蓝 红蓝 深蓝':style==='t2'?'二号航站楼 08 18 21':h.code==='YNJ'?'延吉机场 延边 연길':'' ].join(' ').toLowerCase();
+  const terms=[common,title,label,messages.en[title],messages['zh-Hant'][title],messages['zh-Hant'][h.name],terminalSets[h.code]?.[style]?.[3]?.gate,style==='triple'?'T3 T3E E06 E13 E30 三联屏 三连屏 三号航站楼 3屏 无线网络指南 WiFi 飘带':h.code==='PVG'?'上海浦东国际机场 一号航站楼 T1 18号登机口 双联屏 KE888 MU8935':h.code==='TFU'?'天府机场 成都天府国际机场 四川航空 38 118':style==='t3'?'T3 T3C c11 c13 e28 三号航站楼 橙蓝 红蓝 深蓝':style==='t2'?'二号航站楼 08 18 21':h.code==='YNJ'?'延吉机场 延边 연길':'' ].join(' ').toLowerCase();
   if(flight){
    if(!h.airline||h.code.toUpperCase()!==flight[1])continue
   }else if(q&&!words.every(t=>terms.includes(t))&&!compact(terms).includes(compact(q)))continue;
@@ -136,7 +150,7 @@ function showHubs(){
   el.setAttribute('aria-pressed',current(item));
   el.dataset.template=h.code+'-'+style;
   const id=h.code==='std'?'ALL':codeOf(h.code);
-  el.innerHTML='<div class="mini"></div><div class="caption"><strong>'+id+'</strong> '+t(h.name)+'<em>'+ratio+'</em></div><small>'+t(title)+' · '+t(label)+'</small>';
+  el.innerHTML='<div class="mini"></div><div class="caption"><strong>'+id+'</strong> '+t(h.name)+'<em>'+ratio+'</em></div><small>'+(base?base+' · ':'')+t(title)+' · '+t(label)+'</small>';
   const src=media['thumb'+h.code+'-'+style]||media['thumb'+h.code];
   if(src){const im=new Image();im.alt='';im.loading='lazy';im.src=src;el.firstChild.append(im)}
   el.onclick=()=>choose(h.code,style);

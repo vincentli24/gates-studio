@@ -7,8 +7,8 @@ function hasFloorPost(style=$('variant').value){return theme==='PEK'&&style==='t
 function frameDefaults(style=$('variant').value){
  // Large square signs can hide the entire room, especially in portrait.
  const view=preferredView(style);
- const coverage=style==='triple'?92:style==='t3'||style==='vertical'?78:
-  ({BKK:style==='sat1'?86:78,LHR:style==='lhr2'?86:73,SIN:style==='sin3'||style==='sin4'?71:81,
+ const coverage=style==='triple'?92:style==='t3'?68:style==='vertical'?78:
+  ({ua:76,aa:76,dl:75,as:76,BKK:style==='sat1'?86:78,LHR:style==='lhr2'?86:73,SIN:style==='sin3'||style==='sin4'?71:81,
     PKX:69,CAN:86,HGH:82,DXB:70,FRA:71,KUL:74,MAD:72,CDG:77,PEK:style==='t2'?72:80,PVG:$('pvgView').value==='pair'?70:82,TFU:view==='hall'?62:73,LAX:69,TPE:70,PHX:77,DEN:85,DEL:73,DOH:79,
     SZX:shenzhenStand(style)?83:74,YNJ:72,ICN:86,JFK:78,NRT:85,BCN:83,FCO:82})[theme]||90;
  return {model:'auto',coverage,posX:null,posY:null,brightness:63,wire:60,blur:0,view,solid:'#16181c',mount:'auto'}
@@ -169,8 +169,22 @@ function floorScene(shot,style=$('variant').value){
 // Match the departure terminal only. A destination code cannot identify
 // the building someone is departing from. Explicit choices belong to a shot.
 const terminalModels=/*TERMINAL_MODELS*/;
+// A carrier pairing suggests a setting only. It never changes a flight's
+// origin, the template artwork or a manually selected location.
+const carrierScenes=Object.fromEntries(Object.entries(terminalModels)
+ .filter(([,entry])=>entry[3]?.theme).map(([id,entry])=>[entry[3].theme,id]));
 function matchedModel(style=$('variant').value){
+ if(carrierScenes[theme])return carrierScenes[theme];
  const home=theme==='std'?$('origin').value.trim().toUpperCase():theme==='hk'?'HKG':theme;
+ // A single panel has no visible gate. Its example is C11, and the
+ // animation cycles through colours without changing the building.
+ if(home==='PEK'){
+  if(theme==='PEK'&&style==='t2')return 'PEK2';
+  if(theme==='PEK'&&style==='t3')return 'PEK3C';
+  const gate=$('gate').value.trim().toUpperCase();
+  if(/^C/.test(gate))return 'PEK3C';
+  if(/^E/.test(gate))return 'PEK3'
+ }
  // The same face is used across Tianfu. The gate picks the departure
  // concourse for both the airport template and the universal display.
  if(home==='TFU'){
@@ -188,7 +202,7 @@ function autoModel(style=$('variant').value){
  return matchedModel(style)||'HKG1'
 }
 function preferredView(style){
- if(theme==='PEK')return style==='t2'?'hall':'apron';
+ if(theme==='PEK')return style==='triple'?'apron':'hall';
  if(theme==='TFU'&&['TFU127','TFU216'].includes(matchedModel(style)))return 'hall';
  if(['frab28','cana165','kulh'].includes(style))return 'gallery';
  if(style==='icn2')return 'hall';
@@ -199,9 +213,12 @@ function preferredView(style){
 function hasScene(style,shot){
  return shot.pick!=='native'||style==='pillar'||isTriptychStand(style)
 }
+function sceneModelId(shot,style){
+ return Object.hasOwn(terminalModels,shot.model)?shot.model:autoModel(style)
+}
 function loungeAsset(shot,style=$('variant').value){
  const view=['apron','gallery'].includes(shot.view)?shot.view:'hall';
- const model=shot.model&&Object.hasOwn(terminalModels,shot.model)?shot.model:autoModel(style);
+ const model=sceneModelId(shot,style);
  if(model!=='HKG1')return 'terminal-'+model+'-'+view;
  return (floorScene(shot,style)?'terminal-floor-':'terminal-')+view
 }

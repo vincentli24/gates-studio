@@ -48,18 +48,23 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   }
   // A fresh start offers a different design, without pre-filtering the picker.
   const first=await page.evaluate(()=>theme);
-  assert(await page.evaluate(()=>!!matchedModel()&&theme!=='std'&&!byCode[theme].airline));
+  assert(await page.evaluate(()=>!!matchedModel()&&theme!=='std'&&(!byCode[theme].airline||carrierScenes[theme]===matchedModel())));
   assert(await page.evaluate(()=>startingAirports.length===new Set(Object.values(terminalModels).map(model=>model[0])).size));
   await page.reload();
   await page.waitForFunction(()=>typeof ready!=='undefined'&&ready&&!$('export').disabled);
   assert.notEqual(await page.evaluate(()=>theme),first);
-  assert(await page.evaluate(()=>!!matchedModel()&&theme!=='std'&&!byCode[theme].airline));
+  assert(await page.evaluate(()=>!!matchedModel()&&theme!=='std'&&(!byCode[theme].airline||carrierScenes[theme]===matchedModel())));
   await page.click('#heroPick');
   assert(await page.evaluate(()=>library.open&&$('airports').childElementCount===designs.length&&
    $('airports').firstElementChild.getAttribute('aria-pressed')==='true'&&
    $('airports').scrollTop===0&&document.activeElement!==$('findAirport')));
   await page.click('[data-section="airlines"]');
   assert(await page.evaluate(()=>[...$('airports').children].every(el=>byCode[el.dataset.template.split('-')[0]].airline)));
+  for(const [term,carrier] of [['ORD','ua'],['DFW','aa'],['ATL','dl'],['SEA','as'],['西雅图','as'],['芝加哥','ua'],['達拉斯','aa'],['Atlanta','dl']]){
+   await page.fill('#findAirport',term);
+   const ids=await page.locator('#airports [data-template]').evaluateAll(cards=>cards.map(el=>el.dataset.template.split('-')[0]));
+   assert(ids.length&&ids.every(id=>id===carrier),term+' airline pairing')
+  }
   await page.fill('#findAirport','PEK');
   await page.click('#airports .fallback');
   assert.equal(await page.locator('#airports button').count(),3);
@@ -192,7 +197,7 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     }
     await document.fonts.ready;render();
     if($('variant').value!==s||board.width<1||board.height<1)throw Error(k+' '+s);
-    const terminal=Object.entries(terminalModels).find(([,e])=>e[0]===(k==='hk'?'HKG':k)&&e[2].includes(s));
+    const terminal=Object.entries(terminalModels).find(([,e])=>e[3]?.theme===k||e[0]===(k==='hk'?'HKG':k)&&e[2].includes(s));
     if(terminal){
      const [model,[,label]]=terminal;
      const key=model==='HKG1'?'terminal-hall':'terminal-'+model+'-'+(s==='triple'?'apron':'hall');
@@ -328,6 +333,20 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    assert(await page.evaluate(async()=>{const img=$('exportProof').querySelector('img');await img.decode();return img.naturalHeight===board.height&&img.naturalWidth===board.width}));
    await page.uncheck('#stampFit');await page.click('[data-mode=off]');await page.keyboard.press('Escape')
   }
+  if(site)await page.evaluate(async()=>{
+   await fetchSceneAsset('wideCX');
+   const mark=prepareStampLogo(images.wideCX,'CX','#fff');
+   if(!mark)throw Error('Missing Cathay wordmark');
+   const {art,l,t,sw,sh,height,correction}=mark;
+   const {data}=art.getContext('2d').getImageData(l,t,sw,sh);
+   let first=sh,last=-1;
+   // Measure only the capitals to the right of the tall brushwing.
+   for(let y=0;y<sh;y++)for(let x=Math.ceil(sw*.4);x<sw;x++){
+    if(data[(y*sw+x)*4+3]>127){first=Math.min(first,y);last=y;break}
+   }
+   const middle=((first+last+1)/sh-1)*height/2+correction;
+   if(last<=first||Math.abs(middle)>1)throw Error('Cathay credit alignment '+middle)
+  });
   // Check every style against both a wide display and a portrait pillar.
   for(const [key,width,language] of [['std',1280,'en'],['hk',320,'zh-Hant']]){
    await page.setViewportSize({width,height:760});
@@ -426,6 +445,8 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
    }
    for(const [key,id,mount,ground,model] of [['hk','pillar','auto',true,'HKG1'],['PEK','triple','auto',true,'PEK3'],
     ['BKK','sat1','auto',true,'BKKS1'],['HND','hnd72','hanging',false,'HND2'],
+    ['PEK','t3','auto',true,'PEK3C'],['ua','group','auto',false,'ORD1C'],
+    ['aa','standard','auto',false,'DFWD'],['as','standard','auto',false,'SEAN'],['dl','destination','auto',false,'ATLB'],
     ['PVG','local','auto',true,'PVG1'],['PEK','t2','auto',false,'PEK2']]){
     changeTheme(key,true);$('variant').value=id;configureFields(true);
     if(id==='t2'&&(preferredView(id)!=='hall'||heroAsset(id,{pick:'native'})!=='terminal-PEK2-hall'))
@@ -445,6 +466,19 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
     }
     shots.delete(shotId(id))
    }
+  });
+  // C & E refer to the gate, never to a rotating panel colour or destination.
+  await page.evaluate(()=>{
+   changeTheme('PEK',true,'triple');
+   for(const [gate,model] of [['E30','PEK3'],['c13','PEK3C'],['','PEK3']]){
+    $('gate').value=gate;
+    if(autoModel()!==model)throw Error('T3 gate '+gate);
+    if(loungeAsset({...frameDefaults(),model:'PEK2',view:'hall'})!=='terminal-PEK2-hall')throw Error('Manual override')
+   }
+   changeTheme('PEK',true,'t3');$('phase').value='e28';
+   if(autoModel()!=='PEK3C')throw Error('The background must be stable during colour changes');
+   changeTheme('PEK',true,'t2');$('gate').value='C11';
+   if(autoModel()!=='PEK2')throw Error('T2 should ignore a hidden gate')
   });
   // Match the TFU face by departure gate across T1 and T2.
   await page.evaluate(()=>{
@@ -527,6 +561,15 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.evaluate(()=>{
    changeTheme('std',true);$('origin').value='PVG';$('airport').value='HND';
    if(autoModel()!=='PVG1'||heroAsset('local',{pick:'native'})!=='terminal-PVG1-hall')throw Error('Match the origin only');
+   for(const [code,id] of Object.entries({ATL:'ATLB',DFW:'DFWD',ORD:'ORD1C',SEA:'SEAN'})){
+    $('origin').value=code.toLowerCase();
+    if(autoModel()!==id)throw Error('Missing universal scene '+code);
+    if(loungeAsset({...frameDefaults(),model:'HKG1',view:'hall'})!=='terminal-floor-hall')throw Error('Manual scene lost')
+   }
+   $('origin').value='PEK';$('gate').value='C11';
+   if(autoModel()!=='PEK3C')throw Error('C pier');
+   $('gate').value='e30';
+   if(autoModel()!=='PEK3')throw Error('E pier');
    $('origin').value='XXX';
    if(matchedModel())throw Error('Unexpected airport');
    changeTheme('HND',true);$('variant').value='hnd72';configureFields(true);render()
@@ -623,6 +666,13 @@ const {pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('
   await page.evaluate(()=>changeTheme('ua',true));
   await page.waitForFunction(()=>!$('export').disabled);
   const flight=await page.inputValue('#flight');
+  await page.click('#sceneLink');
+  assert.equal(await page.inputValue('#sceneModel'),'auto');
+  assert.match(await page.locator('#sceneModel option:checked').textContent(),/ORD/);
+  assert(await page.isVisible('#sceneControls'));
+  await page.click('#frameCancel');
+  await page.waitForFunction(()=>!frameDialog.open&&!$('export').disabled);
+  assert(await page.evaluate(()=>frameFor('group').pick==='native'));
   for(const [width,height,language] of [[320,568,'en'],[393,680,'en'],[393,852,'zh-Hans'],[430,932,'zh-Hant'],[844,390,'en'],[932,430,'zh-Hant']]){
    await page.setViewportSize({width,height});
    await page.selectOption('#uiLocale',language);

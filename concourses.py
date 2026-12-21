@@ -104,24 +104,7 @@ def piers(z,form='round',x=11.8,pitch=12,r=.33,head=2.45):
 
 
 def build(code):
-    if code=='PEK3':
-        # Slatted wing roof. Opposed triangular lanterns project above the ribs.
-        def z(x,y):return 8.8-.016*x*x+.42*sin(pi*y/21)
-        canopy(z,24,42,lambda i,j:joint,panels=False)
-        for i in range(-70,71):rail(z,i*.2,.132,al if i%6 else spar,.09)
-        for x in (-8,-3,3,8):
-            for y in range(0,67,9):
-                a=(x-1.32,y,z(x-1.32,y)-.24)
-                b=(x+1.32,y,z(x+1.32,y)-.24)
-                c=(x,y+5.4,z(x,y+5.4)-.24)
-                face(diffuser,a,b,c)
-                polyline(spar,(a,b,c,a),.14,.15)
-                member(al,((a[0]+b[0])/2,y,a[2]),c,.075,.074)
-        facade(z,2.4,0,'',3)
-        for y in (0,24,36,48):
-            for sign in SIDES:member(al,(13.51,y,3.18+sign*3.03),(13.51,y+10,3.18-sign*3.03),.153,.17)
-        piers(z,'round',13.21,12,.31)
-    elif code=='PVG1':
+    if code=='PVG1':
         import pudong
         return pudong.envelope()
     elif code=='YNJ':

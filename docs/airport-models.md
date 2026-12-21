@@ -1,13 +1,18 @@
 # 机场场景与参考
 
-编辑器的「画幅与背景」可以调用 30 座机场的 46 组建筑场景。每组有主廊、登机口前、机坪方向三个机位。机场航显跟随所选款式，通用航显按出发地匹配。一个机场有多座航站楼时，通用航显先取登记表中的首项。没有出发机场信息的航司模板或未收录的机场默认用香港 T1。天府机场另按登机口匹配。101 至 118 号选用 114 号口场景，119 至 145 号选用 127 号口场景，201 至 252 号选用 216 号口场景，其他输入回退到 37、38 号口场景。范围仅用于匹配相似构图，未逐个核对所有门号。在「画幅与背景」中可手动选择场景。
+编辑器的「画幅与背景」可以调用 34 座机场的 51 组建筑场景。每组有主廊、登机口前、机坪方向三个机位。机场航显跟随所选款式，通用航显按出发地匹配。一个机场有多座航站楼时，通用航显先取登记表中的首项。未匹配到建筑的模板沿用香港 T1。天府机场另按登机口匹配。101 至 118 号选用 114 号口场景，119 至 145 号选用 127 号口场景，201 至 252 号选用 216 号口场景，其他输入回退到 37、38 号口场景。范围仅用于匹配相似构图，未逐个核对所有门号。在「画幅与背景」中可手动选择场景。
+
+美联航、美国航空、达美和阿拉斯加航空的航显分别搭配 ORD、DFW、ATL 和 SEA。用机场代码或城市名可以搜到对应航司。点首页机场代码即可调整构图。配对只选背景，保留航班信息和用户指定的场景。四组建筑均为航司航显的可选背景，未新增机场专属屏幕款式。
+
+北京首都 T3 的三连屏和从 PEK 出发的通用航显按登机口首字母匹配 C 区或 E 区。未指定时使用 E 区。单屏没有登机口字段，按 C11 示例选择 C 区，切换配色时建筑保持固定。首都 T2 航显沿用独立场景。
 
 这些场景是为平面航显设计的深色建筑灰模。以下列出建模时选取的特征和对应的公开资料。建筑项目资料用于判断结构与空间，登机口照片用于判断局部的安装和排布。各机位的距离、高度、柜台数量、窗外景观和飞机停位均为构图推演。公开资料不保证覆盖该航站楼的所有机位，也不能据此推断登机口的实时样貌。
 
 | 场景 | 模型编号 | 画面取舍 | 参考 |
 |---|---|---|---|
 | 香港 T1 | `HKG1` | 三角顶板、采光带、步道和整柱 | [登机口 33](https://www.flyertalk.com/forum/united-airlines-mileageplus/2204796-ua-inaugural-26-october-2025-lax-hkg-bkk-2.html) |
-| 北京首都 T3 | `PEK3` | 翼形条顶、三角采光口、交叉撑和 E 区窗前空地 | [archdaily.com](https://www.archdaily.com/1339/beijing-airport-foster-partners) |
+| 北京首都 T3 · C | `PEK3C` | 按 C11 窗边及 C 区远景重建通高格栅、上层三角采光口、外倾幕墙、夹层和步道 | [国内出发区](https://commons.wikimedia.org/wiki/File:Beijing_Capital_Airport_T3_domestic_departure_20230825.jpg) · [C 区步道](https://commons.wikimedia.org/wiki/File:Beijing_Capital_International_Airport_Terminal_3_domestic_departures_moving_walkway_20090818.jpg) |
+| 北京首都 T3 · E | `PEK3` | 按 E06、E30 来图重做窗边双竖杆、人字撑和护栏。指廊用局部低顶、柱列与成排候机椅，机位相对距离为示意 | [前往 E36 的候机区](https://flight-report.com/en/report/72202/air-china-ca945-beijing-pek-islamabad-isb/) · [E03 登机口](https://4travel.jp/travelogue/12030136/) |
 | 北京首都 T2 | `PEK2` | [主廊与窗边](../capital_t2.py)参考望向 19、20 号口的来图，左排座椅、单侧起弧的穿孔梁与两侧斜撑。登机口前另按 08 号口低顶区域建模。两处的相对位置仅为分开取景 | [08 口](https://www.sohu.com/a/882184223_115865) · [18 口](https://i.carnoc.com/detail/603659) · [bcia.com.cn](https://www.bcia.com.cn/kgxwxqy/10274/10274_dda41ae1dd2f41069c37dab7bc7fa46b.html) |
 | 上海浦东 T1 | `PVG1` | [登机廊模型](../pudong.py)按 R4 剖面区分高窗侧的弧形吊顶和下垂的黑色钢索。对照 17、18 号口和 208–211 方向来图，从两端沿廊拍摄，第三个机位朝机坪 | [一期钢结构图 4](https://ptmc.tongji.edu.cn/yyljs/article/pdf/200403006#page=3) · [吊顶方孔](https://news.sina.cn/2020-04-18/detail-iircuyvh8479353.d.html) · [16 号口](https://www.jakartapotato.com/2024/01/10/review-china-eastern-business-class-a330-pvg-hnd/) · [18 号口](https://news.carnoc.com/list/639/639472.html) |
 | 北京大兴 · A01 | `PKXA` | 采光井向两侧展开，候机区顶面压低，沿窗柱列逐渐收窄 | [首航登机口](https://finance.sina.com.cn/china/gncj/2019-09-25/doc-iicezzrq8360950.shtml) · [航站楼设计](https://www.zha.com/projects/architecture/beijing-daxing-international-airport) · [指廊照片](https://quirrow.wordpress.com/2025/05/26/beijing-daxing-pkx/) |
@@ -40,6 +45,10 @@
 | 孟买 T2 | `BOM2` | 展开式柱首、菱形顶格与座席岛。柱首参考公共大厅 | [som.com](https://www.som.com/projects/chhatrapati-shivaji-international-airport--terminal-2/) |
 | 德里 T3 | `DEL3` | 拱形桁架、铺地圆纹与步道 | [dicksonrothschild.com.au](https://dicksonrothschild.com.au/projects/project.php?id=170) |
 | 多哈 C 区 | `DOH` | 波浪剖面、双步道与深色柱面 | [hok.com](https://www.hok.com/projects/view/hamad-international-airport-passenger-terminal-complex/) |
+| 芝加哥奥黑尔 T1 · C | `ORD1C` | 穿孔钢拱、顶部采光带、菱形棋盘地面。候机厅的放射状灯盘取自指廊端部 | [C 廊](https://commons.wikimedia.org/wiki/File:O%27Hare_airport_Terminal_1_Concourse_C.jpg) · [C1–C3](https://commons.wikimedia.org/wiki/File:O%27Hare_International_Airport_Terminal_1_Gate_C1~C3.jpg) |
+| 达拉斯沃思堡 D | `DFWD` | 取 D1–D4 扩建段的银灰吊顶、通高玻璃、悬挂横梁与面向窗户的休息区 | [D3、D4 实拍](https://thepointsguy.com/news/dfw-terminal-d-new-gates/) |
+| 亚特兰大 B | `ATLB` | 沿 B 指廊的低吊顶、横向导向牌、斜置屏组和菱形地面。窗带及内侧柜台为示意 | [B18](https://www.businessinsider.com/tips-flying-less-stressful-2017-4) · [B1–B18 方向](https://www.aol.com/lifestyle/delta-air-lines-responds-security-105018259.html) · [外窗](https://commons.wikimedia.org/wiki/File:Concourse_B_at_Hartsfield-Jackson_Atlanta_International_Airport_-_panoramio.jpg) |
+| 西雅图塔科马 N | `SEAN` | 连续条顶、侧高窗、圆角夹层、树枝式灯柱与玻璃升降梯，主廊和候机区分别取景 | [西雅图港 N 指廊项目图库](https://portseattle.org/projects/n-concourse-modernization) · [N 区建筑说明](https://www.portseattle.org/sites/default/files/2026-11/2026%20SEA%20Arch%20Guidelines%20and%20Standards.pdf#page=17) |
 | 洛杉矶 TBIT | `LAX` | 侧向高窗、错层拱顶与墙上四联屏 | [archdaily.com](https://www.archdaily.com/445554/TOM-BRADLEY-INTERNATIONAL-TERMINAL-FENTRESS-ARCHITECTS) |
 | 丹佛 B 区 | `DEN` | 西侧扩建段的通透端景、长桌与金属落地机柜 | [wsarchitect.com](https://wsarchitect.com/dia-concourse-b-west-expansion/) |
 | 凤凰城 T3 F 区 | `PHX` | 平顶、短叉柱、窗前座席与内嵌竖屏 | [skyharbor.com](https://www.skyharbor.com/media/52vgt02n/terminal-3-north-concourse-media-kit.pdf#page=2) |
@@ -55,11 +64,11 @@
 
 ## 主廊与景深
 
-[纵向远景](../sightlines.py) 将 20 组主廊原有的屋架、侧窗和柱列延伸到下一个区段。浦东 T1 单独向两个方向连续建模。首都 T2 的长廊延伸到远处的连廊之后。另 13 组沿端部屋面设置透空窗框。室外有单独的机坪、灯杆、建筑及天际线。远处的通道长度、连桥、塔台和山形为构图推演，不能用于判断真实航站楼的布局。
+[纵向远景](../sightlines.py) 将 19 组主廊原有的屋架、侧窗和柱列延伸到下一个区段。浦东 T1 单独向两个方向连续建模。首都 T2 的长廊延伸到远处的连廊之后。另 13 组沿端部屋面设置透空窗框。室外有单独的机坪、灯杆、建筑及天际线。远处的通道长度、连桥、塔台和山形为构图推演，不能用于判断真实航站楼的布局。
 
 「景深虚化」默认关闭。加入机场场景后可从 35% 至 50% 开始调整。纯色背景不使用景深，首页保留完整的建筑细节。
 
-- [深度生成](../depth.py) 使用同一套 Blender 网格、镜头和移轴参数从每个像素发射一条射线，记录首个表面的相机轴向深度 Z，单位为米。灰度值为 255 × min(1, 1.5 / Z)。PNG 的 camera 文本块保存地平线和地面投影系数。香港的吊装与落地镜头使用不同移轴，各有三张图，其余 45 组各三张，共 141 张。
+- [深度生成](../depth.py) 使用同一套 Blender 网格、镜头和移轴参数从每个像素发射一条射线，记录首个表面的相机轴向深度 Z，单位为米。灰度值为 255 × min(1, 1.5 / Z)。PNG 的 camera 文本块保存地平线和地面投影系数。香港的吊装与落地镜头使用不同移轴，各有三张图，其余 50 组各三张，共 156 张。
 - [浏览器合成](../depth.js) 对地面支架按画幅反算焦平面，吊装屏按显示大小估计焦距对应的物距。每个像素的虚化半径随光圈强度及 |1 − 对焦距离 / Z| 变化。多级滤波近似离焦，屏幕和支架独立绘制。单层深度无法重建被遮挡的物体和镜面倒影中的距离。
 
 ## 窗外机坪
@@ -68,7 +77,7 @@
 
 上图用近景展示成都天府场景里的接机结构。编辑器从航站楼内取景，在「画面背景」中选择「窗边 · 机坪方向」即可看到廊桥。
 
-46 组场景中有 37 组停放 A350-900，9 组保留空机坪。机位与景观按航显构图设计。飞机与廊桥的位置、楼宇轮廓和塔台方位均为示意，不能据此判断某个登机口的实际停靠机型或操作条件。
+51 组场景中有 42 组停放 A350-900，9 组保留空机坪。机位与景观按航显构图设计。飞机与廊桥的位置、楼宇轮廓和塔台方位均为示意，不能据此判断某个登机口的实际停靠机型或操作条件。
 
 - [机位表](../stands.py) 记录机头坐标、机身朝向和固定桥出口。局部纵轴从机头指向机尾，负横轴为飞机左侧。对面窗格的机位也使用同一套机身坐标。
 - [登机桥](../boarding_bridge.py) 在固定桥末端布置转台，从转台向左前舱门伸展。接机口单独转向，伸缩通道下有升降柱和轮组。舱门纵向位置和门槛高度参考 [Airbus A350 机场规划资料](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2023-02/Airbus-Commercial-Aircraft-AC-A350-900-1000.pdf) 的 2-7-0 和 2-3-0 节，插画选取 6.82 米和 5.08 米。舱门高度会随载重变化。
@@ -81,11 +90,11 @@
 
 在「画幅与背景」中调整「模型辅助线」。默认强度为 60%，调到 0% 可关闭。首页跟随已应用的设置。纯色背景和原生裸屏没有辅助线。
 
-[线框渲染脚本](../wireframe.py) 在 Blender 中沿可见三角面生成网格，随距离增加和构件变细降低亮度。141 个机场机位和香港首页的独立竖版机位各有一张配套的 WebP。浏览器在景深计算前合成建筑和线框，最后绘制支架与航显。更改几何或相机时需同步更新对应的线框和深度图。
+[线框渲染脚本](../wireframe.py) 在 Blender 中沿可见三角面生成网格，随距离增加和构件变细降低亮度。156 个机场机位和香港首页的独立竖版机位各有一张配套的 WebP。浏览器在景深计算前合成建筑和线框，最后绘制支架与航显。更改几何或相机时需同步更新对应的线框和深度图。
 
 ## 复现与修改
 
-[登记表](../models/terminals.json) 中每项依次为出发机场、航站楼或指廊名、适用航显款式。香港使用原有的 [terminal.py](../terminal.py)，多数场景由 [concourses.py](../concourses.py) 生成屋面、幕墙与结构，由 [floorplans.py](../floorplans.py) 布置人流空间、设备、外景与三个相机。天府的四组场景由 [tianfu.py](../tianfu.py) 和 [tianfu_piers.py](../tianfu_piers.py) 单独生成。天府各处导向牌仅保留未贴图的牌体、边框与支撑件。大兴、白云、萧山、法兰克福、迪拜和吉隆坡各自的屋面、候机区与相机定义见 [gate_rooms.py](../gate_rooms.py)。将下方命令中的 PEK3 改为 SZX3、TFU、TFU114、TFU127 或 TFU216 即可重建对应场景。单把座椅、闸机、航空器、材质等可复用。建筑、立面与客流布局按场景分别配置。
+[登记表](../models/terminals.json) 中每项依次为出发机场、航站楼或指廊名、适用航显款式。供航司模板搭配的场景另有第四项，记录航司模板和机场名称。首都 T3 的两套空间见 [capital_t3.py](../capital_t3.py)，美国四处航司场景见 [us_hubs.py](../us_hubs.py)。香港使用原有的 [terminal.py](../terminal.py)，多数场景由 [concourses.py](../concourses.py) 生成屋面、幕墙与结构，由 [floorplans.py](../floorplans.py) 布置人流空间、设备、外景与三个相机。天府的四组场景由 [tianfu.py](../tianfu.py) 和 [tianfu_piers.py](../tianfu_piers.py) 单独生成。天府各处导向牌仅保留未贴图的牌体、边框与支撑件。大兴、白云、萧山、法兰克福、迪拜和吉隆坡各自的屋面、候机区与相机定义见 [gate_rooms.py](../gate_rooms.py)。将下方命令中的 PEK3 改为 SZX3、TFU、TFU114、TFU127 或 TFU216 即可重建对应场景。单把座椅、闸机、航空器、材质等可复用。建筑、立面与客流布局按场景分别配置。
 
 网页按需加载已渲染的静帧。原始模型修改需要 Blender 和 [单独下载的飞机模型](../models/README.md)。在项目根目录运行以下命令可以重建北京首都 T3，并把首个机位的可编辑场景保存到本地。其余两台相机的位置和焦距见布局函数的返回值。
 
