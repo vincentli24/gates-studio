@@ -23,7 +23,7 @@ assert width%16==0
 scene.render.resolution_y=width*11//16
 scene.cycles.samples=2 if width>=1600 else 1
 us_scenes=('ORD1C','DFWD','ATLB','SEAN')
-if width>=1600 and model in ('TFU127','TFU216','SZX3','PEK3','PEK3C',*us_scenes):
+if width>=1600 and model in ('TFU127','TFU216','SZX3','PEK3','PEK3C','BKK','TPE1',*us_scenes):
     # Resolve the fine mullions, floor reflections and ventilation blades.
     scene.cycles.samples=6
 if width>=1600 and model in ('PVG1','PEK2'):
@@ -131,7 +131,7 @@ if model.startswith('TFU'):
     tianfu.envelope(model)
     part='02  Gate rooms and passenger routes'
     views,terrain=tianfu.rooms(model,groups)
-elif model in ('PEK2','PEK3','PEK3C','SZX3',*us_scenes):
+elif model in ('PEK2','PEK3','PEK3C','SZX3','BKK','TPE1',*us_scenes):
     if model=='PEK3C':
         import capital_t3 as study
     elif model=='PEK3':
@@ -139,6 +139,10 @@ elif model in ('PEK2','PEK3','PEK3C','SZX3',*us_scenes):
     elif model in us_scenes:
         import us_hubs
         study=us_hubs.studies[model]
+    elif model=='BKK':
+        import bangkok as study
+    elif model=='TPE1':
+        import taoyuan as study
     elif model=='SZX3':
         import baoan as study
     else:
@@ -229,12 +233,14 @@ for key,(x,y,h,yaw,lens) in zip(('hall','gallery','apron'),views):
         camera.shift_x={'hall':.176,'gallery':-.103,'apron':0}[key]
         camera.shift_y={'hall':.178,'gallery':.183,'apron':.185}[key]
     elif study is not None:
+        camera.shift_x=getattr(study, "offsets", {}).get(key, 0)
         camera.shift_y=study.shifts[('hall','gallery','apron').index(key)]
     if lines_only:
         wireframe.write(scene,os.path.join(folder,model+'-'+key+'.webp'))
         continue
     if depth_only:
-        depth.write(scene, tree, os.path.join(folder, model+'-'+key+'.png'))
+        ground = getattr(study, 'floors', {}).get(key, 0)
+        depth.write(scene, tree, os.path.join(folder, model+'-'+key+'.png'), ground)
         continue
     scene.render.filepath=os.path.abspath(os.path.join(folder,model+'-'+key+'.webp'))
     if key=='hall' and len(args)>3 and not args[3].startswith('--'):

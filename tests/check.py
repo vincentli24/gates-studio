@@ -60,6 +60,10 @@ for name in depths:
         pos+=size+12
     horizon,k=json.loads(chunks[b'tEXt'].split(b'\0')[1])
     assert .4<horizon<.7 and k>0,name
+    if name=='BKK-hall':
+        # The boarding ramp starts at the mezzanine. Focus relative to
+        # the landing under the camera, 3.72 m above the hold room.
+        assert abs(k-2.34*21/44)<1e-5 and abs(horizon-.421)<1e-5
     data=zlib.decompress(chunks[b'IDAT'])
     assert len(data)==(w+1)*h and not any(data[::w+1]) and len(set(data))>25,name
 for name in plates:

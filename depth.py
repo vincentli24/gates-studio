@@ -22,7 +22,7 @@ def chunk(name, data):
     return struct.pack('>I', len(data)) + name + data + struct.pack('>I', zlib.crc32(name + data))
 
 
-def write(scene, tree, path):
+def write(scene, tree, path, ground=0):
     """One first-hit ray per pixel. Use axial Z so a front-facing plane stays in focus."""
     cam = scene.camera
     width, height = scene.render.resolution_x, scene.render.resolution_y
@@ -52,7 +52,7 @@ def write(scene, tree, path):
                 data.append(round(255 * 1.5 / max(1.5, z)))
     # For these level cameras the floor at image fraction y is at Z = k/(y-horizon).
     assert abs(forward.z) < .0001
-    calibration = [top / (top - bottom), origin.z / (top - bottom)]
+    calibration = [top / (top - bottom), (origin.z - ground) / (top - bottom)]
     meta = json.dumps([round(v, 6) for v in calibration]).encode('ascii')
     png = (b'\x89PNG\r\n\x1a\n' +
            chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 0, 0, 0, 0)) +

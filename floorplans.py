@@ -488,18 +488,6 @@ def east(code):
         for x in (4.28,5.19,8.35,9.28):
             for v in (15.36,38.31,58.78):bench(x,v,12,90 if x in (4.28,8.35) else -90)
         return [(.13,18.35,1.62,0,22),(1.89,27.94,1.47,-90,24),(6.56,33.37,1.44,-90,26)],'plain'
-    if code=='TPE1':
-        pavement(.954)
-        for v in (9,29,50):
-            shop(-8.3,v,8.38,16.6,3.76)
-            wall_run(7.43,v-5.9,v+5.9,5.73,wall,1.46)
-            doorway(7.14,v-2.31,2.68,2.91)
-            box(steel,7.21,v+1.63,2.04,.12,2.07,1.11)
-            desk(6.06,v+.19,3.15)
-            belt((5.66,v+2.13),(2.24,v+2.13),(2.24,v-1.4),(4.2,v-1.4))
-        for v in (16,19,22,37,40,43):bench(6.31,v,11)
-        for x in (-2.03,.37):floor_lane(x,.29,wall)
-        return [(-1.04,15.79,1.64,0,24),(.27,29.4,1.5,-90,34),(7.57,38.4,1.48,-90,23)],'city'
     raise ValueError(code)
 
 
@@ -573,27 +561,6 @@ def usa(code):
 
 
 def south(code):
-    if code=='BKK':
-        # Main concourse gates look down over a separate lower holding area.
-        pavement(1.63)
-        walk(-3.46,21,59)
-        walk(-5.29,21,59)
-        for y in (9,33,57):
-            # Twin descending escalator balustrades at glazed guard rails.
-            for x in (4.19,5.89,7.59):
-                member(steel,(x,y-2,1.04),(x,y+4,.09),.15,.11)
-                for i in range(24):
-                    h=1-.038*i
-                    box(glass,x,y-2+.25*i,h/2,.069,.244,h)
-                rail(x,y-9,y-2)
-            box(steel,5.89,y+.97,.019,3.58,6,.03)
-            for i in range(25):box(al,5.89,y-2+i*.24,.049,3.43,.039,.026)
-            box(steel,6.61,y-3.24,.1,.74,1.26,.156)
-            for k in SIDES:column(al,6.61,y-3.24+.57*k,.11,3.65,.054,16)
-            jetway(y+7.16,3.5,3.11,11.02)
-        for v in (7,17,27,37,47,57):bench(-9.73,v,8,-90)
-        rail(12.63,19,37)
-        return [(.22,16,1.76,0,20),(-.91,29.85,1.49,-90,22),(8.13,26.46,1.6,-90,19)],'plain'
     if code=='BKKS1':
         pavement(1.53,tile)
         mezzanine(-10.53,28,5.8,75,3.96)

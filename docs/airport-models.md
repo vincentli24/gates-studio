@@ -35,12 +35,12 @@
 | 成田 T3 | `NRT3` | 跑道引导线、裸露钢构和下挂条灯 | [architecturaldigest.com](https://www.architecturaldigest.com/story/narita-airport-terminal-3-running-track) |
 | 仁川 T1 | `ICN1` | 曲面顶和带斜撑的窗前登机区 | [fentress-studios.com](https://fentress-studios.com/project/icn-passenger-terminal/) |
 | 仁川 T2 | `ICN2` | 起伏的长条吊顶、中央采光带和绿岛 | [grimshaw.global](https://grimshaw.global/projects/aviation/incheon-airport/) |
-| 桃园 T1 A 区 | `TPE1` | 上翘屋面、斜柱与门侧立屏。候机区位置为推演 | [archdaily.com](https://www.archdaily.com/771071/regeneration-of-taoyuan-international-airport-terminal-1-norihiko-dan-and-associates) |
+| 桃园 T1 A 区 | `TPE1` | A6 候机室的方形凹灯、侧墙装饰带与端部柜台。三列灯井、卷帘、座椅和电梯参照相邻 A5。省略固定门号 | [A6 登机实拍](https://wind.suzukihiro.tw/jx862/) · [A5 全景](https://commons.wikimedia.org/wiki/File:Taoyuan_Airport_T1_Gate_A5_18-07-2026.jpg) |
 | 樟宜 T1 | `SIN1` | 波形灯带和玻璃隔开的候机室 | [talearchitects.com.sg](https://talearchitects.com.sg/portfolio/changi-airport-terminal-1-transit-east/) |
 | 樟宜 T2 | `SIN2` | 起伏的格栅顶、种植区和独立门廊 | [passengerterminaltoday.com](https://www.passengerterminaltoday.com/features/exclusive-feature-how-does-changi-airports-revamped-t2-redefine-the-airport-experience.html) |
 | 樟宜 T3 | `SIN3` | 不同倾角的采光板、玻璃门厅和整面 B4 柱板 | [som.com](https://www.som.com/projects/changi-international-airport--terminal-3/) |
 | 樟宜 T4 | `SIN4` | 花瓣吊顶、双层空间与自助闸机 | [changiairport.com](https://www.changiairport.com/en/corporate/our-media-hub/publications/changi-journeys/2022/five-fascinating-facts-that-you-may-not-know-about-terminal-4.html) |
-| 曼谷 D 区 | `BKK` | 膜面与采光段交替的拱肋、步道和下行扶梯入口。下层省略 | [kone.cz](https://www.kone.cz/Images/planning-guide-kone-escalators-and-autowalks_tcm191-19920.pdf#page=37) |
+| 曼谷 D 区 | `BKK` | 从中央通道侧缘望向下层候机席。上方楼板、玻璃栏杆和长坡道分开建模，弧形玻璃与膜面交替。另一侧按相同剖面简化 | [D 区楼层与坡道](https://www.brian-coffee-spot.com/2018/07/13/brians-travel-spot-flying-from-bangkok-with-a-bad-back/) · [D7 候机区](https://commons.wikimedia.org/wiki/File:Suvarnabhumi_Airport_Terminal_D_gate_area.jpg) · [拱架与膜材](https://studylib.net/doc/26276218/tensile-surface-structures-a-practical-g) |
 | 曼谷 SAT-1 | `BKKS1` | 树状支柱、网架、倾斜玻璃和独立竖屏 | [airport-technology.com](https://www.airport-technology.com/projects/suvarnabhumi-international-airport-sat-1-thailand/) |
 | 孟买 T2 | `BOM2` | 展开式柱首、菱形顶格与座席岛。柱首参考公共大厅 | [som.com](https://www.som.com/projects/chhatrapati-shivaji-international-airport--terminal-2/) |
 | 德里 T3 | `DEL3` | 拱形桁架、铺地圆纹与步道 | [dicksonrothschild.com.au](https://dicksonrothschild.com.au/projects/project.php?id=170) |

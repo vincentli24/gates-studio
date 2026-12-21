@@ -382,16 +382,6 @@ def japan_korea(code):
         facade(z,2.4,.14,'cross',4)
         piers(z,'round',12.83,12,.47)
         for s in SIDES:rail(z,5.4*s,.19,diffuser,1.38)
-    elif code=='TPE1':
-        def z(x,y):return 6.21+.016*x*x
-        canopy(z,36,42,lambda i,j:diffuser if i in (4,5,30,31) else coffer)
-        for y in range(0,72,4):
-            traverse(z,y,.22,.27,.39)
-            for i in (-1,1):member(spar,(i*8,y,4.9),(i*13.9,y,8.84),.18,.23)
-        for x in range(-7,8):
-            for y in range(0,72,4):box(diffuser,x,y+2,z(x,y)-.32,.08,2.1,.061)
-        facade(z,2,-.14,'fin',5)
-        piers(z,'inclined',11.61,12,.42)
     else:
         raise ValueError(code)
 
@@ -470,34 +460,7 @@ def petal(x,y,h,angle,r,mat):
 
 
 def south(code):
-    if code=='BKK':
-        # Membrane bays alternate with glazed vaults. Deep composite arch
-        # trusses land on the sill, eliminating the conventional window wall.
-        def arch(y,i):
-            a=i*pi/40
-            return (14.35*cos(a),y,.44+10.45*sin(a))
-        for y in range(-12,72,6):
-            clear=y%12==0
-            for i in range(40):
-                p,q=arch(y,i),arch(y,i+1)
-                r,t=arch(y+6,i+1),arch(y+6,i)
-                if not clear:face(coffer,p,q,r,t)
-                elif 7<=i<33:face(diffuser,p,q,r,t)
-                member(steel if clear else al,p,t,.076,.095)
-                if clear:
-                    member(al,arch(y+3,i),arch(y+3,i+1),.089,.104)
-                    if i%3==0:member(al,p,r,.033,.041)
-                def arch_rib(v):return v[0]*.935,v[1],v[2]*.926
-                member(al,p,q,.29,.283)
-                member(spar,arch_rib(p),arch_rib(q),.183,.244)
-                member(al,p,arch_rib(q),.09,.098)
-                member(al,p,arch_rib(p),.114,.12)
-        for s in SIDES:
-            box(wall,s*14,30,.285,.89,84,.58)
-            box(al,s*5.87,30,6.4,.78,84,.33)
-            box(diffuser,s*5.87,30,6.22,.2,84,.042)
-            for y in range(0,72,6):column(al,s*5.87,y,6.45,3.34,.04,8)
-    elif code=='BKKS1':
+    if code=='BKKS1':
         def z(x,y):return 10.03-.022*x*x
         canopy(z,36,42,lambda i,j:facet,panels=False)
         for i in range(-64,65):rail(z,i*.218,.109,al,.12)

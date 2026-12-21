@@ -9,7 +9,6 @@ from __main__ import (box, member, column, face, mesh, finish, steel, spar, ston
 # along the axis. The second value describes the passenger route through it.
 PIERS = {
     'HKG1': (92, (-1.34, 1.34)),
-    'BKK': (84, ()),
     'BKKS1': (84, (-1.6, 1.6)), 'CDG2E': (84, (-2.4,)),
     'MAD4S': (84, (0,)), 'BCN1': (84, (-4.5, 4.5)),
     'LHR2': (84, (1.55, 3.25)), 'LHR5': (84, ()),
@@ -24,7 +23,7 @@ PIERS = {
 ENDS = {
     'YNJ': (15, 3.68, 3.68, 0, 19),
     'CDG2F': (20, 9.95, 2.83, 4.3, None), 'LHR3': (9, 5.15, 5.15, 0, -11),
-    'TPE1': (10, 6.21, 9.23, -.8, 24), 'DEN': (7, 7.45, 7.45, 1.8, None),
+    'DEN': (7, 7.45, 7.45, 1.8, None),
     'PHX': (11, 5.97, 5.97, .45, -19), 'JFK1': (14, 6.12, 4.94, 0, 9),
     'NRT1': (9, 7.36, 5, 2.3, -22), 'NRT2': (12, 6.72, 5.74, -.4, 26),
     'HND1': (10, 5.54, 5.54, 0, 13), 'HND2': (8, 6.91, 5.12, 1.15, -24),
@@ -77,7 +76,7 @@ def glazing(code):
         if not i:continue
         for t in (0, .4, 1):
             member(spar, point(i-1, t), point(i, t), .116, .066)
-        if code in ('CDG2F', 'NRT1', 'TPE1'):
+        if code in ('CDG2F', 'NRT1'):
             member(al, point(i-1, i%2), point(i, 1-i%2), .068, .076)
     for side in (-1, 1):
         for row in range(3):
