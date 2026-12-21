@@ -10,7 +10,9 @@ bellows = finish('Flexible skirt', .056)
 gasket = finish('Dock seal', .014)
 window = finish('Cab window', .008, .078)
 pane = finish('Bridge glazing', .021, .083)
-sockets = []
+# Map each pivot to its entrance X when the whole passenger path is modelled.
+sockets = {}
+CHORD = 1.57*cos(.79)   # pivot to the 2.22 m opening of the fixed link
 
 
 def glaze():
@@ -42,7 +44,6 @@ def round_bar(mat,a,b,r,n=10):
 
 def fixed_link(x,y,w,h,length):
     """Enclose the gate's existing portal and soffit with full-depth bays."""
-    register(x+length,y)
     box(wall,x+length/2,y,-.18,length,w+.09,.32)
     if h>2.66:box(spar,x+length,y,(h+2.66)/2,.16,w,h-2.66)
     for sign in (-1,1):
@@ -67,12 +68,12 @@ def fixed_link(x,y,w,h,length):
         box(steel,x+length/2,y+sign*w*.33,-.45,length,.16,.23)
 
 
-def register(x, y):
-    sockets.append((x, y))
+def register(x, y, gate_x=None):
+    sockets[x,y] = gate_x
+    return x,y
 
 
-def passage(x,y,cab):
-    # Hangzhou's separate interior camera looks through the turntable.
+def passage(x,y,cab,through):
     # Leave two apertures in the curved shell, aligned with the two tunnels.
     angle = atan2(cab[1]-y,cab[0]-x)
     column(wall,x,y,-.11,.16,1.66,64)
@@ -91,12 +92,17 @@ def passage(x,y,cab):
             if not i%4:
                 column(al,*point(u,1.49,.18),2.25,.026,8)
         for u in (a,b):column(steel,*point(u,1.55,0),2.55,.09,12)
-    for sign in (-1,1):
-        box(wall,x-.77,y+sign*1.14,1.33,.87,.16,2.63)
-        box(al,x-5.91,y+sign*1.48,.98,9.65,.056,.053)
-    for i in range(5):
+    if through:
         for sign in (-1,1):
-            box(diffuser,x-i*2-1.5,y+sign*.64,2.82,1.8,.092,.06)
+            box(wall,x-CHORD,y+sign*1.14,1.33,.21,.16,2.63)
+    else:
+        # Hangzhou's long inset view uses an extended, illuminated vestibule.
+        for sign in (-1,1):
+            box(wall,x-.77,y+sign*1.14,1.33,.87,.16,2.63)
+            box(al,x-5.91,y+sign*1.48,.98,9.65,.056,.053)
+        for i in range(5):
+            for sign in (-1,1):
+                box(diffuser,x-i*2-1.5,y+sign*.64,2.82,1.8,.092,.06)
     box(steel,x-1.16,y,2.78,.29,2.99,.41)
     box(diffuser,x-1.24,y,2.56,.17,1.61,.06)
 
@@ -106,7 +112,7 @@ def rotunda(x, y, active=False, interior=None):
     column(al, x, y, GROUND, .24, .82)
     column(wall, x, y, -.58, .56, 1.29, 36)
     if interior:
-        passage(x,y,interior)
+        passage(x,y,interior,sockets[x,y] is not None)
         return
     for z, h, r, mat in ((-.18,.22,1.64,steel), (.04,2.76,1.53,shell),
                          (.09,.12,1.58,al), (2.74,.17,1.65,band)):
@@ -244,6 +250,7 @@ def tube(start, end, rise, glass, fixed=False, interior=False, stairs=-1, cooler
     def across(mat,u,z,r,w,h):
         member(mat,p(u,-r,z),p(u,r,z),w,h)
 
+    through = not fixed and sockets.get(start) is not None
     sections = 1 if fixed else (3 if length>21 else 2)
     first = 0 if fixed else 1.04
     last = length if fixed else length-1.01
@@ -291,11 +298,25 @@ def tube(start, end, rise, glass, fixed=False, interior=False, stairs=-1, cooler
             across(al,a+(b-a)*i/n,base-.04,r,.105,.11)
         across(band,a+.091,roof+.111,r+.115,.18,.079)
         if k:
+            if through:
+                # Close the step between successively wider telescoping sections.
+                across(shell,a,roof-.068,r,.085,.21)
+                for sign in (-1,1):
+                    member(shell,p(a,sign*(r-.059),0),p(a,sign*(r-.059),roof),.09,.169)
             for sign in (-1,1):
                 along(shell,a-.14,a+.26,sign*r,base-.13,.29,.24)
                 round_bar(steel,p(a+.045,sign*(r+.102),base-.135),
                           p(a+.045,sign*(r+.166),base-.135),.091)
     if fixed:return
+    if through:
+        # Return the wide end section to the narrower rotating cab.
+        across(steel,last-.04,2.595,r,.125,.22)
+        for sign in (-1,1):
+            across_centre = sign*(r+1.055)/2
+            along(al,last-.13,last+.07,across_centre,1.29,r-1.03,2.58)
+        # Shallow threshold plates leading on/off the raised turntables.
+        member(wall,p(1.56,0,.043),p(1.95,0,-.008),1.91,.026)
+        member(wall,p(length-2.38,0,-.009),p(length-1.33,0,.10),2.08,.03)
     drive(p,length,r)
     service_stairs(p,length,stairs,r)
     if cooler:air_unit(p,length)
@@ -349,23 +370,45 @@ def canopy(p):
         member(gasket,p(x,2.48,.012),p(x,2.886-.151*x,.012),.24,.152)
 
 
-def cabin(stand,cab):
+def cabin(stand,cab,pivot=None):
     dz = GROUND+SILL
     def p(u,v,z):
         return (*stand.local(L1+u,v-CAB_OFFSET),dz+z)
     def cross(m,v,z,w,d,h):
         member(m,p(-w/2,v,z),p(w/2,v,z),d,h)
     for z,h,r,m in ((-.57,.18,1.43,steel),(-.39,.14,1.54,al),(-.25,.21,1.62,wall),
-                    (-.04,.14,1.64,band),(.10,2.46,1.54,shell),
+                    (-.04,.14,1.64,wall if pivot else band),(.10,2.46,1.54,shell),
                     (2.56,.09,1.6,steel),(2.65,.17,1.67,band),(2.82,.07,1.46,spar)):
+        if pivot and m==shell:continue
         column(m,*cab,dz+z,h,r,56)
     # Corrugated sliding screen, tracks and a small vent on the roof.
+    if pivot:
+        # Angles in the aircraft frame. The tube rotates independently
+        # of the hood, which always points across the fuselage towards 1L.
+        approach=atan2(pivot[1]-cab[1],pivot[0]-cab[0])-stand.angle
+        def rim(a,r,z):return p(r*cos(a),r*sin(a),z)
     for i in range(104):
         a = 2*pi*i/104
+        if pivot:
+            mid=a+pi/104
+            if cos(mid-approach)>cos(.79) or sin(mid)>cos(.82):continue
+            b=a+2*pi/104
+            for mat,r,z,w,h in ((shell,1.54,1.33,.059,2.46),(steel,1.48,.19,.083,.18),
+                                 (band,1.39,1.05,.065,.05)):
+                member(mat,rim(a,r,z),rim(b,r,z),w,h)
+            if i%7==0:member(al,rim(a,1.41,1.05),rim(a,1.53,.99),.04,.04)
         column(al,*p(1.538*cos(a),1.538*sin(a),.11),2.44,.023,6)
     column(wall,*cab,dz+2.89,.12,.49,32)
     column(shell,*cab,dz+3.01,.06,.58,32)
-    cross(shell,1.25,1.31,2.53,1.02,2.62)
+    if pivot:
+        for sign in (-1,1):
+            u=sign*1.19
+            member(shell,p(u,1.01,1.31),p(u,1.76,1.31),.15,2.62)
+        cross(steel,1.39,2.52,2.42,.75,.18)
+        cross(wall,1.75,.014,2.35,1.52,.083)
+        column(diffuser,*cab,dz+2.53,.034,.49,36)
+    else:
+        cross(shell,1.25,1.31,2.53,1.02,2.62)
     cross(band,1.29,2.63,2.64,1.11,.115)
     cross(steel,1.46,-.094,2.57,2.22,.185)
     cross(al,1.49,-.21,2.61,1.99,.064)
@@ -387,12 +430,12 @@ def cabin(stand,cab):
 
 def connect(code, stand):
     if stand and stand.start_x:
-        register(stand.end_x,stand.gate_y)
-        tube((stand.start_x,stand.gate_y),sockets[-1],0,True,True)
+        end=register(stand.end_x,stand.gate_y)
+        tube((stand.start_x,stand.gate_y),end,0,True,True)
     dock = None
-    for x,y in sockets:
+    for (x,y),gate_x in sockets.items():
         active = stand and abs(stand.gate_y-y)<.01 and stand.x*x>0
-        inside = active and code=='HGH4'
+        inside = active and (gate_x is not None or code=='HGH4')
         rotunda(x,y,active,stand.docking((x,y)) if inside else None)
         if active:
             assert dock is None
@@ -400,8 +443,9 @@ def connect(code, stand):
     if not stand:return
     assert dock, (code, sockets)
     cab = stand.docking(dock)
+    through = sockets[dock] is not None
     tube(dock,cab,GROUND+SILL,code not in ('HKG1','PHX','LAX','DEN','NRT1','HND2','LHR2','PEK2'),
-         interior=code=='HGH4',stairs=stair_side(stand,dock),
+         interior=through or code=='HGH4',stairs=stair_side(stand,dock),
          cooler=code.startswith(('TFU','SZX','PEK','PVG','HGH','CAN','SIN','HKG','ICN','DXB','DOH')))
-    cabin(stand,cab)
+    cabin(stand,cab,dock if through else None)
     return dock

@@ -50,6 +50,31 @@ class Chicago:
     shifts=(.173,.164,.193)
 
     @staticmethod
+    def boarding_doors(x,y,w,h):
+        # Two metal leaves, recessed smoked lights and matching sidelights.
+        # The narrow transom fits below the gate room's circular soffit.
+        top=2.27
+        box(steel,x,y,h+.15,.33,w+.19,.35)
+        box(inset,x,y,(h+top)/2,.15,w,h-top)
+        box(al,x,y,top,.24,w,.105)
+        box(diffuser,x-.122,y,top-.035,.015,2.17,.019)
+        box(al,x,y,.03,.53,w,.056)
+        box(joint,x,y,top/2,.08,.038,top)
+        for s in (-1,1):
+            for offset in (w/2,1.105):
+                box(al,x,y+s*offset,h/2,.22,.115,h)
+            box(glass,x,y+s*(w/2+1.105)/2,top/2,.086,w/2-1.105,top)
+            box(steel,x,y+s*(w/2+1.105)/2,.18,.122,w/2-1.105,.34)
+            v=y+s*.526
+            box(wall,x,v,1.14,.098,1.035,2.18)
+            box(spar,x-.054,v,.204,.016,.998,.287)
+            box(steel,x-.082,v,1.025,.09,.945,.139)
+            box(trim,x-.137,v,1.025,.065,.731,.084)
+            for side in (-1,1):
+                box(steel,x+side*.063,v-s*.18,1.654,.038,.37,.804)
+                box(glass,x+side*.085,v-s*.18,1.654,.012,.304,.736)
+
+    @staticmethod
     def ceiling():
         def arc(i):
             t=(i-10)*pi/24
@@ -132,7 +157,7 @@ class Chicago:
         shop(-2,93,10.8,7.5,3.75)
         for i in range(-7,8):box(spar,i,100,3.82,.122,.15,7.64)
         for z in range(1,9):box(al,0,100,z,14,.15,.094)
-        jetway(14,3.42,2.92,14.57)
+        jetway(14,3.42,2.92,14.57,portal=Chicago.boarding_doors,through=True)
         box(inset,14.57,14,3.59,.35,3.62,.633)
         desk(11.47,17.11,2.87,skin=steel)
         reader(11,12.99)

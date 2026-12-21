@@ -73,12 +73,17 @@ def doorway(x,y,w=3,h=2.84,open_glass=False):
     box(al,x,y,.03,.53,w,.056)
 
 
-def jetway(y,w=3.4,h=3.11,x=12.85,length=10):
-    doorway(x,y,w,h,True)
+def jetway(y,w=3.4,h=3.11,x=12.85,length=10,*,portal=None,through=False):
+    import boarding_bridge
+    # Keep the pivot at the end of the link. In an open joint
+    # the fixed walls must stop at the chord, clear of the turning floor.
+    boarding_bridge.register(x+length,y,x if through else None)
+    if through:length-=boarding_bridge.CHORD
+    if portal:portal(x,y,w,h)
+    else:doorway(x,y,w,h,True)
     box(wall,x+length/2,y,h+.12,length,w+.19,.26)
     box(tile,x+length/2,y,.015,length,w,.085)
     for j in range(int(length/2)):box(diffuser,x+1+2*j,y,h-.024,.11,w*.73,.04)
-    import boarding_bridge
     boarding_bridge.fixed_link(x,y,w,h,length)
     box(steel,x+length,y,h-.1,.19,w,.22)
 

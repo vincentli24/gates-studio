@@ -214,6 +214,31 @@ def check_dock(code, groups):
                 assert abs(u-L1)<1.4 and -3.6<v<-1.49 and -.1<z<2.74, (code,name,u,v,z)
     assert 'Dock seal' in contacts, (code,'gap at 1L')
     assert contacts <= {'Dock seal','Flexible skirt'}, (code,'rigid contact',contacts)
+    for pivot,gate_x in boarding_bridge.sockets.items():
+        if gate_x is not None:check_passage(stand,pivot,gate_x,groups)
+
+
+def check_passage(stand,pivot,gate_x,groups):
+    """Probe both bends from the gate to the aircraft-side hood."""
+    from mathutils import Vector
+    from depth import geometry
+    tree=geometry(groups)
+    cab=stand.docking(pivot)
+    # Both leaves must occlude the link, including below the push bars.
+    for side in (-1,1):
+        for z in (.58,1.47,2.03):
+            origin=(gate_x-.5,pivot[1]+side*.56,z)
+            assert tree.ray_cast(origin,(1,0,0),1)[0] is not None, ('Missing door',origin)
+    start=(gate_x+.3,pivot[1])
+    for a,b in ((start,pivot),(pivot,cab),(cab,stand.local(L1,-3.12))):
+        direction=Vector((*b,0))-Vector((*a,0))
+        length=direction.length
+        direction.normalize()
+        for offset in (-.62,0,.62):
+            for height in (.24,1.08,1.64,2.1):
+                origin=Vector((*a,height))+offset*Vector((-direction.y,direction.x,0))
+                hit=tree.ray_cast(origin,direction,length)[0]
+                assert hit is None, ('Obstructed bridge',origin,hit)
 
 
 def build(code, terrain):
